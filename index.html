@@ -6,19 +6,18 @@
   <meta name="description" content="색, 형태, 구도를 직접 실험하며 배우는 미술 교실">
   <title>ART-GAME · 미술 실험실</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
   <script src="app.js" defer></script>
   <script src="mission.js" defer></script>
+  <script type="module" src="gallery.js"></script>
 </head>
 <body>
   <header class="shell header">
     <div class="brand-group">
-      <button type="button" id="mascot" aria-label="유령 캐릭터의 대사 듣기" aria-controls="mascot-line">
-        <span class="mascot-face" aria-hidden="true"><i></i><i></i><b></b></span>
-      </button>
-      <p id="mascot-line" role="status" hidden></p>
       <a class="brand" href="./"> ART<span class="brand-accent">·</span>GAME</a>
     </div>
     <nav aria-label="주 메뉴">
+      <a href="#standards">3D 게임</a>
       <a href="#lessons">수업</a>
       <button type="button" class="nav-quiz" data-quiz>미술 퀴즈</button>
     </nav>
@@ -26,16 +25,57 @@
   <main class="shell">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">포스터<br>미션</h1>
-        <p>축제, 물 절약 캠페인, 야간 전시.<br>세 가지 의뢰를 읽고 색과 모양으로 해결해 보세요.</p>
-        <button type="button" class="primary" id="start-mission">포스터 미션 시작</button>
-      </div>
-      <div class="poster" aria-hidden="true">
-        <div class="hero-art">
-          <span></span><span>✦</span><span></span>
-          <span>✦</span><strong>축제</strong><span>✦</span>
-          <span></span><span></span><span></span>
+        <div class="hero-heading">
+          <div class="mascot-spot">
+            <button type="button" id="mascot" aria-label="유령 캐릭터의 대사 듣기" aria-controls="mascot-line" aria-expanded="false">
+              <span class="mascot-ghost" aria-hidden="true">
+                <span class="mascot-cloak"></span>
+                <span class="mascot-hood"></span>
+                <span class="mascot-mask">
+                  <i class="mascot-eye"></i><i class="mascot-eye"></i>
+                  <i class="mascot-mouth"></i>
+                </span>
+                <span class="mascot-claw mascot-claw-left"></span>
+                <span class="mascot-claw mascot-claw-right"></span>
+              </span>
+            </button>
+            <p id="mascot-line" role="status" hidden></p>
+          </div>
+          <h1 id="hero-title">3D<br>미술관</h1>
         </div>
+        <p>골목의 빛을 찾고, 입체 무대를 만들고,<br>두 시점에서 같은 작품을 감상해 보세요.</p>
+        <div class="hero-actions">
+          <a href="#standards" class="primary">3D 미술관 입장</a>
+          <button type="button" id="start-mission">포스터 미션</button>
+        </div>
+      </div>
+      <div class="hero-exhibit" aria-hidden="true">
+        <div class="hero-exhibit-objects">
+          <i class="exhibit-sphere"></i><i class="exhibit-cone"></i><i class="exhibit-sphere"></i>
+        </div>
+      </div>
+    </section>
+    <section id="standards" class="standards" aria-labelledby="standards-title">
+      <h2 id="standards-title">성취기준별 3D 게임</h2>
+      <div class="standards-grid">
+        <article>
+          <p class="standard-code">[9미01-01] 미적 체험</p>
+          <h3>비 온 뒤의 골목</h3>
+          <p>골목을 걸으며 물웅덩이와 창문에 남은 빛의 단서를 찾아요.</p>
+          <button type="button" data-gallery="observe">골목 탐색 시작</button>
+        </article>
+        <article>
+          <p class="standard-code">[9미02-02] 표현</p>
+          <h3>빛과 형태의 무대</h3>
+          <p>3D 조형물을 옮겨 배치를 비교하고 균형 잡힌 무대를 만들어요.</p>
+          <button type="button" data-gallery="create">무대 제작 시작</button>
+        </article>
+        <article>
+          <p class="standard-code">[9미03-03] 감상</p>
+          <h3>두 시선의 전시실</h3>
+          <p>작품을 정면과 옆에서 감상하고, 같은 작품이 어떻게 달라 보이는지 살펴봐요.</p>
+          <button type="button" data-gallery="interpret">전시실 입장</button>
+        </article>
       </div>
     </section>
     <section id="lessons" aria-labelledby="lessons-title">
@@ -49,14 +89,39 @@
     <details class="curriculum">
       <summary>미션과 교육과정</summary>
       <ul>
-        <li><b>의뢰 분석</b> · 장소와 관람자의 단서를 살펴봐요. [9미01-01]</li>
-        <li><b>포스터 제작</b> · 색과 배치를 바꿔 보며 의도에 맞는 표현을 찾아요. [9미02-02]</li>
-        <li><b>감상</b> · 완성한 포스터를 보는 사람의 입장에서 해석해요. [9미03-03]</li>
+        <li><b>미적 체험 [9미01-01]</b> · 골목의 서로 다른 위치에서 빛의 반사와 색 대비를 관찰해요.</li>
+        <li><b>표현 [9미02-02]</b> · 입체 도형의 배치를 바꿔 보며 균형을 표현해요.</li>
+        <li><b>감상 [9미03-03]</b> · 설치작품을 정면과 옆에서 보고 시점에 따른 차이를 해석해요.</li>
       </ul>
       <p><a href="https://gwangju.jge.hs.kr/xboard/board.php?mode=downpost&amp;tbnum=3&amp;sCat=0&amp;page=1&amp;keyset=&amp;searchword=&amp;number=15828&amp;file_num=22738#page=22">교육부 고시 제2022-33호 [별책 13] 미술과 교육과정 원문 (16~18쪽) ↗</a></p>
     </details>
   </main>
   <footer class="shell footer"><span>ART·GAME</span><span>미술 실험실</span></footer>
+  <dialog id="gallery" class="gallery" aria-labelledby="gallery-title">
+    <div class="dialog-top gallery-top">
+      <div><p id="gallery-code" class="standard-code"></p><h2 id="gallery-title"></h2></div>
+      <form method="dialog"><button type="submit" aria-label="3D 게임 나가기">×</button></form>
+    </div>
+    <div class="gallery-view">
+      <canvas id="gallery-canvas" aria-label="탐색하는 3D 무대"></canvas>
+      <span aria-hidden="true" class="gallery-reticle"></span>
+      <p id="gallery-near" class="gallery-near" hidden></p>
+    </div>
+    <div class="gallery-hud">
+      <div class="gallery-objective">
+        <p id="gallery-task"></p>
+        <p id="gallery-feedback" role="status"></p>
+        <div id="gallery-actions"></div>
+      </div>
+      <div class="gallery-controls" role="group" aria-label="3D 이동 버튼">
+        <button type="button" data-move="left" aria-label="왼쪽 회전">↶</button>
+        <button type="button" data-move="forward" aria-label="앞으로">↑</button>
+        <button type="button" data-move="right" aria-label="오른쪽 회전">↷</button>
+        <button type="button" data-move="backward" aria-label="뒤로">↓</button>
+      </div>
+    </div>
+    <p class="gallery-help">이동 W/S 또는 ↑/↓ · 회전 A/D 또는 ←/→ · 화면을 끌어서 둘러보기 · 상호작용 E</p>
+  </dialog>
   <dialog id="mission" class="mission" aria-labelledby="mission-title">
     <div class="dialog-top">
       <h2 id="mission-title">포스터 미션</h2>

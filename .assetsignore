@@ -3,3 +3,9 @@
 !/style.css
 !/app.js
 !/mission.js
+!/gallery.css
+!/gallery.js
+!/vendor/
+/vendor/*
+!/vendor/three.module.min.js
+!/vendor/three.LICENSE.txt

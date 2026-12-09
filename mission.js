@@ -204,14 +204,15 @@
   document.querySelector('#start-mission').addEventListener('click', start);
 
   const mascot = document.querySelector('#mascot');
+  const ghost = mascot.querySelector('.mascot-ghost');
   const line = document.querySelector('#mascot-line');
-  mascot.setAttribute('aria-expanded', 'false');
   let hideLine;
   mascot.addEventListener('click', () => {
     const dialogue = '조용히해라 죽고싶냐?';
     line.hidden = false;
     line.textContent = dialogue;
     mascot.setAttribute('aria-expanded', 'true');
+    for (const animation of ghost.getAnimations()) animation.currentTime = 0;
     clearTimeout(hideLine);
     hideLine = setTimeout(() => {
       line.hidden = true;
