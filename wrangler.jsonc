@@ -1,8 +1,14 @@
 {
   "name": "art-game",
+  "main": "world-worker.js",
   "compatibility_date": "2026-12-09",
   "workers_dev": true,
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "run_worker_first": ["/api/world"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "GALLERY_ROOMS", "class_name": "GalleryRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GalleryRoom"] }]
 }

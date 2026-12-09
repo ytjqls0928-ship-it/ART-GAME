@@ -60,33 +60,30 @@ dialog::backdrop{background:#22173c92}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 
 .brand-group{position:relative;display:flex;align-items:center;gap:10px}
-.hero-heading {
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2vw, 25px);
+.mascot-stage {
+  --mascot-size: clamp(146px, 20vw, 235px);
+  --mascot-edge: calc(var(--mascot-size) / 2 + 22px);
 }
 
-.hero-heading h1 {
-  font-size: clamp(47px, 7vw, 105px);
-}
-
-.mascot-spot {
-  flex: 0 0 auto;
-  position: relative;
-  z-index: 1;
-  width: clamp(126px, 16vw, 200px);
+.mascot-stage .hero-exhibit-objects {
+  align-self: end;
+  margin-bottom: 18px;
 }
 
 #mascot {
-  position: relative;
-  display: block;
-  width: 100%;
+  position: absolute;
+  z-index: 1;
+  top: 43%;
+  left: 50%;
+  width: var(--mascot-size);
   aspect-ratio: 1 / 1.13;
   padding: 0;
   border: 0;
   border-radius: 40%;
-  background: radial-gradient(ellipse at 50% 38%, #f68ca64d, transparent 66%);
+  background: radial-gradient(ellipse at 48% 40%, #fc83b05e, transparent 69%);
   outline-offset: 4px;
+  perspective: 650px;
+  transform: translate(-50%, -50%);
 }
 
 #mascot:focus-visible {
@@ -100,8 +97,8 @@ dialog::backdrop{background:#22173c92}
   left: 19%;
   height: 6%;
   border-radius: 50%;
-  background: #180e3e;
-  filter: blur(4px);
+  background: #170e2d;
+  filter: blur(7px);
   content: "";
 }
 
@@ -110,7 +107,7 @@ dialog::backdrop{background:#22173c92}
   z-index: 1;
   inset: 0;
   display: block;
-  filter: drop-shadow(0 3px 2px #1c0c32) drop-shadow(0 0 8px #ff86c269);
+  transform-style: preserve-3d;
   transform-origin: 50% 67%;
 }
 
@@ -118,7 +115,7 @@ dialog::backdrop{background:#22173c92}
   position: absolute;
   inset: 30% 10% 9%;
   border-radius: 45% 45% 0 0;
-  background: linear-gradient(112deg, #b688df 1%, #4d3167 22%, #1c122c 46%, #342047 74%, #bc73c8);
+  background: radial-gradient(ellipse at 28% 29%, #b688df75, transparent 42%), linear-gradient(112deg, #ad80d0 1%, #4d3167 22%, #1c122c 46%, #563369 74%, #bc73c8);
   clip-path: polygon(24% 0, 73% 0, 89% 16%, 100% 51%, 84% 42%, 91% 73%, 77% 65%, 64% 93%, 70% 64%, 39% 100%, 46% 75%, 13% 93%, 24% 64%, 2% 74%, 10% 33%);
 }
 
@@ -127,8 +124,9 @@ dialog::backdrop{background:#22173c92}
   inset: 4% 15% 38%;
   border: 1px solid #ad7cb8;
   border-radius: 51% 49% 34% 39% / 70% 63% 37% 30%;
-  background: radial-gradient(ellipse at 51% 74%, #110c18 0 30%, #2c1b36 53%, #85619b 77%, #cc9aca);
-  box-shadow: inset 0 -8px 12px #120d24;
+  background: radial-gradient(ellipse at 58% 68%, #110c18 0 32%, #2c1b36 48%, transparent 72%), radial-gradient(ellipse at 24% 24%, #e8bcf7, #80589d 36%, #382047 70%);
+  box-shadow: inset 3px 2px 8px #edbbf283, inset -11px -10px 15px #120d24, 0 7px 17px #180f29aa;
+  transform: translateZ(10px);
 }
 
 .mascot-mask {
@@ -136,8 +134,9 @@ dialog::backdrop{background:#22173c92}
   inset: 19% 28% 44%;
   border: 1px solid #e2c3d7;
   border-radius: 52% 48% 47% 51% / 38% 40% 64% 62%;
-  background: radial-gradient(ellipse at 51% 74%, #f0c9d7 2%, #b799bc 45%, #ead6df 90%);
-  box-shadow: 0 0 0 5px #130d1d, inset 0 -7px 12px #6f4979;
+  background: radial-gradient(ellipse at 34% 28%, #fff2ef, #ddbbd3 42%, #916592 78%);
+  box-shadow: 0 0 0 5px #130d1d, 0 4px 6px 6px #0009, inset 2px 3px 6px #fff5f4b0, inset -6px -8px 12px #68426f;
+  transform: translateZ(26px);
 }
 
 .mascot-eye {
@@ -200,12 +199,12 @@ dialog::backdrop{background:#22173c92}
 
 .mascot-claw-left {
   left: 1%;
-  transform: rotate(-10deg);
+  transform: translateZ(18px) rotate(-10deg);
 }
 
 .mascot-claw-right {
   right: 1%;
-  transform: scaleX(-1) rotate(-10deg);
+  transform: translateZ(18px) scaleX(-1) rotate(-10deg);
 }
 
 #mascot:is(:hover, [aria-expanded="true"]) .mascot-eye::after {
@@ -217,14 +216,15 @@ dialog::backdrop{background:#22173c92}
   transform: scale(1.23, 1.46);
 }
 
-.hero-copy #mascot-line {
+.mascot-stage #mascot-line {
   position: absolute;
   z-index: 2;
-  top: calc(100% - 18px);
-  left: 8%;
+  right: 0;
+  bottom: 16px;
+  left: 0;
   width: max-content;
-  max-width: min(60vw, 230px);
-  margin: 0;
+  max-width: min(calc(100% - 32px), 300px);
+  margin: 0 auto;
   padding: 8px 12px;
   border: 1px solid #bd7aa9;
   border-radius: 10px;
@@ -232,16 +232,31 @@ dialog::backdrop{background:#22173c92}
   color: #fff5f5;
   font-size: 14px;
   line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
   box-shadow: 0 5px 16px #25154170;
 }
 
-@media (max-width: 420px) {
-  .hero-heading h1 {
-    font-size: clamp(39px, 13vw, 58px);
+@media (max-width: 720px) {
+  .hero-exhibit.mascot-stage {
+    min-height: 250px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  #mascot {
+    animation: mascot-flight 12s ease-in-out infinite;
+  }
+
+  #mascot::after {
+    animation: mascot-shadow 12s ease-in-out infinite;
+  }
+
+  #mascot:is(:hover, :focus-visible, [aria-expanded="true"]),
+  #mascot:is(:hover, :focus-visible, [aria-expanded="true"])::after {
+    animation-play-state: paused;
+  }
+
   .mascot-ghost {
     animation: mascot-hover 3s ease-in-out infinite;
   }
@@ -254,9 +269,22 @@ dialog::backdrop{background:#22173c92}
     animation: mascot-lunge .47s ease-out both, mascot-hover 2s .47s ease-in-out infinite;
   }
 
+  @keyframes mascot-flight {
+    0%, 100% { left: 50%; transform: translate(-50%, -50%) scale(1); }
+    25% { left: calc(100% - var(--mascot-edge)); transform: translate(-50%, -57%) scale(.81); }
+    50% { left: 53%; transform: translate(-50%, -39%) scale(1.06); }
+    75% { left: var(--mascot-edge); transform: translate(-50%, -55%) scale(.86); }
+  }
+
+  @keyframes mascot-shadow {
+    0%, 100% { opacity: .75; transform: scaleX(1); }
+    25%, 75% { opacity: .43; transform: translateY(9px) scaleX(.72); }
+    50% { opacity: .91; transform: translateY(-4px) scaleX(1.14); }
+  }
+
   @keyframes mascot-hover {
-    0%, 100% { transform: translateY(1%) rotate(-2deg) scaleY(.98); }
-    50% { transform: translateY(-5%) rotate(2deg) scaleY(1.035); }
+    0%, 100% { transform: translateY(1%) rotate(-2deg) rotateY(-16deg) scaleY(.98); }
+    50% { transform: translateY(-5%) rotate(2deg) rotateY(16deg) scaleY(1.035); }
   }
 
   @keyframes mascot-lunge {

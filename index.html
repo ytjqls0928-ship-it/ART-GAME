@@ -17,6 +17,7 @@
       <a class="brand" href="./"> ART<span class="brand-accent">·</span>GAME</a>
     </div>
     <nav aria-label="주 메뉴">
+      <a href="#metaverse">메타버스</a>
       <a href="#standards">3D 게임</a>
       <a href="#lessons">수업</a>
       <button type="button" class="nav-quiz" data-quiz>미술 퀴즈</button>
@@ -24,36 +25,43 @@
   </header>
   <main class="shell">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="hero-heading">
-          <div class="mascot-spot">
-            <button type="button" id="mascot" aria-label="유령 캐릭터의 대사 듣기" aria-controls="mascot-line" aria-expanded="false">
-              <span class="mascot-ghost" aria-hidden="true">
-                <span class="mascot-cloak"></span>
-                <span class="mascot-hood"></span>
-                <span class="mascot-mask">
-                  <i class="mascot-eye"></i><i class="mascot-eye"></i>
-                  <i class="mascot-mouth"></i>
-                </span>
-                <span class="mascot-claw mascot-claw-left"></span>
-                <span class="mascot-claw mascot-claw-right"></span>
-              </span>
-            </button>
-            <p id="mascot-line" role="status" hidden></p>
-          </div>
-          <h1 id="hero-title">3D<br>미술관</h1>
+      <div class="hero-exhibit mascot-stage">
+        <div class="hero-exhibit-objects" aria-hidden="true">
+          <i class="exhibit-sphere"></i><i class="exhibit-cone"></i><i class="exhibit-sphere"></i>
         </div>
+        <button type="button" id="mascot" aria-label="유령 캐릭터의 대사 듣기" aria-controls="mascot-line" aria-expanded="false">
+          <span class="mascot-ghost" aria-hidden="true">
+            <span class="mascot-cloak"></span>
+            <span class="mascot-hood"></span>
+            <span class="mascot-mask">
+              <i class="mascot-eye"></i><i class="mascot-eye"></i>
+              <i class="mascot-mouth"></i>
+            </span>
+            <span class="mascot-claw mascot-claw-left"></span>
+            <span class="mascot-claw mascot-claw-right"></span>
+          </span>
+        </button>
+        <p id="mascot-line" role="status" hidden></p>
+      </div>
+      <div class="hero-copy">
+        <h1 id="hero-title">3D<br>미술관</h1>
         <p>골목의 빛을 찾고, 입체 무대를 만들고,<br>두 시점에서 같은 작품을 감상해 보세요.</p>
         <div class="hero-actions">
           <a href="#standards" class="primary">3D 미술관 입장</a>
           <button type="button" id="start-mission">포스터 미션</button>
         </div>
       </div>
-      <div class="hero-exhibit" aria-hidden="true">
-        <div class="hero-exhibit-objects">
-          <i class="exhibit-sphere"></i><i class="exhibit-cone"></i><i class="exhibit-sphere"></i>
-        </div>
+    </section>
+    <section id="metaverse" class="metaverse" aria-labelledby="metaverse-title">
+      <div>
+        <h2 id="metaverse-title">미술관 메타버스</h2>
+        <p>같은 방 코드로 입장한 친구들의 아바타를 만나요. 로비의 포털에서 3D 미션을 고를 수 있어요.</p>
       </div>
+      <form id="metaverse-form">
+        <label for="metaverse-room">방 코드</label>
+        <input id="metaverse-room" type="text" value="studio" maxlength="24" pattern="[a-z0-9\-]{1,24}" autocapitalize="none" autocomplete="off" spellcheck="false" title="소문자 영어, 숫자, 하이픈을 1~24자로 입력해 주세요." required>
+        <button class="primary" type="submit">같은 방 입장</button>
+      </form>
     </section>
     <section id="standards" class="standards" aria-labelledby="standards-title">
       <h2 id="standards-title">성취기준별 3D 게임</h2>
@@ -61,7 +69,7 @@
         <article>
           <p class="standard-code">[9미01-01] 미적 체험</p>
           <h3>비 온 뒤의 골목</h3>
-          <p>골목을 걸으며 물웅덩이와 창문에 남은 빛의 단서를 찾아요.</p>
+          <p>물웅덩이, 창문, 벽화에 남은 빛의 단서를 찾아요.</p>
           <button type="button" data-gallery="observe">골목 탐색 시작</button>
         </article>
         <article>
@@ -73,7 +81,7 @@
         <article>
           <p class="standard-code">[9미03-03] 감상</p>
           <h3>두 시선의 전시실</h3>
-          <p>작품을 정면과 옆에서 감상하고, 같은 작품이 어떻게 달라 보이는지 살펴봐요.</p>
+          <p>작품의 정면, 옆면, 뒷면을 돌아보며 달라지는 인상을 비교해요.</p>
           <button type="button" data-gallery="interpret">전시실 입장</button>
         </article>
       </div>
@@ -98,13 +106,19 @@
   </main>
   <footer class="shell footer"><span>ART·GAME</span><span>미술 실험실</span></footer>
   <dialog id="gallery" class="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-shell">
     <div class="dialog-top gallery-top">
       <div><p id="gallery-code" class="standard-code"></p><h2 id="gallery-title"></h2></div>
-      <form method="dialog"><button type="submit" aria-label="3D 게임 나가기">×</button></form>
+      <div class="gallery-window-buttons">
+        <button type="button" id="gallery-fullscreen" aria-pressed="false">전체화면</button>
+        <form method="dialog"><button type="submit" aria-label="3D 게임 나가기">×</button></form>
+      </div>
     </div>
     <div class="gallery-view">
       <canvas id="gallery-canvas" aria-label="탐색하는 3D 무대"></canvas>
       <span aria-hidden="true" class="gallery-reticle"></span>
+      <div class="gallery-map" aria-hidden="true"></div>
+      <p id="gallery-network" class="gallery-network" role="status" hidden></p>
       <p id="gallery-near" class="gallery-near" hidden></p>
     </div>
     <div class="gallery-hud">
@@ -114,13 +128,16 @@
         <div id="gallery-actions"></div>
       </div>
       <div class="gallery-controls" role="group" aria-label="3D 이동 버튼">
-        <button type="button" data-move="left" aria-label="왼쪽 회전">↶</button>
+        <button type="button" data-move="turnLeft" aria-label="왼쪽 회전">↶</button>
         <button type="button" data-move="forward" aria-label="앞으로">↑</button>
-        <button type="button" data-move="right" aria-label="오른쪽 회전">↷</button>
+        <button type="button" data-move="turnRight" aria-label="오른쪽 회전">↷</button>
+        <button type="button" data-move="strafeLeft" aria-label="왼쪽으로 이동">←</button>
         <button type="button" data-move="backward" aria-label="뒤로">↓</button>
+        <button type="button" data-move="strafeRight" aria-label="오른쪽으로 이동">→</button>
       </div>
     </div>
-    <p class="gallery-help">이동 W/S 또는 ↑/↓ · 회전 A/D 또는 ←/→ · 화면을 끌어서 둘러보기 · 상호작용 E</p>
+    <p class="gallery-help">이동 WASD · 회전 ←/→ 또는 화면 끌기 · 상호작용 E</p>
+    </div>
   </dialog>
   <dialog id="mission" class="mission" aria-labelledby="mission-title">
     <div class="dialog-top">

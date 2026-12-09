@@ -206,9 +206,20 @@
   const mascot = document.querySelector('#mascot');
   const ghost = mascot.querySelector('.mascot-ghost');
   const line = document.querySelector('#mascot-line');
+  const dialogues = [
+    '조용히해라 죽고싶냐?',
+    '으스스한 그림자가 보이냐? 그건 내가 만든 거다.',
+    '불 좀 꺼 봐. 어둠에서 더 잘 보이는 색도 있거든.',
+    '옆으로 돌아가 봐. 그림자 뒤에 내가 숨어 있다.',
+    '붓이 저절로 움직이면 나인 줄 알아.',
+    '검정만 쓰는 줄 알았지? 오늘은 보라색이다.',
+    '이 전시실은 자정 이후에 내가 지킨다.'
+  ];
+  let nextDialogue = 0;
   let hideLine;
   mascot.addEventListener('click', () => {
-    const dialogue = '조용히해라 죽고싶냐?';
+    const dialogue = dialogues[nextDialogue];
+    nextDialogue = (nextDialogue + 1) % dialogues.length;
     line.hidden = false;
     line.textContent = dialogue;
     mascot.setAttribute('aria-expanded', 'true');

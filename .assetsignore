@@ -9,3 +9,4 @@
 /vendor/*
 !/vendor/three.module.min.js
 !/vendor/three.LICENSE.txt
+!/presence.js
