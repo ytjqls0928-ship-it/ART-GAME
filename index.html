@@ -7,10 +7,17 @@
   <title>ART-GAME · 미술 실험실</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="mission.js" defer></script>
 </head>
 <body>
   <header class="shell header">
-    <a class="brand" href="./"><span class="logo" aria-hidden="true">✱</span> ART<span class="brand-accent">·</span>GAME</a>
+    <div class="brand-group">
+      <button type="button" id="mascot" aria-label="유령 캐릭터의 대사 듣기" aria-controls="mascot-line">
+        <span class="mascot-face" aria-hidden="true"><i></i><i></i><b></b></span>
+      </button>
+      <p id="mascot-line" role="status" hidden></p>
+      <a class="brand" href="./"> ART<span class="brand-accent">·</span>GAME</a>
+    </div>
     <nav aria-label="주 메뉴">
       <a href="#lessons">수업</a>
       <button type="button" class="nav-quiz" data-quiz>미술 퀴즈</button>
@@ -19,15 +26,16 @@
   <main class="shell">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span aria-hidden="true">✦</span> 미술 실험실</p>
-        <h1 id="hero-title">오늘은 뭐를<br>만들어 볼까<span>?</span></h1>
-        <p>색을 섞고, 모양을 쌓고, 화면을 구성해요.<br>세 가지 실험으로 미술의 기본을 만나 보세요.</p>
-        <button type="button" class="primary" data-lesson="color">첫 수업 시작 <span aria-hidden="true">↗</span></button>
+        <h1 id="hero-title">포스터<br>미션</h1>
+        <p>축제, 물 절약 캠페인, 야간 전시.<br>세 가지 의뢰를 읽고 색과 모양으로 해결해 보세요.</p>
+        <button type="button" class="primary" id="start-mission">포스터 미션 시작</button>
       </div>
       <div class="poster" aria-hidden="true">
-        <div class="poster-grid"></div>
-        <i class="shape orbit"></i><i class="shape square"></i><i class="shape sun"></i><i class="shape stripe"></i><i class="shape dot"></i>
-        <b class="spark">✦</b>
+        <div class="hero-art">
+          <span></span><span>✦</span><span></span>
+          <span>✦</span><strong>축제</strong><span>✦</span>
+          <span></span><span></span><span></span>
+        </div>
       </div>
     </section>
     <section id="lessons" aria-labelledby="lessons-title">
@@ -38,8 +46,24 @@
       <div id="cards" class="cards"></div>
       <p id="empty" role="status" hidden>검색에 맞는 수업이 없어요.</p>
     </section>
+    <details class="curriculum">
+      <summary>미션과 교육과정</summary>
+      <ul>
+        <li><b>의뢰 분석</b> · 장소와 관람자의 단서를 살펴봐요. [9미01-01]</li>
+        <li><b>포스터 제작</b> · 색과 배치를 바꿔 보며 의도에 맞는 표현을 찾아요. [9미02-02]</li>
+        <li><b>감상</b> · 완성한 포스터를 보는 사람의 입장에서 해석해요. [9미03-03]</li>
+      </ul>
+      <p><a href="https://gwangju.jge.hs.kr/xboard/board.php?mode=downpost&amp;tbnum=3&amp;sCat=0&amp;page=1&amp;keyset=&amp;searchword=&amp;number=15828&amp;file_num=22738#page=22">교육부 고시 제2022-33호 [별책 13] 미술과 교육과정 원문 (16~18쪽) ↗</a></p>
+    </details>
   </main>
   <footer class="shell footer"><span>ART·GAME</span><span>미술 실험실</span></footer>
+  <dialog id="mission" class="mission" aria-labelledby="mission-title">
+    <div class="dialog-top">
+      <h2 id="mission-title">포스터 미션</h2>
+      <form method="dialog"><button type="submit" aria-label="미션 닫기">×</button></form>
+    </div>
+    <div id="mission-body"></div>
+  </dialog>
   <dialog id="activity" aria-labelledby="activity-title">
     <div class="dialog-top"><h2 id="activity-title"></h2><form method="dialog"><button type="submit" aria-label="닫기">×</button></form></div>
     <div id="activity-body"></div>
