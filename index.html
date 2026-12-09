@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="색, 형태, 구도를 직접 실험하며 배우는 미술 교실">
+  <title>ART-GAME · 미술 실험실</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="shell header">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">✱</span> ART<span class="brand-accent">·</span>GAME</a>
+    <nav aria-label="주 메뉴">
+      <a href="#lessons">수업</a>
+      <button type="button" class="nav-quiz" data-quiz>미술 퀴즈</button>
+    </nav>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> 미술 실험실</p>
+        <h1 id="hero-title">오늘은 뭐를<br>만들어 볼까<span>?</span></h1>
+        <p>색을 섞고, 모양을 쌓고, 화면을 구성해요.<br>세 가지 실험으로 미술의 기본을 만나 보세요.</p>
+        <button type="button" class="primary" data-lesson="color">첫 수업 시작 <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="poster" aria-hidden="true">
+        <div class="poster-grid"></div>
+        <i class="shape orbit"></i><i class="shape square"></i><i class="shape sun"></i><i class="shape stripe"></i><i class="shape dot"></i>
+        <b class="spark">✦</b>
+      </div>
+    </section>
+    <section id="lessons" aria-labelledby="lessons-title">
+      <div class="section-head">
+        <h2 id="lessons-title">수업 고르기</h2>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="수업 검색" aria-label="수업 검색"></label>
+      </div>
+      <div id="cards" class="cards"></div>
+      <p id="empty" role="status" hidden>검색에 맞는 수업이 없어요.</p>
+    </section>
+  </main>
+  <footer class="shell footer"><span>ART·GAME</span><span>미술 실험실</span></footer>
+  <dialog id="activity" aria-labelledby="activity-title">
+    <div class="dialog-top"><h2 id="activity-title"></h2><form method="dialog"><button type="submit" aria-label="닫기">×</button></form></div>
+    <div id="activity-body"></div>
+  </dialog>
+</body>
+</html>
