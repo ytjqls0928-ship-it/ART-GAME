@@ -10,3 +10,8 @@
 !/vendor/three.module.min.js
 !/vendor/three.LICENSE.txt
 !/presence.js
+!/games/
+/games/*
+!/games/art-tower/
+/games/art-tower/*
+!/games/art-tower/index.html
