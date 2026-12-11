@@ -92,3 +92,78 @@
 
 .tower-game{--zone:#7d4165;scroll-margin-top:20px}
 .tower-class-link{margin-top:8px;color:#564d63;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+.tower-hero {
+  grid-template-columns: 1.05fr 1fr;
+  background: #392b86;
+  min-height: 430px;
+}
+.tower-hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(26px, 5vw, 64px);
+  padding-right: 12px;
+}
+.tower-hero h1 {
+  font-size: clamp(38px, 5.25vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -.085em;
+}
+.tower-hero h1 span { display: block; }
+.tower-hero h1 span + span { color: #ffdfa1; }
+.tower-hero-copy p { margin: 18px 0 25px; }
+.tower-hero .primary { gap: 10px; }
+.tower-hero-art {
+  display: grid;
+  place-items: end center;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 340px;
+  background: radial-gradient(ellipse at 58% 66%, #be9dff 0, #7259bf 58%, #44349a 100%);
+}
+.tower-hero-arch {
+  position: absolute;
+  z-index: -1;
+  inset: 8% 13% 0 12%;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  border: 2px solid #ffe3aaa8;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #56339a35 0, #56339a09 44%, #3d287ad9 100%), url("/games/art-tower/hero-gallery.webp") center / cover;
+  box-shadow: 0 0 0 6px #d4b9ff42, 0 0 32px #ffd1a849;
+}
+.tower-hero-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 5%;
+  width: 63%;
+  height: 13%;
+  border-radius: 50%;
+  background: #22134e72;
+  filter: blur(12px);
+}
+.tower-hero-art img {
+  display: block;
+  width: min(63%, 294px);
+  height: auto;
+  margin-bottom: 6%;
+  filter: drop-shadow(0 14px 12px #25144277);
+}
+.gallery-feature {
+  margin-top: 20px;
+  border-radius: 18px;
+  min-height: 280px;
+}
+.gallery-feature .hero-copy { padding: 22px 20px 25px clamp(20px, 4vw, 44px); }
+.gallery-feature h2 { font-size: clamp(27px, 4vw, 40px); }
+.gallery-feature .hero-copy p { margin: 8px 0 15px; }
+.gallery-feature .mascot-stage { --mascot-size: clamp(135px, 17vw, 198px); }
+@media (max-width: 720px) {
+  .tower-hero { grid-template-columns: 1fr; }
+  .tower-hero-copy { padding: 24px; }
+  .tower-hero-art { min-height: 250px; }
+  .tower-hero-arch { inset: 9% 13% 0; }
+  .tower-hero-art img { width: min(47%, 173px); margin-bottom: 4%; }
+  .gallery-feature .hero-exhibit { grid-row: 2; }
+}
