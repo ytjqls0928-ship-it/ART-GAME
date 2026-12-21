@@ -1231,3 +1231,32 @@ body.mobileArena #scene{display:none}
  justify-self:center;width:1.45em;height:1.45em;border:1px solid #c89758;
  border-radius:24%;background:linear-gradient(145deg,#664551,#2b213a)
 }
+
+/* The fourth row ends at mid-field. Nothing on the timer intercepts a tap or drop. */
+#stage #field:has(#prepClock:not([hidden])) .row:nth-child(4){border-bottom-color:transparent}
+#stage #prepClock{
+ --accent:#50f5d0;position:absolute;z-index:4;top:50%;left:5.7%;right:1.7%;
+ height:clamp(4px,.55cqw,8px);transform:translateY(-50%);pointer-events:none;user-select:none;
+ background:#21162ee0;border-radius:999px;box-shadow:0 0 0 1px #40263a,0 0 0 2px #ffe4a49c
+}
+#stage #prepClock[data-tone="gold"]{--accent:#ffc047}
+#stage #prepClock[data-tone="red"]{--accent:#ff675f}
+#stage #prepClock i{
+ display:block;height:100%;border-radius:inherit;transform-origin:left;transform:scaleX(var(--left-time,1));
+ background:linear-gradient(#ffffff88,transparent 60%),var(--accent);box-shadow:0 0 6px var(--accent);
+ transition:transform .1s linear
+}
+#stage #prepClock b,#book[data-remaining][open]::after{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--accent,#ffdb91);
+ border-radius:999px;color:#fff9da;background:linear-gradient(#40314b,#191226);
+ box-shadow:0 1px 5px #160d2aa3;font:750 clamp(10px,1.2cqw,16px)/1.35 system-ui;
+ font-variant-numeric:tabular-nums;padding:0 .65em;white-space:nowrap;pointer-events:none
+}
+#stage:not(.playing) #field[data-vacancy]:has(#prepClock:not([hidden]))::after{display:none}
+#stage #field[data-vacancy] #prepClock b::before{content:attr(data-slots) '  ·  ';color:#ffe1a0}
+#book[data-remaining][open]::after{
+ content:'준비 ' attr(data-remaining);position:fixed;top:2.5dvh;font-size:clamp(10px,3dvh,14px);z-index:6
+}
+#book .museDraft [data-draft-clock]{font-variant-numeric:tabular-nums;color:#77f5d5;white-space:nowrap}
+#book .museDraft [data-draft-clock].urgent{color:#ff9482}
+@media(prefers-reduced-motion:reduce){#stage #prepClock i{transition:none}}

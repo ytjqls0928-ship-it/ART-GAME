@@ -141,12 +141,73 @@ const illustrations=[
  'M12 12h1m10 0h1m10 0h1M7 20h1m10 0h1m10 0h1m10 0h1M12 28h1m10 0h1m10 0h1M17 36h1m10 0h1'
 ];
 const museIcon=c=>'<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(c.base===23?4:2.3)+'"><path d="'+illustrations[c.base]+'"/></svg>';
+// All play timings are in seconds. The quiz and server disconnect limits are separate.
+const timing={combine:1.5,draft:15,prepare:30};
+for(const el of document.querySelectorAll('[data-seconds]'))el.textContent=timing[el.dataset.seconds]+'초';
+
+const prepClock=document.createElement('div');
+prepClock.id='prepClock';
+prepClock.setAttribute('role','timer');
+prepClock.setAttribute('aria-label','남은 준비 시간');
+prepClock.innerHTML='<i></i><b></b>';
+prepClock.hidden=true;
+let countdown;
+function stopCountdown(){
+ clearInterval(countdown?.timer);
+ countdown=null;
+ prepClock.hidden=true;
+ delete book.dataset.remaining
+}
+function startCountdown(phase){
+ stopCountdown();
+ const duration=timing[phase]*1000;
+ countdown={phase,duration,end:Date.now()+duration,retry:0,timer:setInterval(tickCountdown,100)};
+ tickCountdown()
+}
+function startPreparation(){
+ if(!needsExhibition()&&choices[gifts.length]!==round)startCountdown('prepare')
+}
+function tickCountdown(){
+ const clock=countdown;
+ if(!clock)return;
+ if(board.hidden||me.ended||battle)return stopCountdown();
+ const now=Date.now(),ms=Math.max(0,clock.end-now),seconds=Math.ceil(ms/1000);
+ const text=seconds+'초';
+ if(clock.phase==='draft'){
+  const badge=book.querySelector('[data-draft-clock]');
+  if(badge){
+   if(badge.textContent!==text)badge.textContent=text;
+   badge.classList.toggle('urgent',seconds<=5)
+  }
+  // Read the current slot so a rerolled card can never come back.
+  if(!ms&&quest.hand)draftAction({turn:gifts.length,place:0,gift:quest.hand[0].id});
+  return
+ }
+ prepClock.hidden=!!channel.starting;
+ if(channel.starting)return;
+ prepClock.style.setProperty('--left-time',ms/clock.duration);
+ if(prepClock.lastChild.textContent!==text){
+  prepClock.lastChild.textContent=text;
+  prepClock.dataset.tone=seconds<=5?'red':seconds<=10?'gold':'jade'
+ }
+ if(book.open)book.dataset.remaining=text;
+ else delete book.dataset.remaining;
+ if(ms||channel.orders.size||now<clock.retry)return;
+ // Retry a failed synchronization without giving a fresh preparation period.
+ clock.retry=now+2000;
+ stopDrag();
+ if(book.open)book.close();
+ view=0;
+ startBattle(true)
+}
+
 function showDraft(){
  const stage=gifts.length;
  if(choices[stage]!==round||me.ended)return;
  if(!quest.hand){
   const table=seatPlan();
-  quest.hand=Muse.hand(table[stage][quest.seat])
+  quest.hand=Muse.hand(table[stage][quest.seat]);
+  startCountdown('draft')
  }
  const slots=quest.hand;
  const cards=slots.map(({id,next},i)=>{
@@ -159,11 +220,11 @@ function showDraft(){
     '<span class="museText">'+text+'</span><span class="museLearn">'+c.learn+'</span><span class="musePick">선택하기</span></button>'+
    '<button class="museSwap" data-swap="'+i+'" data-old="'+id+'" data-turn="'+stage+'" aria-label="'+c.name+(used?' 교체 완료':' 무료 교체')+'" '+(used?'disabled':'')+'>'+(used?'✓ 교체 완료':'↻　무료 교체')+'</button></div>'
  }).join('');
- book.innerHTML='<article class="museDraft" aria-labelledby="museTitle"><header><span>'+label(round)+' 라운드</span><h2 id="museTitle">예술적 영감</h2><span>'+(stage+1)+' / 3</span></header>'+
-  '<p>한 장만 선택하세요. 각 칸은 같은 등급으로 한 번만 교체할 수 있어요.</p>'+
+ book.innerHTML='<article class="museDraft" aria-labelledby="museTitle"><header><span>'+label(round)+' 라운드</span><h2 id="museTitle">예술적 영감</h2><span data-draft-clock role="timer"></span></header>'+
+  '<p>각 칸은 한 번만 교체할 수 있어요. 시간이 끝나면 첫 번째 카드를 선택해요.</p>'+
   '<div class="museGrid">'+cards+'</div><div class="museFoot" role="status">교체 전 카드는 다시 고를 수 없어요.　·　확인한 영감 '+(3+slots.filter(s=>s.next==null).length)+'/6</div></article>';
  if(!book.open)book.showModal();
- book.scrollTop=0
+ tickCountdown();book.scrollTop=0
 }
 function draftAction(d){
  const slots=quest.hand,stage=gifts.length;
@@ -180,7 +241,7 @@ function draftAction(d){
  quest.hand=null;
  gifts.push(id);
  const c=Muse.cards[id],notice=giveSupplies(c,c.effect);
- guardShop();book.close();draw(notice);sync()
+ guardShop();book.close();startPreparation();draw(notice);sync()
 }
 function museRecord(id,own){
  const c=Muse.cards[id],e=c.effect;
@@ -607,7 +668,7 @@ function deliverExhibit({id,gear,count,amount}){
  paint+=extra;quest.gear[gear]++;
  const text='특별전 · '+names[id]+' '+got+'장 + '+Studio.all[gear].name+(extra?' · 대체 물감 +'+extra:'');
  if(book.querySelector('.exhibitPage')&&book.open)book.close();
- logEvent(text);clear();draw(text);sync()
+ logEvent(text);clear();startPreparation();draw(text);sync()
 }
 function takeExhibit(i){
  const show=quest.exhibition,card=show?.offers[i];
@@ -853,7 +914,7 @@ function startRun(ranked,first,season){
  channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,orders:new Set()};
  resetQuest();
  me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
- me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw()
+ me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw();startPreparation()
 }
 const monsterArt='<svg class="blob" viewBox="0 0 80 72" aria-hidden="true"><path d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41Z" fill="#8846b6" stroke="#401852" stroke-width="4"/><path d="M19 33L34 39Q29 55 19 33M61 33L46 39Q51 55 61 33" fill="#ffea72" stroke="#3d124c" stroke-width="2"/><path d="M32 52Q40 46 48 52" fill="none" stroke="#330d49" stroke-width="3"/></svg>';
 function opponent(all){
@@ -879,7 +940,7 @@ function giftPage(q){
  $('#who').textContent=q.name+' · '+selected.length+'/3'
 }
 function endRun(result,played){
- me.ended=true;view=0;sync();
+ stopCountdown();me.ended=true;view=0;sync();
  if(book.open)book.close();
  page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
 }
@@ -941,8 +1002,8 @@ function advance(result,state){
  if(ongoing)result+=' · '+ongoing;
  const gift=patron(state.formation),news=unlock();
  const summary=result+' · 물감 +'+n+(gift?' · 선물 '+gift:'')+(news?' · '+news:'');
- if(book.open&&(choices.includes(round+1)||book.querySelector('.workshop')))book.close();
- round++;
+ round++;view=0;
+ if(book.open&&(choices.includes(round)||needsExhibition()||book.querySelector('.workshop')))book.close();
  gain(2);shop=roll(true);const shift=transformItems();sync();
  if(book.open&&book.querySelector('.dadaBook'))collectionPage();
  if(book.open&&book.querySelector('[data-meter]')){
@@ -953,6 +1014,7 @@ function advance(result,state){
   book.scrollTop=top
  }
  if(choices[gifts.length]===round)showDraft();
+ else startPreparation();
  return shift?shift+'　·　'+summary:summary
 }
 book.oncancel=e=>{if(book.querySelector('.gift,[data-restart]')||isShowOpen()&&!book.querySelector('#shut'))e.preventDefault()};
@@ -977,7 +1039,7 @@ $('#switchAI').onclick=()=>stopQueue('practice');
 $('#cancelQueue').onclick=()=>stopQueue('cancel');
 queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
 function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
- clearInterval(timer);stopDrag();finish();board.hidden=true;board.inert=false;key=null;expired(message)
+ stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;board.inert=false;key=null;expired(message)
 }
 async function begin(ranked){
  if(starting)return;
@@ -1018,7 +1080,7 @@ $('#practice').onclick=()=>begin(false);
 $('#ranked').onclick=()=>begin(true);
 $('#home').onclick=()=>{
  if(channel.ranked&&!me.ended&&!confirm('이번 도전을 끝내고 로비로 갈까요? 시작한 전투의 기록은 남아요.'))return;
- finish();clearInterval(timer);board.hidden=true;hall.hidden=false;sync(true);loadRanks()
+ stopCountdown();stopDrag();finish();clearInterval(timer);board.hidden=true;hall.hidden=false;sync(true);loadRanks()
 };
 window.addEventListener('pagehide',()=>{if(!board.hidden)sync(true)});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -1092,7 +1154,7 @@ function studioRail(){
  return '<button id="studioOpen" data-studio="-1" title="'+title+'" aria-label="'+title+'">아이템<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4Q7 1 2 3v14q5-2 10 1 5-3 10-1V3q-5-2-10 1v14"/></svg></button>'+
   '<div class="itemGrid" style="--rows:'+rows+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-cells.length)+'</div>'
 }
-const toolPanel=$('#tools'),combineTime=3000;
+const toolPanel=$('#tools'),combineTime=timing.combine*1000;
 let drag=null;
 function selectItem(id){
  if(battle||view||me.ended||!quest.gear[id])return;
@@ -1100,7 +1162,7 @@ function selectItem(id){
  clear();
  if(toggle)gear=id;
  const item=Studio.all[id];
- draw(toggle?item.name+' · '+(item.parts?'장착할 화가를 누르세요':'화가를 누르거나 다른 재료 위로 끌어 3초간 기다리세요'):'')
+ draw(toggle?item.name+' · '+(item.parts?'장착할 화가를 누르세요':'화가를 누르거나 다른 재료 위로 끌어 '+timing.combine+'초간 기다리세요'):'')
 }
 function stopDrag(){
  if(!drag)return;
@@ -1179,7 +1241,7 @@ function updateDrag(now){
   hero?(hero.items?.length>=3?'장착 칸이 가득 찼어요':item.parts&&hero.items?.includes(d.id)?'이미 착용한 장비예요':names[hero.id]+' · 놓으면 장착'):
   d.crafted?'조합 완료 · 화가에게 끌어 놓으세요':
   other&&!item.parts?'조합할 수 없는 재료예요':
-  item.parts?'화가에게 끌어 놓으세요':'재료 위에 3초 · 화가에게 놓아 장착';
+  item.parts?'화가에게 끌어 놓으세요':'재료 위에 '+timing.combine+'초 · 화가에게 놓아 장착';
  if(d.hint.textContent!==hint)d.hint.textContent=hint;
  d.hud.classList.toggle('combining',can);
  d.hud.classList.toggle('complete',!!d.crafted);
@@ -1229,7 +1291,7 @@ toolPanel.addEventListener('pointerup',e=>{
   return move(d.slot)
  }
  if(d.crafted)say(Studio.all[d.id].name+' 조합 완료');
- else if(d.target)say('조합 취소 · 재료 위에 3초 동안 머물러 주세요')
+ else if(d.target)say('조합 취소 · 재료 위에 '+timing.combine+'초 동안 머물러 주세요')
 });
 for(const type of ['pointercancel','lostpointercapture'])toolPanel.addEventListener(type,e=>{
  if(e.pointerId===drag?.pointer)stopDrag()
@@ -1379,19 +1441,21 @@ function fillFormation(){
  }
  return added
 }
-$('#fight').onclick=async()=>{
- if(battle||!me.life||me.ended)return;
- if(view)return;
+$('#fight').onclick=()=>startBattle(false);
+async function startBattle(automatic){
+ if(board.hidden||battle||!me.life||me.ended||channel.starting||view)return;
  let rival=opponent(players());
  if(!me.units.some(Boolean))return say('출전할 미술가가 없어요');
  if(!channel.ranked&&!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
  hidePeek();clear();
  const added=fillFormation();
+ if(automatic&&!me.technique&&Dream.status(me.units).ready)chooseStyle('auto');
  draw(added?'대기석에서 '+added+'명 자동 배치':'');
  if(book.open||promptRewards(true))return;
  const current=channel;
  if(current.starting||current.orders.size)return say('카드 구매가 끝나면 시작하세요.');
  current.starting=true;board.inert=true;
+ prepClock.hidden=true;
  const fight=$('#fight'),labelBeforeStart=fight.textContent;
  fight.textContent='준비 중…';
  let verdict=null;
@@ -1406,7 +1470,7 @@ $('#fight').onclick=async()=>{
     if(verdict.closed)return endRun('대전 종료',round-1);
     if(!verdict.waiting)break;
     fight.textContent='상대 대기 중';
-    say('배치 확정 · '+verdict.waiting+'명 준비 중 · '+verdict.seconds+'초 남음');
+    say('배치 확정 · '+verdict.waiting+'명 준비 중');
     await new Promise(resolve=>setTimeout(resolve,950))
    }while(!board.hidden&&current===channel);
    if(verdict.rival){
@@ -1423,6 +1487,7 @@ $('#fight').onclick=async()=>{
   if(current===channel)fight.textContent=labelBeforeStart
  }
  const random=verdict?Match.rng(verdict.seed):Math.random;
+ stopCountdown();
  $('#stage').classList.add('playing');
  $('#fight').disabled=true;$('#fight').textContent='⚔ 전투 중';
 
@@ -1722,7 +1787,11 @@ function draw(msg){
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
  if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(enemy.units[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
- if(!battle)markBalance(field,a,enemy.units);
+ if(!battle){
+  markBalance(field,a,enemy.units);
+  prepClock.lastChild.dataset.slots=field.dataset.vacancy||'';
+  field.append(prepClock)
+ }
  $('#bench').innerHTML=a.slice(28).map((u,i)=>slot(u,i+28)).join('');
  $('#rival').innerHTML=enemy.units.slice(28).map(u=>slot(u,0,true)).join('');
  $('#people').innerHTML='<h3>참가자</h3>'+all.map((q,i)=>'<button data-person="'+i+'" class="'+(i===view?'on':'')+'"><img alt=""><span></span></button>').join('')+'<small>캐릭터를 눌러 관전</small>';
@@ -1799,6 +1868,7 @@ board.addEventListener('click',e=>{
  case 'sell':{
   const sold=me.units[selected];
   if(!sold||battle&&selected<28)return;
+  if(me.units.filter(Boolean).length===1)return say('자동 출전을 위해 다른 화가를 먼저 구매하세요.');
   Studio.transfer(quest.gear,sold);paint+=cost(sold.id);me.units[selected]=null;
   const lost=Dada.sold(quest.dada,me.units,sold.id);
   if(lost){
