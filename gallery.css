@@ -167,3 +167,10 @@
   .tower-hero-art img { width: min(47%, 173px); margin-bottom: 4%; }
   .gallery-feature .hero-exhibit { grid-row: 2; }
 }
+
+.standards .mito-game{--zone:#5d3987;grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(110deg,#fff 30%,#f1e6fc);padding:20px 26px}
+.mito-game div>p:not(.standard-code){color:#564d63;line-height:1.6;margin:8px 0 16px;font-size:15px}
+.mito-game .standard-play{display:inline-block;background:#543474;color:white}
+.mito-game .standard-play:hover{background:#40225e}
+.mito-game img{object-fit:contain;width:clamp(96px,18vw,160px);height:auto}
+@media(max-width:540px){.standards .mito-game{gap:6px;padding:15px}.mito-game img{width:24vw}.mito-game div>p:not(.standard-code){font-size:14px}}

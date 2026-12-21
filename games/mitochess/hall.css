@@ -1,0 +1,44 @@
+#hall{position:fixed;inset:0;display:grid;place-items:center;background:#1c1228;isolation:isolate}
+#hall:before{content:'';position:absolute;inset:0;background:url(lobby.png) center/cover;filter:blur(24px) brightness(.44);z-index:-1}
+#museum{width:min(100vw,133.333dvh);aspect-ratio:4/3;position:relative;container-type:inline-size;background:url(lobby.png) center/100% 100%;box-shadow:0 0 40px #180c23}
+#museum>*{position:absolute}
+#museum .frame{padding:0;border:none;background:transparent;box-shadow:none;border-radius:2%;transform:none}
+#museum .frame:hover,#museum .frame:focus-visible{box-shadow:0 0 2cqw #ffdb71,inset 0 0 1cqw #fff49f}
+#practice{left:50%;top:43%;width:12%;height:16%}
+#avatar{left:10.4%;top:26.6%;width:11.65%;height:14.55%;overflow:hidden}
+#animal{display:block;width:100%;height:100%;object-fit:contain;background:radial-gradient(#9b627f,#251b40);animation:appear .5s}
+@keyframes appear{from{filter:brightness(2)}}
+#help{left:30.5%;top:31.9%;width:13.6%;height:22.5%;animation:pulse 3s infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 2cqw #ffce7288;background:#ffe28b16}}
+.frame:after{content:attr(aria-label);position:absolute;bottom:1%;left:0;width:100%;background:#21152cd9;color:#ffe3a4;font:700 1.25cqw/1.6 system-ui;letter-spacing:0}
+#avatar:after{opacity:0}
+#avatar:hover:after,#avatar:focus-visible:after{opacity:1}
+#museum span,#leave{display:block;font:bold 1.5cqw/3.2cqw system-ui;background:#382133;color:#ffe3a5;white-space:nowrap;border-radius:1cqw;overflow:hidden;text-overflow:ellipsis}
+#museum #tier{left:25.2%;top:11.1%;width:8%;font-size:1.08cqw}
+#user{left:34.5%;top:11.1%;width:9.5%}
+#museum #record{left:52%;width:19.5%;top:29%;color:#71442a;background:none;font-size:1.3cqw}
+#museum #online{left:10%;top:79.8%;width:19%;background:#30234b;font-size:1.85cqw}
+#leave{right:2%;top:2%;height:auto;width:auto;padding:0 1.6cqw;border:1px solid #dcae65;box-shadow:none;font-size:max(12px,1.4cqw);line-height:max(30px,3cqw)}
+dialog{width:min(92vw,500px);background:linear-gradient(145deg,#422440,#191329);color:#ffedcb;border:2px solid #edc582;border-radius:20px;padding:24px;text-align:center}
+dialog::backdrop{background:#130919ad;backdrop-filter:blur(4px)}
+ol{text-align:left;padding-left:23px;line-height:1.55;font-size:15px}
+li{margin-bottom:12px}strong,li::marker{color:#ffcb78}
+dialog button{margin:16px auto 6px;font-size:16px}
+@media(orientation:portrait){#hall:after{content:'왼쪽 액자는 캐릭터 변경  ·  ? 액자는 게임 방법';position:absolute;top:calc(50% + 40vw);font-size:13px}#museum .frame:after{display:none}}
+@media(min-aspect-ratio:4/3){
+ #hall{overflow:hidden}
+ #hall:before{display:none}
+ #museum{background:none;box-shadow:none;isolation:isolate}
+ #museum:before{content:"";position:absolute;pointer-events:none;z-index:-1;left:50%;transform:translateX(-50%);top:0;width:max(163.4%,100vw);height:100%;background:url(gallery.png) center top/100% 104% no-repeat}
+}
+@media(min-aspect-ratio:4/3){
+ #hall #museum{width:max(133.33dvh,61.2vw);height:100dvh}
+ #museum #tier{left:26.3%;width:9%;top:11.25%;line-height:4.1%;height:4.1%}
+ #museum #user{left:35.9%;width:10.9%;top:11.25%;height:4.1%}
+ #museum #online{left:10.3%;top:80.6%;width:20.8%;height:4.6%}
+ #museum #tier,#museum #user,#museum #online{line-height:4.1dvh;border-radius:.7cqw}
+ #museum #record{left:54%}
+ #museum #avatar{left:10.5%;top:26.5%;width:12.8%;height:15%}
+ #museum #help{left:32.2%;top:32%;width:14.3%;height:22.5%}
+ #museum #practice{left:53.4%;top:44%;width:11.9%;height:15%;border-radius:10%}
+}

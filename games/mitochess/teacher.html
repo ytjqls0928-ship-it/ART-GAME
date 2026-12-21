@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교사 관리실 · 미토체스</title><link rel="stylesheet" href="teacher.css"><script src="fflate.min.js" defer></script><script src="read-roster.js" defer></script><script src="teacher.js" defer></script></head>
+<body>
+<header><nav><a href="./" target="_blank" rel="noopener"><b>MITOCHESS</b>　학생 화면 ↗</a><button id="logout" hidden>로그아웃</button></nav></header>
+<main>
+<div id="feedback" role="status" hidden></div>
+<section id="gate" class="narrow">
+<small>MITOCHESS</small><h1>교사 관리실</h1>
+<form id="login"><label>교사 비밀번호<input required type="password" autocomplete="current-password" maxlength="128" id="password"></label>
+<div id="activation" hidden>
+<label>교사용 이전 파일 (.mito)<input type="file" id="transfer" accept=".mito"></label>
+<p>최초 한 번만 기존 교사 비밀번호와 이전 파일을 사용하세요. 설정하면 이 사이트의 교사 전용 저장소에 명단이 등록됩니다. 학생 입장은 닫힌 상태로 시작합니다.</p></div>
+<button class="primary" id="loginButton">로그인</button></form>
+<p>교사 비밀번호와 학생 입장코드는 서로 다릅니다.</p>
+</section>
+<section id="settings" hidden class="narrow">
+<small>계정 보안</small><h1>비밀번호 변경</h1><p id="first">현재 비밀번호 칸에는 방금 사용한 초기 설정 키를 다시 입력하고 새 비밀번호를 두 번 입력하세요.</p>
+<form id="security"><label>현재 비밀번호<input id="current" required type="password" autocomplete="current-password" maxlength="128"></label>
+<label>새 비밀번호 · 10자 이상<input id="new" required type="password" autocomplete="new-password" minlength="10" maxlength="128"></label>
+<label>새 비밀번호 확인<input id="again" required type="password" autocomplete="new-password" maxlength="128"></label>
+<div class="line"><button class="primary">변경하기</button><button id="cancel" type="button">취소</button></div></form></section>
+<div id="console" hidden>
+<div class="line"><div><small>미토체스 수업 관리</small><h1>교사 관리실</h1></div><button id="change">비밀번호 변경</button></div>
+<div class="stats"><div>현재 명단<strong id="active"></strong></div><div>학생 입장<strong id="open"></strong></div><div>접속 중<strong id="live"></strong></div></div>
+<div class="grid">
+<section><div class="line"><h2>학생 명단</h2><a href="roster.xlsx" download="미토체스-학생명단.xlsx">엑셀 양식 ↓</a></div>
+<p>일반 양식은 첫 행에 학번과 이름을 입력하세요. 전체 명렬표는 2행에 ‘3학년1반’처럼 표시되고 B5부터 번호가 있는 파일을 지원합니다. 3학년 1반 1번은 30101로 등록됩니다.</p>
+<form id="upload"><label>학년도와 반<input id="label" maxlength="40" placeholder="예) 2027학년도 1학년 3반" required></label>
+<label>명단 형식<select id="grade"><option value="">학번 · 이름 두 열</option><option value="3">전체 명렬표에서 3학년만</option><option value="2">전체 명렬표에서 2학년만</option><option value="1">전체 명렬표에서 1학년만</option></select></label><label>엑셀 명단<input id="file" type="file" required accept=".xlsx"></label>
+<button class="primary">명단 미리 보기</button></form>
+</section>
+<section><h2>수업 입장코드</h2><p id="codeHint">학생 명단을 먼저 적용하면 입장코드 변경 버튼이 켜집니다.</p><p>새 명단을 적용하면 입장이 닫힙니다. 새 코드를 설정해 수업을 열고 학생에게만 알려 주세요.</p>
+<form id="access"><label>새 입장코드 · 4~32자<input id="code" required minlength="4" maxlength="32" autocomplete="off" placeholder="수업마다 다른 코드를 권장합니다"></label>
+<div class="line"><button id="setCode" class="primary">코드 변경 및 입장 열기</button><button id="close" type="button" class="danger">입장 닫기</button></div></form>
+<p>코드를 바꾸거나 입장을 닫으면 접속 중인 학생의 게임이 종료됩니다.</p>
+</section></div>
+<section><div class="line"><h2>월별 랭크와 접속 관리</h2><button id="refresh">새로고침</button></div>
+<p>한국 시간 매월 1일 0시부터 새로 집계합니다. 1승부터 순위를 표시하며 한 게임에서 거둔 최다 승수가 같으면 공동 순위입니다. 승률은 그달 전체 랭크 전투 기준입니다. 계정 레벨은 1부터 시작해 랭크게임 10승마다 1씩 오릅니다. 랭크 삭제 시 해당 승리의 경험치도 차감됩니다.</p>
+<div class="filters"><label>조회 명단<select id="batch"></select></label><label>기록 월<input type="month" id="month"></label><label>학생 찾기<input type="search" id="filter" placeholder="학번, 이름, 별명, 학생 코드"></label></div>
+<div class="scroll"><table><thead><tr><th>순위</th><th>학번</th><th>이름</th><th>별명</th><th>학생 코드</th><th>계정 레벨</th><th>누적 순위</th><th>월 최고 레벨</th><th>최고 기록</th><th>월 전적</th><th>승률</th><th>관리</th></tr></thead><tbody id="list"></tbody></table></div>
+<p id="caption"></p><button id="purge" class="danger" hidden>보관 명단과 전체 기록 영구 삭제</button></section>
+<section id="sheets">
+<div class="line"><h2>구글 시트 연동</h2><a id="sheetOpen" target="_blank" rel="noopener noreferrer" hidden>기록표 열기 ↗</a></div>
+<p id="sheetStatus" role="status"></p>
+<p>모든 명단의 학생 코드, 누적 레벨과 월별 전적을 보냅니다. 이름과 학번은 보내지 않습니다. 연결하지 않아도 서버에 기록이 남습니다.</p>
+<div class="line" id="sheetControls" hidden><button id="sheetPush">지금 동기화</button><button id="sheetStop" class="danger">연결 해제</button></div>
+<details id="instructions"><summary>처음 연결하기 · 설정 변경</summary>
+<ol>
+<li>교사용 기록표를 열고 공유 설정을 ‘제한됨’으로 유지하세요. 새로 설치했다면 <a download href="levels-template.xlsx">빈 기록표</a>를 구글 드라이브에 올리고 Google 스프레드시트로 저장하세요.</li>
+<li>기록표의 <b>확장 프로그램 → Apps Script</b>를 여세요. 아래 코드를 복사해 새 프로젝트의 기본 예제 대신 붙여 넣고 저장하세요.
+<p><button id="copyScript" type="button">스크립트 복사</button></p><textarea id="scriptText" hidden readonly aria-label="복사용 스크립트" rows="5"></textarea></li>
+<li><b>setupMito</b>를 선택해 실행하고 권한을 승인하세요. 기록표 탭으로 돌아가 안내창에 표시된 연결 키를 아래에 붙여 넣으세요.</li>
+<li><b>배포 → 새 배포 → 웹 앱</b>에서 실행 사용자는 ‘나’, 액세스 권한은 ‘모든 사용자’로 배포하고 웹 앱 URL을 붙여 넣으세요. 시트 자체는 공유하지 마세요. 학교에서 외부 웹 앱을 차단하면 서버 기록만 사용하세요.</li>
+</ol>
+<form id="sheetForm">
+<label>기록표 주소<input id="sheetUrl" type="url" required autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…"></label>
+<label>연결 키<input id="sheetKey" type="password" autocomplete="off" required minlength="64" maxlength="64"></label>
+<label>웹 앱 URL<input id="sheetApp" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<p>동기화할 때마다 기록표의 ‘계정 레벨’과 ‘월간 랭크’ 데이터를 서버 값으로 교체합니다. 학생 기록은 관리실에서만 수정하세요.</p>
+<button class="primary">연결하고 전송하기</button></form>
+</details></section>
+</div>
+</main>
+<dialog id="review"><small>학생 명단 확인</small><h2 id="summary"></h2><p>적용하면 기존 명단과 전적은 보관되고 새 명단에서 다시 시작합니다. 같은 학번도 새 학생으로 등록됩니다. 학생 입장은 새 코드 설정 후 열립니다.</p>
+<div class="scroll"><table><thead><tr><th>학번</th><th>이름</th></tr></thead><tbody id="preview"></tbody></table></div>
+<div class="line"><button id="abort">취소</button><button id="apply" class="primary">이 명단으로 교체</button></div></dialog>
+</body></html>

@@ -1,0 +1,152 @@
+const animals=['곰','다람쥐','고슴도치','사슴','호랑이','두루미','사자','고양이','부엉이','토끼','여우'];
+const picker=$('#picker'), choices=$('#choices'), confirmBtn=$('#confirm');
+let chosen=7, nickname='';
+function showCurator(img,id,large=false){
+ const file=String(id).padStart(2,'0');
+ const thumb='photos/thumbs/'+file+'.webp',original='photos/'+file+'.png';
+ img.alt=animals[id];
+ img.classList.remove('ready');
+ img.onload=()=>img.classList.add('ready');
+ const fallback=[original,thumb+'?retry=1'];
+ img.onerror=()=>{if(fallback.length)img.src=fallback.shift()};
+ img.src=thumb;
+ if(large){
+  // A delayed full-size portrait must not replace a newer selection.
+  const full=new Image();
+  full.onload=()=>{
+   if(chosen!==id)return;
+   img.onerror=()=>{img.onerror=null;img.src=thumb};
+   img.src=original
+  };
+  full.src=original
+ }
+}
+function select(id){
+ chosen=id;
+ showCurator($('#portrait'),id,true);
+ $('#name').textContent='✦　'+animals[id]+'　✦';
+ for(const btn of choices.children)btn.setAttribute('aria-pressed',btn.dataset.id==id);
+}
+for(const id of [7,8,9,10,0,1,2,3,4,5,6]){
+ const btn=document.createElement('button');
+ btn.dataset.id=id;btn.title=animals[id];
+ btn.setAttribute('aria-label',animals[id]);
+ const img=new Image(),label=document.createElement('span');
+ label.textContent=animals[id];label.setAttribute('aria-hidden','true');
+ btn.append(img,label);showCurator(img,id);
+ btn.onclick=()=>select(id);
+ choices.append(btn);
+}
+function displayPicker(done){
+ choices.hidden=done;
+ $('#heading').textContent=done?nickname+'님의 큐레이터':'나의 큐레이터 선택';
+ confirmBtn.textContent=done?'캐릭터 변경':'선택 완료';
+ select(chosen);
+ (done?confirmBtn:choices.querySelector('[aria-pressed=true]')).focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+
+async function classroom(action,data={}){
+ const res=await fetch('/api/mitochess/student/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
+ const out=await res.json().catch(()=>({}));
+ if(!res.ok)throw Object.assign(Error(out.error||'수업 서버에 연결할 수 없어요.'),{status:res.status});
+ return out
+}
+function loginError(text){
+ $('#authError').hidden=!text;$('#authError').textContent=text
+}
+function expired(text){
+ for(const el of document.querySelectorAll('dialog[open]'))el.close();
+ hall.hidden=picker.hidden=true;chosen=7;saved=null;nickname='';
+ $('#exit').textContent='시작 화면으로';show(true);loginError(text)
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const [number,name,nick,code]=Array.from(form.querySelectorAll('input'),n=>n.value.trim());
+ const button=form.querySelector('button');button.disabled=true;loginError('');
+ try{
+  const reply=await classroom('login',{number,name,nick,code});
+  if($('#panel').hidden)return;
+  nickname=reply.nick;form.reset();$('#panel').hidden=true;picker.hidden=false;displayPicker(false)
+ }catch(err){loginError(err.status?err.message:'수업 서버에 연결할 수 없어요. 선생님이 준 주소를 확인하세요.')}
+ finally{button.disabled=false}
+};
+async function loadRanks(open=false){
+ try{
+  const {month,rows,accountLevel,xp}=await classroom('ranks');
+  if(hall.hidden)return;
+  const mine=rows.find(r=>r.mine);
+  $('#record').textContent=mine?.place?'이번 달 '+mine.place+'위 · 최고 '+mine.best+'승':mine?'첫 승에 도전해요':'랭크게임에 도전해요';
+  $('#tier').textContent=mine?.place?mine.place+'위':mine?'도전 중':'도전 전';
+  const top=rows.filter(r=>r.place).slice(0,4);
+  $('#podium').replaceChildren(...top.map(row=>{
+   const place=document.createElement('em');
+   place.textContent=row.place+'위 '+row.nick;
+   return place
+  }));
+  if(!open)return;
+  $('#monthTitle').textContent=month+' 우리 반 랭크';
+  const progress=document.createElement('p');progress.textContent='내 계정 레벨 '+accountLevel+' · 누적 '+xp+' XP · 다음 레벨까지 '+(10-xp%100/10)+'승';
+  const list=$('#leaderList');list.replaceChildren();
+  list.append(progress);
+  if(!rows.length)list.append('이번 달 첫 도전을 기다려요.');
+  else{
+   const table=document.createElement('table');
+   for(const [i,r] of [null,...rows].entries()){
+    const tr=table.insertRow();
+    if(r?.mine)tr.className='mine';
+    for(const v of i?[r.place?r.place+'위':'—',r.nick+(r.mine?' (나)':''),r.best+'승',r.wins+'/'+r.n,(100*r.wins/r.n).toFixed(1)+'%']:['순위','별명','최고','승/전투','승률'])tr.insertCell().textContent=v
+   }
+   list.append(table)
+  }
+  $('#leaders').showModal()
+ }catch(err){
+  if(hall.hidden)return;
+  if(err.status===401)expired(err.message);else $('#record').textContent='서버 연결을 확인하세요'
+ }
+}
+$('#podium').onclick=$('#ranking').onclick=()=>loadRanks(true);
+$('#closeLeaders').onclick=()=>$('#leaders').close();
+setInterval(()=>{if(!hall.hidden)loadRanks()},15000);
+const hall=$('#hall'),rules=$('#rules');
+let saved=null;
+function openHall(){
+ saved=chosen;
+ picker.hidden=true;
+ showCurator($('#animal'),chosen);
+ $('#user').textContent=nickname;
+ $('#user').title=nickname;
+ hall.hidden=false;loadRanks();
+ $('#avatar').focus({preventScroll:true});
+}
+confirmBtn.onclick=openHall;
+$('#avatar').onclick=()=>{
+ hall.hidden=true;picker.hidden=false;$('#exit').textContent='변경 취소';displayPicker(false);
+};
+function leave(){
+ if(nickname)classroom('logout').catch(()=>{});loginError('');
+ saved=null;hall.hidden=true;picker.hidden=true;nickname='';chosen=7;
+ $('#exit').textContent='시작 화면으로';show(false);
+}
+$('#exit').onclick=()=>{if(saved===null)return leave();select(saved);openHall()};
+$('#leave').onclick=leave;
+$('#help').onclick=()=>{rules.showModal();rules.scrollTop=0};
+$('#closeRules').onclick=()=>rules.close();
+onkeydown=e=>{if(e.key==='Escape'&&!rules.open&&!picker.hidden)$('#exit').click()};
+
+function exhibit(){
+ const wall=$('#exhibits');wall.replaceChildren();
+ for(const painter of Atelier.painters.filter(p=>p.tags[0]===$('#movement').value)){
+  const card=document.createElement('article'),name=document.createElement('strong'),note=document.createElement('p');
+  name.textContent=painter.name;note.textContent=painter.note;
+  card.append(name,note);wall.append(card)
+ }
+ wall.scrollTop=0
+}
+$('#visit').onclick=()=>{
+ const menu=$('#movement');
+ if(!menu.length)for(const tag of new Set(Atelier.painters.map(p=>p.tags[0])))menu.add(new Option(tag,tag));
+ exhibit();$('#collection').showModal()
+};
+$('#movement').onchange=exhibit;
+$('#closeCollection').onclick=()=>$('#collection').close();

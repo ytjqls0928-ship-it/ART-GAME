@@ -1,0 +1,1784 @@
+(()=>{
+const {modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
+const art=id=>id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
+const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
+board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
+let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
+function players(){
+ const humans=[me,...peers];
+ const bots=channel.ranked?[]:botRoster(humans);
+ const r=Math.max(round,...peers.map(p=>p.round||1));
+ for(const bot of bots)bot.gifts=botGifts(bot,r);
+ return humans.concat(bots)
+}
+const stock=()=>availableStock(players());
+const living=p=>p?.life>0&&!p.ended;
+async function postPractice(body,exit){
+ const timeout=new AbortController();
+ const limit=setTimeout(()=>timeout.abort(),12000);
+ try{
+  const res=await fetch('/api/mitochess/student/sync',{method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},body,keepalive:exit,signal:timeout.signal});
+  if(!res.ok)throw Object.assign(Error((await res.json().catch(()=>({}))).error||'서버 응답 지연'),{status:res.status});
+  return await res.json()
+ }finally{clearTimeout(limit)}
+}
+function sync(exit=false,claim=null,commit=null){
+ const session=key,owner=me,link=channel;
+ const active=()=>session===key&&owner===me&&!board.hidden;
+ const refresh=!exit&&claim==null;
+ // Only claims need a place in line. A waiting refresh sends the newest state.
+ if(refresh&&(link.solo||link.refresh))return link.tail;
+ if(refresh)link.refresh=true;
+ link.waiting++;
+ const run=async()=>{
+  if(refresh)link.refresh=false;
+  if(!exit&&!active())return;
+  if(link.solo){if(commit&&!owner.ended)commit(stock()[claim]>0);return}
+  const state=exit?null:{...owner,paint,round,seat:session.slice(0,10)};
+  const order=Number.isInteger(claim)?++link.order:undefined;
+  const body=JSON.stringify({key:session,state,claim,order});
+  let data;
+  try{
+   data=await postPractice(body,exit)
+  }catch(error){
+   if(!active()||exit)return;
+   if(!commit||owner.ended||error.status<500)throw error;
+   // The server replaces this seat's reservation on a retry. Commit just once.
+   data=await postPractice(body,false)
+  }
+  if(exit||!active())return;
+  if(data.closed){if(!me.ended&&!battle&&!link.starting)endRun('랭크게임 종료',round-1);return}
+  link.connected=true;
+  const next=data.peers;
+  const changed=JSON.stringify(next)!==JSON.stringify(peers);
+  const departed=peers.filter(p=>living(p)&&next.some(q=>q.seat===p.seat&&!living(q))).length;
+  peers=next;
+  if(commit)commit(data.ok);
+  updateExhibit(data.exhibition);
+  if(changed&&!me.ended){
+   if(!living(players()[view]))view=0;
+   if(!battle&&!link.starting&&round>2&&!players().slice(1).some(living))endRun('마지막 생존',round-1);
+   draw(departed?'상대 탈락 · 보유 카드 반환':'');
+   if(book.open&&book.querySelector('[data-inventory]')){
+    const top=book.scrollTop;inventoryPage();book.scrollTop=top
+   }
+  }
+ };
+ link.tail=link.tail.then(run).catch(error=>{
+  if(commit&&active())say(error.status===400?error.message:'연결이 지연돼 구매하지 못했어요. 물감은 그대로예요.');
+  if(!exit&&active()){
+   if([401,403,409].includes(error.status))return disconnect();
+   if(!commit)say('서버 재연결 중 · 연결 후 전투할 수 있어요');
+   link.connected=false
+  }
+ }).finally(()=>{link.waiting--});
+ return link.tail
+}
+let round=1,gifts=[],wins=0;
+const giftsList=Muse.cards.map(c=>[c.grade+' · '+c.name,c.text]);
+function seatPlan(){
+ // The server closes admission after round 2 and keeps eliminated seats.
+ const mine=key.slice(0,10),seats=[mine,...peers.map(p=>p.seat)].sort();
+ const token=seats.join('/');
+ if(quest.seats!==token){
+  quest.seats=token;
+  quest.deal=channel.ranked?Match.monthlyDraft(channel.season,mine):Muse.deal(seats);
+  quest.seat=channel.ranked?0:seats.indexOf(mine)
+ }
+ return quest.deal
+}
+function botGifts(bot,r){return Match.giftsFor(bot,r,seatPlan())}
+function giveSupplies(card,effect){
+ const grant=Muse.reward(effect),text=[];
+ if(grant.paint){paint+=grant.paint;text.push('물감 +'+grant.paint)}
+ if(grant.free){quest.free+=grant.free;text.push('상점 새로고침 +'+grant.free)}
+ if(grant.xp){
+  if(me.level===10){paint+=grant.xp;text.push('최고 레벨 · 물감 +'+grant.xp)}
+  else{gain(grant.xp);text.push('경험치 +'+grant.xp)}
+ }
+ for(const i of grant.items){quest.gear[i]++;text.push(Studio.all[i].name)}
+ const message=card.name+' · '+(text.join(' / ')||card.text);
+ logEvent(message);
+ return message
+}
+function museEvent(event){
+ const lines=[];
+ for(const id of gifts){
+  const c=Muse.cards[id],effect=Muse.trigger(c,quest.progress,event);
+  if(effect)lines.push(giveSupplies(c,effect))
+ }
+ return lines.join(' · ')
+}
+function craftItem(id){
+ if(!Studio.craft(quest.gear,id))return false;
+ museEvent('craft');
+ return true
+}
+const illustrations=[
+ 'M6 38h36M9 35h30M7 17h34L24 7 7 17M12 21v10m8-10v10m8-10v10m8-10v10',
+ 'M17 9h14l-2 7c0 4 8 5 8 12s-8 8-8 10h-10c0-2-8-3-8-10s8-8 8-12zM16 39h16M16 23h16M14 29h20',
+ 'M10 32q-4 4-4 8 15 0 16-9l-7-6q-5 1-5 7M16 25 36 6l5 5-19 20M12 37l4-4',
+ 'M29 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0M14 18l11 2 9-6M25 20l-5 10-12 5M20 30l11 1 6 10M12 40h12',
+ 'M6 13h26v20H6zM10 29l7-9 5 5 4-3 3 7M35 19q11 5 4 14l-5 4m0-7v7h7',
+ 'M30 14a10 10 0 1 0 5 13M30 7v8h-8M19 36l2-6 17-17 4 4-17 17-6 2M12 40h24',
+ 'M24 6a12 12 0 1 0 .1 0M15 27l-3 14 12-6 12 6-3-14M18 18l4 4 8-8',
+ 'M9 10h30v9H9zM24 19v6m-7 1h14M7 32l17-4 17 4-17 5zM8 37l16 5 16-5',
+ 'M6 11h36v26H6zM7 20h34M7 29h34M16 11v9m16-9v9M23 20v9m-9 0v8m18-8v8',
+ 'M5 15l19-8 19 8-19 8-19-8M12 19v11q12 9 24 0V19M42 16v16M9 39h30',
+ 'M7 14l18-6 4 10M7 14l7 22 9-4M18 19h22v21H18zM21 36l7-9 4 5 5-4M31 23h3',
+ 'M24 5C17 15 10 20 10 28a14 14 0 0 0 28 0C38 20 31 15 24 5zM11 28q9-7 14 0t13 0M16 33q2 4 7 4',
+ 'M6 17h36v21H6zM17 17v-6h14v6M6 24h36M21 22h6v6h-6zM13 29v5m22-5v5',
+ 'M5 12h29v22H5zM9 30l9-11 5 6 4-4 4 5M38 16h4v25H14v-3',
+ 'M6 14h22v22H6zM31 13a12 12 0 1 0 .1 0M14 40l12-23 13 23z',
+ 'M6 30q7-9 15-4T42 16M7 22q6-8 15-4T40 9M8 38q8-8 15-5T42 25',
+ 'M8 40l3-12L33 6l9 9-22 22-12 3M11 28l9 9M29 10l9 9M26 40h15',
+ 'M26 5q1 17 16 18-15 2-16 19-2-17-17-19Q24 22 26 5M10 6v9M6 10h9M38 33v7m-4-4h8',
+ 'M5 9h38v30H5zM5 9l38 30M5 39 43 9M5 24h38M27 24a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ 'M24 5v38M19 24C-2-10 2 46 19 24M29 24c21-34 17 22 0 0M19 29c-19 6-3 19 0 0M29 29c19 6 3 19 0 0',
+ 'M4 38l13-20 14 20H4M21 24l9-14 14 22H28M31 38h12M9 12h7',
+ 'M15 8H7v32h8M33 8h8v32h-8M30 24a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
+ 'M4 11h18v26H4zM26 11h18v26H26zM8 31l8-9 3 4M29 28l5-6 7 9',
+ 'M12 12h1m10 0h1m10 0h1M7 20h1m10 0h1m10 0h1m10 0h1M12 28h1m10 0h1m10 0h1M17 36h1m10 0h1'
+];
+const museIcon=c=>'<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(c.base===23?4:2.3)+'"><path d="'+illustrations[c.base]+'"/></svg>';
+function showDraft(){
+ const stage=gifts.length;
+ if(choices[stage]!==round||me.ended)return;
+ if(!quest.hand){
+  const table=seatPlan();
+  quest.hand=Muse.hand(table[stage][quest.seat])
+ }
+ const slots=quest.hand;
+ const cards=slots.map(({id,next},i)=>{
+  const c=Muse.cards[id],used=next==null;
+  const text=me.level===10&&c.effect.xp?c.text+' 최고 레벨이라 경험치만큼 물감으로 받아요.':c.text;
+  return '<div class="museSlot tier'+c.t+'">'+
+   '<button class="gift" data-gift="'+id+'" data-place="'+i+'" data-turn="'+stage+'">'+
+    '<span class="museMeta"><b>'+c.grade+'</b>'+c.type+'</span>'+
+    '<span class="museStamp">'+museIcon(c)+'</span><strong>'+c.name+'</strong>'+
+    '<span class="museText">'+text+'</span><span class="museLearn">'+c.learn+'</span><span class="musePick">선택하기</span></button>'+
+   '<button class="museSwap" data-swap="'+i+'" data-old="'+id+'" data-turn="'+stage+'" aria-label="'+c.name+(used?' 교체 완료':' 무료 교체')+'" '+(used?'disabled':'')+'>'+(used?'✓ 교체 완료':'↻　무료 교체')+'</button></div>'
+ }).join('');
+ book.innerHTML='<article class="museDraft" aria-labelledby="museTitle"><header><span>'+label(round)+' 라운드</span><h2 id="museTitle">예술적 영감</h2><span>'+(stage+1)+' / 3</span></header>'+
+  '<p>한 장만 선택하세요. 각 칸은 같은 등급으로 한 번만 교체할 수 있어요.</p>'+
+  '<div class="museGrid">'+cards+'</div><div class="museFoot" role="status">교체 전 카드는 다시 고를 수 없어요.　·　확인한 영감 '+(3+slots.filter(s=>s.next==null).length)+'/6</div></article>';
+ if(!book.open)book.showModal();
+ book.scrollTop=0
+}
+function draftAction(d){
+ const slots=quest.hand,stage=gifts.length;
+ if(!slots||!book.open||me.ended||choices[stage]!==round||+d.turn!==stage)return;
+ if(d.swap!=null){
+  if(Muse.change(slots,+d.swap,+d.old)){
+   showDraft();
+   book.querySelector('[data-place="'+d.swap+'"]').focus({preventScroll:true})
+  }
+  return
+ }
+ const id=+d.gift;
+ if(slots[+d.place]?.id!==id)return;
+ quest.hand=null;
+ gifts.push(id);
+ const c=Muse.cards[id],notice=giveSupplies(c,c.effect);
+ guardShop();book.close();draw(notice);sync()
+}
+function museRecord(id,own){
+ const c=Muse.cards[id],e=c.effect;
+ const meter=e.uses&&own?' · '+(quest.progress[id]||0)+'/'+e.uses:'';
+ return '<span class="tier'+c.t+' museName">'+c.grade+' · '+c.name+meter+'</span><br>'+c.text
+}
+function museGuide(t=0){
+ if(!Muse.grades[t])return;
+ const sections=Muse.types.map((type,k)=>'<h4>'+type+'</h4>'+Muse.cards.filter(c=>c.t===t&&c.kind===k).map(c=>
+  '<div class="museEntry">'+museIcon(c)+'<div><b>'+c.name+'</b><br>'+c.text+'<small>'+c.learn+'</small></div></div>').join('')).join('');
+ page('<article class="museGuide tier'+t+'"><small>MITOCHESS　 /　 영감 24종</small><h2>예술적 영감 도감</h2>'+
+  '<p>2-1은 모두 실버예요. 3-2와 4-2에는 같은 방의 모든 참가자가 같은 등급 구성으로 서로 다른 영감을 받아요. 경험치 보상은 이미 최고 레벨이면 같은 수의 물감으로 받아요.</p>'+
+  '<div class="museTabs">'+Muse.grades.map((s,i)=>'<button class="tier'+i+'" data-grade="'+i+'" aria-pressed="'+(i===t)+'">'+s+'</button>').join('')+'</div>'+
+  sections+'<footer><button data-close>닫기</button></footer></article>')
+}
+
+const book=document.createElement('dialog');book.id='book';document.body.append(book);
+$('#stage').insertAdjacentHTML('beforeend','<button id="library">덱 도감</button>');
+function page(html){
+ book.innerHTML='<button id="shut" aria-label="닫기">×</button>'+html;
+ refreshMeters();
+ if(book.querySelector('[data-restart]'))book.querySelector('#shut')?.remove();
+ if(!book.open)book.showModal();book.scrollTop=0;
+ clearInterval(quizTimer);
+ if(book.querySelector('.exhibitPage')){
+  quizTimer=setInterval(setClock,100);
+  if(!channel.solo||!canPick(quest.exhibition))book.querySelector('#shut')?.remove()
+ }
+}
+const groupNow=()=>battle?.formation??players()[view].units.slice(0,28).filter(Boolean);
+function allianceSummary(g){
+ const s=pact(g);
+ const pair=s.pair?'✓ 쇠라·시냐크':'쇠라·시냐크';
+ const guests=[...s.marked].map(id=>names[id]).join(' · ');
+ return '<div class="accord"><header><strong>'+ (s.harmony?'대화합':'화해의 징표')+'</strong><b>사용 '+s.marked.size+'/4</b></header>'+
+  '<div>세 명 출전 +1개　·　첫 2성 +2개　·　둘째 2성 +1개</div>'+
+  '<div class="accordGoals"><span class="'+(s.pair?'done':'')+'">'+pair+' 모두 장착<br><b>공격력 +5%p</b></span>'+
+  '<span class="'+(s.harmony?'done':'')+'">'+(s.harmony?'✓ ':'')+'2성 이상 '+s.stars+'/3명 · 징표 4개<br><b>대화합 +5%p</b></span></div>'+
+  (guests?'<div class="guestList">징표　'+guests+(s.ready?'':' · 효과 대기')+'</div>':'')+'</div>'
+}
+function neoEffect(g){
+ const s=pact(g);
+ return s.pair?'화해 +5%p':'점묘법 +'+value('점묘법',count(g,'점묘법'))
+}
+function badge(t,g){
+ const n=count(g,t),[label,rates,note]=effects[t];
+ if(Dada.traits.includes(t))return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+measure(t,n)+'</b><em>'+(n?'활성':'대기')+'</em><span>'+label+'</span></button>';
+ if(t==='후기인상주의'){
+  const s=pact(g);
+  return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+n+'명</b><em>'+(s.attack?'공격력 +'+s.attack+'%':'대기')+'</em><span>세잔 · 고갱 · 고흐　|　'+(s.harmony?'대화합':'징표 '+s.marked.size+'/4')+'</span></button>'
+ }
+ if(t==='신인상주의')return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+n+'명</b><em>'+(n===2?neoEffect(g):'대기')+'</em><span>쇠라와 시냐크 모두 징표 장착 시 화해 공격력 +5%p</span></button>';
+ if(t==='예술후원가')return '<button class="tagline" data-tag="예술후원가"><b>예술후원가</b><span>1명 · 출전 1~2라운드마다 선물</span></button>';
+ if(t==='로코코'){
+ const amount=view?players()[view].paint:(battle?.paint??paint);
+ return '<button class="tagline" data-tag="로코코"><b>로코코 · '+n+'명</b><span>10물감당 치명타 확률　1명 +2%p / 2명 +5%p / 3명 +8%p</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
+ }
+ return '<button class="tagline" data-tag="'+t+'"><b>'+t+'　'+measure(t,n)+'</b><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':'')+'</span><em>'+(value(t,n)?'활성 '+effectAmount(t,value(t,n)):'대기')+'</em></button>'
+}
+function cards(ids,formation,showRoles=false,showMovement=false){
+ const fielded=formation && new Set(formation.map(u=>u.id));
+ return '<div class="roster">'+ids.map(i=>{
+  const locked=!availableCard(i);
+  const active=fielded?.has(i);
+  const status=active?'출전 중':'미출전';
+  const attrs=fielded?' data-fielded="'+active+'" aria-label="'+names[i]+' · '+status+(locked?' · 잠김':'')+'"':'';
+  const caption=showRoles&&showMovement?cost(i)+'코 · '+painters[i].tags[0]:showRoles?roles[i]:showMovement?painters[i].tags.filter(t=>schools.has(t)).join(' · '):'';
+  return '<button data-info="'+i+'"'+attrs+'>'+art(i)+(locked?'🔒':'')+names[i]+(caption?'<small>'+caption+'</small>':'')+'</button>'
+ }).join('')+'</div>'
+}
+function signatureInfo(i){
+ const [range,,speed,cap,basic]=Combat.roles[roles[i]];
+ const power=i===modern.picasso?modern.shotPower:i===Atelier.pop.roy?Atelier.pop.royPower:i===Atelier.pop.haring?Atelier.pop.haringPower:0;
+ const skill=i===modern.mondrian?'대상과 같은 행 또는 열의 적에게 공격력 '+modern.gridPower+'% 피해':
+  power?'한 적에게 공격력 '+power+'% 추가 타격':basic;
+ const details='<p>사거리 '+range+'칸 · 초당 '+speed+'회 · 마나 '+cap+'<br>'+skill+'</p>';
+ if(!signature[i])return details;
+ const [name,text]=signature[i],p=painters[i];
+ return details+'<h4>✦ '+name+'</h4><p>'+text+'</p><small>1성 기본 체력 '+p.baseHp+' · 공격력 '+p.baseAtk+'</small>'
+}
+// The live synergy panel and sample formations share the combat thresholds.
+const effectAmount=(t,v)=>t==='팝아트'?'+'+v+'장 · '+Atelier.pop.power[v]+'%':t==='즉흥'||t==='차가움'?'피해 '+v.toLocaleString('ko-KR')+'마다':'+'+v+(['점묘법','추상'].includes(t)?'':'%');
+function progress(t,g){
+ const n=count(g,t),[label,rates]=effects[t],steps=thresholds(t);
+ const rank=steps.filter(k=>n>=k).length-1;
+ const meter=steps.map((k,i)=>'<span class="'+(rank===i?'current':rank>i?'met':'')+'"><b>'+measure(t,k)+'</b>'+effectAmount(t,rates[i])+'</span>').join('');
+ const actual=t==='후기인상주의'?pact(g).attack:value(t,n);
+ return '<div class="progress"><div><b>'+label+(t==='후기인상주의'&&actual>20?' 합계':'')+'</b><strong>'+measure(t,n)+' · '+(rank<0?'대기':effectAmount(t,actual))+'</strong></div><div class="steps">'+meter+'</div></div>'
+}
+function deckLinks(){
+ const recent=builds.map(([t],i)=>plans[t]?'<button class="deckLink" data-build="'+i+'" data-style="'+t+'"><b>'+t+'</b><span>'+plans[t].title+'</span></button>':'').join('');
+ const other=builds.map(([t],i)=>plans[t]?'':'<button data-build="'+i+'">'+t+'</button>').join('');
+ return '<div class="deckLinks">'+recent+other+'<button class="modernLink" data-tag="추상"><b>입체주의 · 추상</b><span>보상과 피카소 해금　›</span></button><button class="modernLink dadaLink" data-collection><b>다다이즘 · 뒤샹</b><span>퀴즈와 작품 교환　›</span></button></div>'
+}
+function diagram(spots,g,t){
+ const units=new Map(spots);
+ const tiles=list(28,k=>{
+  if(!units.has(k))return '<i aria-hidden="true"></i>';
+  const id=units.get(k),u=g.find(u=>u.id===id),support=showSupport(t)&&!painters[id].tags.includes(t);
+  const label=names[id]+' · '+painters[id].tags[0]+(support?' 지원':'')+' · '+roles[id]+' · '+cost(id)+'코'+(u.seal?' · 화해의 징표':'');
+  return '<button data-info="'+id+'" title="'+label+'" aria-label="'+label+'" data-role="'+roles[id]+'"'+(support?' data-support="true"':'')+(u.seal?' data-marked="true"':'')+'>'+art(id)+'<b>'+names[id]+(u.star>1?' ★2':'')+'</b></button>'
+ });
+ return '<div class="diagram" aria-label="추천 배치"><span>전열 · 상대 방향</span>'+
+  list(4,r=>'<div>'+tiles.slice(7*r,7*r+7).join('')+'</div>').join('')+'<span>후열</span></div>'
+}
+const planChoices=plan=>[plan.early,plan.middle,plan.seven,plan.spots].filter(Boolean);
+const planSpots=(plan,size)=>planChoices(plan).find(spots=>spots.length===size)||plan.spots;
+const showSupport=t=>t==='팝아트'||t==='초현실주의'||t==='야수주의'||t==='인상주의';
+function supportLine(t,g){
+ if(!showSupport(t))return '';
+ const groups=new Map();
+ for(const {id} of g){
+  const movement=painters[id].tags[0];
+  if(movement===t)continue;
+  if(!groups.has(movement))groups.set(movement,[]);
+  groups.get(movement).push(names[id])
+ }
+ return groups.size?'<div class="supportLine"><b>'+(t==='인상주의'?'지원 탱커':'지원')+'</b>'+[...groups].map(([s,n])=>'<span>'+s+' · '+n.join('·')+'</span>').join('')+'</div>':''
+}
+function printGuide(){
+ return '<h4>반복 인쇄는 어떻게 퍼질까요?</h4><div class="popGuide">'+
+  thresholds('팝아트').map((n,i)=>'<div><b>'+n+'명</b><span aria-hidden="true"><i>원본</i>'+'<i>인쇄</i>'.repeat(i+1)+'</span><strong>각 '+Atelier.pop.power[i+1]+'%</strong></div>').join('')+
+  '</div><p>'+effects.팝아트[2]+'</p>'
+}
+function combatPlan(t,tab=0,size=plans[t].defaultSize||8){
+ const plan=plans[t],spots=planSpots(plan,size);
+ const g=planGroup(plan,spots),active=Object.keys(effects).filter(k=>value(k,count(g,k)));
+ const tabs=['추천 배치','운영 전략','시너지'].map((s,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===tab)+'">'+s+'</button>').join('');
+ const nav='<nav>'+tabs+'</nav>';
+ const levels='<div class="lineup"><b>편성 예시</b>'+planChoices(plan).map(({length:k})=>'<button data-size="'+k+'" aria-pressed="'+(k===size)+'">'+k+'인</button>').join('')+'</div>';
+ const summary=progress(t,g)+supportLine(t,g);
+ let body;
+ if(tab===0){
+  const idSet=new Set(spots.map(([,i])=>i));
+  const brush=idSet.has(plan.brush)?plan.brush:t==='팝아트'?Atelier.pop.warhol:t==='초현실주의'?(idSet.has(19)?19:53):t==='인상주의'?0:t==='후기인상주의'?5:45;
+  const shield=idSet.has(plan.shield)?plan.shield:43;
+  const tip=spots===plan.seven?plan.sevenStep:plan.steps[[plan.early,plan.middle,plan.spots].indexOf(spots)];
+  body=levels+'<div>'+summary+'</div>'+diagram(spots,g,t)+'<div class="loadout"><b>나이프　'+names[brush]+'</b><b>붓　'+names[shield]+'</b></div><p>'+tip+'</p>'
+ }else if(tab===1){
+  body=(t==='후기인상주의'?allianceSummary(g):'')+'<h4>핵심 전략</h4><p>'+plan.core+'</p><h4>승부수</h4><p>'+plan.finish+'</p><h4>상대와 상점에 맞추기</h4><p>'+plan.counter+'</p>'+
+    (t==='팝아트'?printGuide():t==='초현실주의'?dreamGuide():'<h4>해금 조건</h4>')+plan.locks.map(id=>'<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+cost(id)+'코</b><em>'+(availableCard(id)?unlockStatus(id):'Lv. '+minLevel(id)+'부터')+'</em><span>'+goals()[id][1]+'</span></button>').join('')
+ }else{
+  const sub=active.filter(k=>k!==t);
+  const activated=sub.map(k=>'<button data-tag="'+k+'">'+k+' '+measure(k,count(g,k))+'</button>').join('');
+  body=levels+summary+(t==='후기인상주의'?allianceSummary(g):'')+'<p>'+effects[t][2]+'</p><h4>이 편성에서 함께 켜지는 효과</h4><div class="partners">'+activated+'</div>'+partners(t)+'<h4>작품 속 단서</h4><p>'+plan.learn+'</p>'
+ }
+ page('<article class="guide" data-style="'+t+'" data-part="'+tab+'" data-level="'+size+'"><small>덱 도감　/　'+plan.title+'</small><h2>'+t+'</h2>'+nav+body+
+  '<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer></article>')
+}
+// Show only shared secondary traits, grouped by the link between artists.
+function partners(t){
+ const build=builds.find(([name])=>name===t);
+ if(!build)return '';
+ const ids=members(t),links=[];
+ for(const id of [...build[1],...(plans[t]?.alt||[])]){
+  if(ids.includes(id))continue;
+  const p=painters[id];
+  const common=p.tags.filter(tag=>!schools.has(tag)&&tag!=='회화가'&&ids.some(k=>painters[k].tags.includes(tag)));
+  if(!common.length)continue;
+  const lines=common.map(tag=>tag+' · '+ids.filter(k=>painters[k].tags.includes(tag)).map(k=>names[k]).join(', '));
+  links.push('<button class="tagline" data-info="'+id+'"><b>'+p.name+' · '+p.tags[0]+'</b><span>'+lines.join('<br>')+'</span></button>')
+ }
+ return '<h4>다른 사조와 공유하는 서브 시너지</h4>'+links.join('')
+}
+function example(i){
+ const [name,ids,desc]=builds[i],g=ids.map(unit);
+ if(plans[name])return combatPlan(name);
+ const tags=Object.keys(effects).filter(t=>value(t,count(g,t)));
+ page('<small>8인 편성 예시 · 모두 1성 기준</small><h2>'+name+'</h2><p>'+desc+'</p>'+(i>=3?badge(name,g)+'<p>'+effects[name][2]+'</p>'+partners(name):'')+'<h4>활성 조합</h4>'+tags.map(t=>t+' '+measure(t,count(g,t))).join('　')+'<h4>추천 미술가</h4>'+cards(ids)+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
+}
+function library(){
+ const g=groupNow();
+ page('<small>MITOCHESS　/　'+label(round)+'라운드 · '+wins+'승</small><h2>덱과 특성</h2>'+deckLinks()+'<p>상점 표시 · 초록 + 새 특성 활성화 / 금색 ↑ 단계 상승 / ★ 구매 시 합성. 배치 효과는 기존 미술가를 유지할 때 기준이에요.</p><h4>예술적 영감</h4><button data-grade="0">영감 도감 · 24종</button>'+(gifts.length?'<br>'+gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+'<h4>현재 배치 · '+g.length+'명</h4>'+cards(g.map(u=>u.id))+'<h4>보유 특성</h4>'+[...new Set(g.flatMap(u=>painters[u.id].tags))].map(t=>badge(t,g)).join('')+'<h4>전체 미술가</h4>'+cards(painters.map((_,i)=>i)))
+}
+function info(i,back=false){
+ const p=painters[i],g=groupNow();
+ const requirement=availableCard(i)?'':i===24?'조각가와 회화가를 2명씩 함께 출전시켜요. 각 분야에 2성 이상이 한 명씩 있어야 해요.':goals()[i][1];
+ page('<small>ARTIST　/　미술가 수첩</small><div class="bio">'+art(i)+'<div><h2>'+p.name+'</h2>'+p.role+' · '+p.c+'물감</div></div><p>'+(requirement?'🔒 '+requirement+'<br>':'')+p.note+'</p>'+signatureInfo(i)+'<h4>미술사조 · 분야 · 표현 특성</h4>'+p.tags.map(t=>'<button class="tagline" data-tag="'+t+'"><b>'+t+'</b><em>'+(value(t,count(g,t))?'활성':'대기')+'</em></button>').join('')+'<footer>'+(back?'<button id="prev">돌아가기</button>':'<button data-list>덱 도감</button>')+'<button data-close>확인</button></footer>')
+}
+const modernTracks=[
+ ['note',modern.kandinsky,'♪ 음표','나이프 또는 붓'],
+ ['grid',modern.mondrian,'▦ 격자','무료 새로고침']
+];
+function artTrack(key){
+ return Atelier.rewardProgress(quest.art,battle?.damage,key)
+}
+function artMeters(only){
+ if(view)return '';
+ return '<div class="artMeters">'+modernTracks.filter(([key])=>!only||only===key).map(([key,id,title,prize])=>
+  '<button data-info="'+id+'" data-meter="'+key+'"><b>'+title+' · '+names[id]+'</b><strong></strong><progress max="'+modern[key]+'" aria-label="'+title+' 누적 피해"></progress><span>'+prize+'</span><em></em></button>'
+ ).join('')+'</div>'
+}
+function refreshMeters(){
+ for(const meter of book.querySelectorAll('[data-meter]')){
+  const key=meter.dataset.meter,{earned,remainder}=artTrack(key);
+  meter.querySelector('strong').textContent=Math.floor(remainder).toLocaleString('ko-KR')+' / '+modern[key].toLocaleString('ko-KR');
+  meter.querySelector('progress').value=remainder;
+  meter.querySelector('em').textContent=earned?'전투 후 ×'+earned:''
+ }
+}
+function artGuide(g){
+ const pic=modern.picasso;
+ page('<article class="guide modern" data-style="추상"><small>서브 시너지　/　현재 출전</small><h2>입체주의 · 추상</h2>'+
+  progress('추상',g)+'<p>'+effects.추상[2]+'</p>'+cards(members('추상'),g,true,true)+
+  '<h4>두 자리를 활용하는 법</h4><p>칸딘스키는 장비를, 몬드리안은 무료 새로고침을 줘요. 한 명만 출전해도 보상을 쌓아요.</p>'+
+  artMeters()+'<p>각자 깎은 적 체력만 세요. 전투 후 보상을 받고 남은 피해량은 다음 라운드로 넘겨요.</p>'+
+  '<button data-info="'+pic+'" class="tagline"><b>피카소 · 5코</b><em>'+unlockStatus(pic)+'</em><span>'+goals()[pic][1]+'<br>해금 후 7레벨 이상이고 재고가 있는 다음 라운드 상점에 나와요.</span></button>'+
+  '<h4>입체주의 2명 · 적 방어 약화</h4><p>4코 브라크를 앞에, 피카소를 뒤에 두세요. '+effects.입체주의[2]+'</p>'+
+  '<footer><button data-list>덱 도감</button><button id="prev">돌아가기</button></footer></article>')
+}
+function tagPage(t,sample=null){
+ const ids=members(t),formation=sample||groupNow();
+ const context=sample?sample.length+'인 편성 예시':'현재 출전';
+ if(t==='추상')return artGuide(formation);
+ if(Dada.traits.includes(t)){
+  page('<small>'+context+'　/　뒤샹</small><h2>'+t+'</h2>'+badge(t,formation)+'<p>'+effects[t][2]+'</p>'+
+   cards(ids,formation,true)+(!view?'<button class="dadaLink" data-collection>작품 보관함　·　'+quest.dada.collection.length+'점　›</button>':'')+
+   '<footer><button data-list>덱 도감</button><button id="prev">돌아가기</button></footer>');return
+ }
+ if(plans[t]){
+  const index=builds.findIndex(([name])=>t===name);
+  const basis='같은 화가는 한 번만 세요.';
+  page('<article class="guide" data-style="'+t+'"><small>'+context+'　/　'+plans[t].title+'</small><h2>'+t+'</h2>'+
+   progress(t,formation)+(t==='초현실주의'&&!sample?dreamReport(players()[view],formation):'')+(t==='후기인상주의'?allianceSummary(formation):'')+'<p>'+effects[t][2]+'</p><button class="toPlan" data-build="'+index+'">추천 배치와 운영 전략　›</button>'+
+   '<h4>사조에 속한 화가</h4><p>'+basis+' 편성에 없는 화가는 흑백이에요.</p>'+cards(ids,formation,true)+
+   partners(t)+'<footer><button data-list>덱 도감</button><button id="prev">돌아가기</button></footer></article>');
+  return
+ }
+ page('<small>'+context+'　/　공유 특성</small><h2>'+t+'</h2>'+badge(t,formation)+'<p>해당 특성을 가진 출전 미술가에게 적용돼요. 같은 미술가는 한 명만 계산해요.</p><p>'+(effects[t][2]||'')+(ids.length<thresholds(t)[0]?'현재 한 명뿐이라 추가 카드가 필요해요.':'')+'</p>'+(t==='즉흥'||t==='차가움'?artMeters(t==='즉흥'?'note':'grid'):'')+cards(ids,formation,false,!schools.has(t))+partners(t)+'<footer><button data-list>전체 도감</button><button id="prev">돌아가기</button></footer>')
+}
+// The quiz uses the five offer columns. The shop, reservations and free rerolls stay intact.
+const fieldNow=()=>battle?.formation??me.units.slice(0,28);
+function dadaQuiz(){
+ const state=quest.dada;
+ if(view||me.ended||!Dada.prepare(state,round,fieldNow())||state.folded)return '';
+ const prompt=Dada.questions[state.question][2];
+ return '<section id="dadaQuiz" aria-label="뒤샹의 미술 퀴즈">'+
+  '<div class="dadaStamp" aria-hidden="true"><span>D<span>A</span><span>D</span>A</span></div>'+
+  '<div class="dadaBody"><header><b>뒤샹의 퀴즈</b><span>작품 '+state.collection.length+'점</span><button data-show-shop>상점 보기　›</button></header>'+
+  '<h4 id="dadaPrompt">'+prompt+'</h4><div role="group" aria-labelledby="dadaPrompt">'+
+  state.choices.map((text,i)=>'<button data-answer="'+i+'" data-round="'+round+'"><i>'+(i+1)+'</i>'+text+'</button>').join('')+'</div></div></section>'
+}
+function updateDadaAction(){
+ const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length;
+ const active=Dada.active(fieldNow());
+ const visible=!view&&!me.ended&&selected<0&&(active||n||s.records.length);
+ btn.hidden=!visible;$('#sell').hidden=visible;
+ if(!visible)return;
+ const resume=active&&s.round===round&&s.folded&&!s.answered;
+ const record=s.records[0];
+ const result=record?.round===round?(record.correct?'정답 · 작품 +1':'정답은 '+Dada.questions[record.question][3]):'';
+ btn.classList.toggle('tradeReady',n>=3);
+ btn.dataset.resume=resume?'yes':'no';
+ btn.innerHTML='<strong>'+(resume?'퀴즈 열기':'작품 '+n+'점 · '+(n>=3?'교환':'보관함'))+'</strong>'+
+  '<small>'+(resume?'소장 작품 '+n+'점':result||'3점 → 5　·　5점 → 10')+'</small>'
+}
+function collectionPage(notice=''){
+ const s=quest.dada,n=s.collection.length;
+ const owned=s.collection.map(id=>{
+  const [artist,title]=Dada.questions[id];
+  return '<li><b>〈'+title+'〉</b> '+artist+'</li>'
+ }).join('');
+ const records=s.records.map(({round:r,question,correct})=>{
+  const [,title,prompt,answer]=Dada.questions[question];
+  return '<li><b>'+label(r)+'　'+(correct?'정답':'오답')+'</b> '+prompt+'<small>정답　'+answer+' · 〈'+title+'〉</small></li>'
+ }).join('');
+ const trade=[...Dada.trades].map(([size,amount])=>
+  '<button data-trade="'+size+'" '+(n<size||view||me.ended?'disabled':'')+'><span>작품 '+size+'점</span><strong>물감 +'+amount+'</strong></button>').join('');
+ page('<article class="dadaBook"><small>다다이즘　/　반예술 · 레디메이드</small><h2>뒤샹의 작품 보관함</h2>'+
+  '<button class="tagline" data-info="'+Dada.id+'"><b>뒤샹 · 3코 공격수</b><em>4레벨부터</em><span>출전하면 매 라운드 한 문제를 풀어요. 대기석에서도 작품과 기록은 유지돼요. 마지막 뒤샹을 팔면 둘 다 사라져요.</span></button>'+
+  '<h4>내 작품 '+n+'점　·　물감 '+paint+'개</h4><div class="dadaTrades">'+trade+'</div>'+
+  '<p class="dadaNote" role="status">'+(notice||'원할 때 교환하세요. 먼저 얻은 작품부터 사용해요.')+'</p>'+
+  (owned?'<ul>'+owned+'</ul>':'')+
+  (records?'<details><summary>지난 문제와 정답 · '+s.records.length+'개</summary><ol>'+records+'</ol></details>':'')+
+  '<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer></article>')
+}
+function exchangeWorks(size){
+ if(view||me.ended||!book.open||!book.querySelector('.dadaBook'))return;
+ const gain=Dada.exchange(quest.dada,size);
+ if(!gain)return;
+ paint+=gain;
+ const message='작품 '+size+'점 교환 · 물감 +'+gain;
+ logEvent(message);clear();draw();sync();collectionPage(message)
+}
+function giveAnswer(button){
+ if(+button.dataset.round!==round||me.ended||!button.isConnected)return;
+ const result=Dada.answer(quest.dada,round,fieldNow(),+button.dataset.answer);
+ if(!result)return;
+ const {correct,artist,work,answer}=result;
+ logEvent(correct?'뒤샹 · '+artist+' 〈'+work+'〉 소장':'뒤샹 · 오답 · 정답은 '+answer);
+ clear();draw();
+ // Absorb the second tap of a double click before it can purchase the card underneath.
+ guardShop()
+}
+let guardUntil=0;
+function guardShop(){guardUntil=performance.now()+330}
+
+// Technique selection is independent of inspirations. It waits for the current
+// fight and any earlier dialog, and is rechecked after auto-deployment.
+const styleOf=q=>Object.hasOwn(Dream.styles,q?.technique)?Dream.styles[q.technique]:null;
+function dreamReport(q,formation){
+ const s=Dream.status(formation),style=styleOf(q);
+ if(!style&&!s.n)return '';
+ const caption=style?style.name+' · '+(s.active?'활성':'3명부터 활성'):'기법 선택 · 출전 '+s.n+'/3명　2성 이상 '+s.stars+'/2명';
+ return '<div class="dreamReport"><b>✧ '+caption+'</b>'+(style?'<span>'+style.rule+'</span>':'')+'</div>'
+}
+const focusIcons={
+ shift:'M8 17H35L28 10M40 31H13L20 38M12 10V6M10 8H14M36 38V42M34 40H38',
+ copy:'M24 7V41M21 16C6 0 1 21 12 24C0 34 17 45 21 29ZM27 16C42 0 47 21 36 24C48 34 31 45 27 29Z',
+ auto:'M5 34C9 12 27 5 22 20S-1 43 18 31S45 8 36 10S19 39 32 36Q40 34 43 22'
+};
+function styleCards(choose){
+ return '<div class="techChoices">'+Object.entries(Dream.styles).map(([key,d])=>{
+  const tag=choose?'button':'div';
+  return '<'+tag+' class="techChoice '+key+'" '+(choose?'data-tech="'+key+'"':'')+'>'+
+   '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+focusIcons[key]+'"/></svg><small>'+d.type+'</small><b>'+d.name+'</b>'+
+   '<span>'+d.rule+'</span>'+(choose?'<strong>선택하기</strong>':'<i>'+d.art+'</i>')+'</'+tag+'>'
+ }).join('')+'</div>'
+}
+function dreamGuide(){
+ return '<h4>기법 선택 · 게임당 한 번</h4><p>서로 다른 3명 이상을 출전시키고 그중 2명을 2성 이상으로 올리세요. 선택은 유지되고, 3명 미만이면 효과가 쉬어요.</p>'+styleCards(false)+
+  '<p>재료는 다른 재료로, 완성 장비는 다른 완성 장비로 변해요. 화해의 징표는 변하지 않아요.</p>'+
+  '<p>환영은 최대 체력이 가장 큰 초현실주의 화가의 체력 25%를 얻어요. 시너지와 패배 피해에 포함되지 않아요.</p>'
+}
+function transformItems(){
+ if(!Dream.change(me,quest,round))return '';
+ clear();
+ const text='데페이즈망 · 전장과 보관함 장비 변환 완료 · 대기석 유지';
+ logEvent(text);return text
+}
+function stylePrompt(){
+ quest.prompted=true;
+ page('<article class="techPage"><small>초현실주의　 /　 '+label(round)+'</small><h2>꿈을 그리는 방법</h2><p>이번 게임에서 쓸 기법 하나를 고르세요. 초현실주의 3명부터 효과가 켜져요.</p>'+
+ styleCards(true)+'<p class="footnote">재료와 완성 장비는 미리보기 없이 자동 변환돼요. 화해의 징표는 바뀌지 않아요.</p></article>')
+}
+function chooseStyle(id){
+ if(!Object.hasOwn(Dream.styles,id)||battle||view||me.ended||me.technique||!Dream.status(me.units).ready)return;
+ me.technique=id;
+ const note='초현실주의 · '+styleOf(me).name;
+ logEvent(note);book.close();clear();draw(note);sync()
+}
+const needsExhibition=()=>round%perStage===0&&me.collected!==round;
+const isShowOpen=()=>book.open&&book.querySelector('.exhibitPage');
+const canPick=show=>show.phase==='turn';
+function enterQuiz(){
+ const show=quest.exhibition;
+ if(channel.solo){
+  quest.questionOrder??=Dream.quizOrder();
+  Dream.soloStart(show,quest.questionOrder.pop(),performance.now())
+ }else if(!quest.entering){
+  const current=quest;
+  current.entering=true;
+  sync(false,{round,enter:true},()=>{}).finally(()=>{current.entering=false})
+ }
+}
+function submitQuiz(answer){
+ const show=quest.exhibition;
+ if(!show||!needsExhibition()||show.phase!=='question'||quest.answering||me.ended)return;
+ if(channel.solo){
+  Dream.soloAnswer(show,answer,performance.now(),players().filter(q=>q.bot&&living(q)).length);
+  exhibitPopup();return
+ }
+ const current=quest;
+ current.answering=true;
+ for(const b of book.querySelectorAll('[data-speed]'))b.disabled=true;
+ sync(false,{answer,round},()=>{}).finally(()=>{
+  current.answering=false;
+  if(current===quest&&isShowOpen()&&current.exhibition.phase==='question')quizPanel(current.exhibition)
+ })
+}
+function quizPanel(show){
+ const phase=show.phase,play=phase==='question',row=Dream.questions[show.question];
+ const title=play?'미술 퀴즈':phase==='answered'?'답을 제출했어요':phase==='start'?'잠시 후 시작해요':'참가자를 기다려요';
+ const body=play?'<h3>'+row[0]+'</h3><div class="quizAnswers">'+show.order.map((option,i)=>
+  '<button data-speed="'+i+'" '+(quest.answering?'disabled':'')+'><b>'+(i+1)+'</b>'+row[option+1]+'</button>').join('')+'</div>':
+  '<p>'+(phase==='join'?show.count+'명 입장 · 시간이 되면 모인 인원으로 시작해요.':phase==='answered'?'다른 참가자가 답을 제출하면 선택 순서가 나와요.':'같은 문제에 한 번만 답할 수 있어요.')+'</p>';
+ page('<article class="exhibitPage quizPanel"><small>스테이지 '+round/perStage+'　 /　 특별전'+(channel.solo?' · AI 연습':'')+'</small>'+
+  '<div class="quizHead"><h2>'+title+'</h2><b data-clock></b></div><progress max="1" value="1"></progress>'+body+
+  '<p class="footnote">정답자는 빠른 순으로, 오답자는 그 뒤에 추첨 순으로 골라요. 시간 초과는 마지막이에요.</p></article>');
+ setClock()
+}
+function setClock(){
+ if(!isShowOpen())return;
+ const s=quest.exhibition;
+ if(!s||s.round!==round)return;
+ const ms=s.until-performance.now(),start=s.phase==='start';
+ if(start&&ms<=15000){s.phase='question';quizPanel(s);return}
+ if(channel.solo&&s.phase==='question'&&ms<=0){submitQuiz(-1);return}
+ const remaining=start?ms-15000:ms;
+ const clock=book.querySelector('[data-clock]');
+ if(clock)clock.textContent=Number.isFinite(remaining)?Math.max(0,Math.ceil(remaining/1000))+'초':'';
+ const bar=book.querySelector('progress');
+ if(bar)bar.value=Number.isFinite(remaining)?Math.max(0,remaining/(start?2000:s.phase==='join'?12000:15000)):1
+}
+function exhibitPopup(note=''){
+ const show=quest.exhibition;
+ if(!show||show.round!==round)return;
+ quest.shown=round;
+ if(!show.phase||show.phase==='entry')enterQuiz();
+ if(!['turn','queue'].includes(show.phase))return quizPanel(show);
+ const turn=canPick(show);
+ const copy=me.technique==='copy'&&Dream.status(me.units).active;
+ const cards=show.offers.map(({id,gear,taken},i)=>
+  '<button data-pick="'+i+'" data-cost="'+cost(id)+'" '+(!turn||taken||quest.picking?'disabled':'')+'>'+
+  '<small>'+cost(id)+'코 · '+roles[id]+'</small>'+art(id)+'<b>'+names[id]+'</b>'+
+  '<span>'+iconOf(gear)+Studio.all[gear].name+'</span><strong>'+(taken?'선택 완료':turn?'받기':'대기')+'</strong></button>'
+ ).join('');
+ const answer=Dream.questions[show.question][1];
+ const result=show.result==='correct'?'정답 · '+answer:(show.result==='wrong'?'오답':'시간 초과')+' · 정답은 '+answer;
+ const caption=turn?(copy?'데칼코마니 · 같은 화가 2장과 장비 1개를 받아요.':'한 세트를 골라 화가 1장과 장비 1개를 받으세요.'):'앞 순서 참가자가 선택 중이에요.';
+ page('<article class="exhibitPage"><small>스테이지 '+round/perStage+'　 /　 특별전 · '+result+'</small>'+
+  '<div class="quizHead"><h2>'+show.rank+'순위 · '+(turn?'지금 고르세요':'내 차례를 기다려요')+'</h2>'+(channel.solo?'':'<b data-clock></b>')+'</div>'+
+  '<p>'+caption+'</p><div class="exhibitGrid">'+cards+'</div><p class="footnote" role="status">'+
+  (note||(!channel.solo&&turn?'시간이 지나면 왼쪽부터 자동 선택해요. ':'')+'재고나 자리가 부족한 카드는 물감으로 바꿔 드려요.')+'</p>'+
+  (channel.solo?'<button class="postpone" data-close>먼저 배치하기</button>':'')+'</article>');
+ setClock()
+}
+function deliverExhibit({id,gear,count,amount}){
+ if(!needsExhibition()||me.ended)return;
+ me.collected=round;
+ let got=0;
+ for(let i=0;i<count;i++)if(receive(id))got++;
+ const extra=(amount-got)*cost(id);
+ paint+=extra;quest.gear[gear]++;
+ const text='특별전 · '+names[id]+' '+got+'장 + '+Studio.all[gear].name+(extra?' · 대체 물감 +'+extra:'');
+ if(book.querySelector('.exhibitPage')&&book.open)book.close();
+ logEvent(text);clear();draw(text);sync()
+}
+function takeExhibit(i){
+ const show=quest.exhibition,card=show?.offers[i];
+ if(!needsExhibition()||!card||!canPick(show)||card.taken||quest.picking||battle||view||me.ended||show.round!==round)return;
+ if(channel.solo){
+  const amount=me.technique==='copy'&&Dream.status(me.units).active?2:1;
+  return deliverExhibit({...card,amount,count:Math.min(amount,stock()[card.id])})
+ }
+ const current=quest;
+ current.picking=true;exhibitPopup('공동 재고 확인 중…');
+ sync(false,{slot:i,round},()=>{}).finally(()=>{
+  current.picking=false;
+  if(current===quest&&!board.hidden&&needsExhibition()&&book.open&&book.querySelector('.exhibitPage')){
+   exhibitPopup(current.exhibition.offers[i].taken?'다른 참가자가 먼저 골랐어요. 남은 세트를 선택하세요.':'다시 선택해 주세요.')
+  }
+ })
+}
+function updateExhibit(show){
+ if(!show||!needsExhibition()||show.round!==round||me.ended)return;
+ if(channel.solo)return;
+ const prev=quest.exhibition;
+ const changed=prev?.round!==round||prev.phase!==show.phase||prev.count!==show.count||JSON.stringify(prev.offers)!==JSON.stringify(show.offers);
+ show.until=performance.now()+show.ms;
+ quest.exhibition=show;
+ if(show.receipt)return deliverExhibit(show.receipt);
+ if((changed||show.phase==='entry'&&!quest.entering)&&isShowOpen())exhibitPopup();
+ else promptRewards()
+}
+function promptRewards(force=false){
+ if(board.hidden||me.ended||battle||view||book.open)return false;
+ if(quest.hand&&choices[gifts.length]===round){showDraft();return true}
+ if(!me.technique&&Dream.status(me.units).ready&&(force||!quest.prompted)){
+  stylePrompt();return true
+ }
+ if(needsExhibition()&&(force||quest.shown!==round)){
+  if(quest.exhibition?.round!==round){
+   if(channel.solo)quest.exhibition=Dream.exhibition(round,stock());
+   else{
+    if(force){say('특별전 준비 중이에요');sync()}
+    return true
+   }
+  }
+  exhibitPopup();return true
+ }
+ return false
+}
+
+const historyPages=[];
+let quizTimer;
+book.addEventListener('close',()=>{if(!isShowOpen())clearInterval(quizTimer)});
+book.addEventListener('close',()=>{historyPages.length=0;promptRewards()});
+function rememberPage(){historyPages.push({html:book.innerHTML,top:book.scrollTop})}
+book.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.studio!=null||d.craft!=null||d.equip!=null||d.remove!=null)return workAction(d);
+ if(d.speed!=null){guardShop();return submitQuiz(+d.speed)}
+ if(d.tech!=null)return chooseStyle(d.tech);
+ if(d.pick!=null){if(e.detail>1&&performance.now()<guardUntil)return;return takeExhibit(+d.pick)}
+ if(d.collection!=null)return collectionPage();
+ if(d.trade!=null)return exchangeWorks(+d.trade);
+ if(d.stock!=null)return inventoryPage();
+ if(d.practice!=null&&!channel.ranked){paint+=10;book.close();draw();return}
+ if(d.restart!=null){book.close();begin(channel.ranked);return}
+ if(d.leave!=null){book.close();$('#home').click();return}
+ if(d.gift!=null||d.swap!=null)return draftAction(d);
+ if(d.grade!=null)return museGuide(+d.grade);
+
+ if(d.tab!=null||d.size!=null){
+  const plan=b.closest('.guide').dataset;
+  return combatPlan(plan.style,Number(d.tab??plan.part),Number(d.size??plan.level))
+ }
+ if(d.build!=null){historyPages.length=0;return example(+d.build)}
+ if(d.list!=null){historyPages.length=0;return library()}
+ if(d.info!=null){rememberPage();return info(+d.info,true)}
+ if(d.tag){
+  if(b.closest('.partners')){
+   const sample=b.closest('.guide').dataset;
+   const spots=planSpots(plans[sample.style],Number(sample.level));
+   rememberPage();return tagPage(d.tag,planGroup(plans[sample.style],spots))
+  }
+  if(!book.querySelector('#prev')||book.querySelector('.bio')){
+   rememberPage();return tagPage(d.tag)
+  }
+  return
+ }
+ if(b.id==='prev'){
+  const prior=historyPages.pop();
+  if(!prior)return library();
+  book.innerHTML=prior.html;refreshMeters();book.scrollTop=prior.top;return
+ }
+ book.close()
+};
+window.addEventListener('keydown',e=>{if(!board.hidden&&e.key==='Escape'){stopDrag();e.stopImmediatePropagation()}},true);
+$('#library').onclick=library;
+const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,3*perStage+2];
+const {starter,drawArtist,stockRules,odds,shopWeights,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
+const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
+const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
+const req=[0,2,2,4,6,10,24,40,56,84,0];
+const maxLife=100;
+function defeatDamage(r,survivors){
+ const stage=Math.ceil(r/perStage);
+ return stage+survivors*(stage>=3?2:1)
+}
+const pools=list(5,i=>painters.flatMap((p,j)=>p.c===i+1?[j]:[]));
+let quest;
+const income=n=>7+[10,30,50].filter(k=>n>=k).length;
+const fauveQuest=Atelier.fauveQuest;
+const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
+function resetQuest(){
+ quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],stars:new Set(),heal:0,hits:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
+}
+function logEvent(text){quest.log.unshift(label(round)+' · '+text);quest.log.length=Math.min(12,quest.log.length)}
+function goals(){
+ const g=me.units.slice(0,28),star=i=>quest.stars.has(i);
+ return {
+ 24:Atelier.workshopGoal(g),
+ [modern.picasso]:Atelier.picassoGoal(quest.stars),
+ 6:[star(24)&&quest.heal>=2000,(star(24)?'✓ ':'')+'베로키오 2성 · 르네상스 회복 '+Math.floor(quest.heal)+'/2000'],
+ 27:[star(0),'모네 2성 달성'],
+ 28:[star(27),'드가 2성 달성'],
+ 42:[g.some(u=>u?.id===41)&&g.some(u=>u?.id===25),'시냐크와 피사로 함께 출전 · '+[41,25].filter(id=>g.some(u=>u?.id===id)).length+'/2명'],
+ [fauveQuest.id]:[quest.bursts>=fauveQuest.bursts,'야수주의 '+fauveQuest.min+'명 이상 출전 시 원색 폭발 '+Math.min(quest.bursts,fauveQuest.bursts)+'/'+fauveQuest.bursts+'회'],
+ 29:[quest.hits>=impressionRules.manetHits,'인상주의 추가 타격 '+Math.min(quest.hits,impressionRules.manetHits)+'/'+impressionRules.manetHits+'회'],
+ 30:[quest.rolls>=4,'Lv.4 이하 직접 새로고침 '+quest.rolls+'/4'+(me.level>4&&quest.rolls<4?' · 기회 종료':'')]
+ }
+}
+function unlock(){
+ for(const u of me.units)if(u?.star>=2)quest.stars.add(u.id);
+ const checks=goals(),news=[];
+ const gain=awardSeals(me);
+ if(gain)logEvent('화해의 징표 +'+gain+'개 · 총 '+me.seals+'개');
+ for(const i of locks)if(!quest.open.has(i)&&checks[i][0]){
+  quest.open.add(i);quest.queue.push(i);news.push(names[i]+(me.level<minLevel(i)?' (Lv. '+minLevel(i)+')':''));logEvent(names[i]+' 해금')
+ }
+ return [gain?'화해의 징표 +'+gain+'개 · 왼쪽 화해 버튼을 눌러요':'',news.length?news.join(' · ')+' 해금 · 조건 충족 시 다음 라운드 보장':''].filter(Boolean).join('　')
+}
+const availableCard=i=>!locks.includes(i)||quest.open.has(i);
+function inventoryPage(){
+ const left=stock(),row=weights(left);
+ const groups=pools.map((ids,t)=>{
+  const total=ids.reduce((s,id)=>s+(availableCard(id)?left[id]:0),0);
+  return '<h4>'+ (t+1)+'포인트 · 미술가당 '+stockRules.limits[t]+'장</h4>'+ids.map(id=>{
+   const chance=total?row[t]*left[id]/total:0;
+   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(availableCard(id)?chance.toFixed(2)+'%':'잠김')+'</em></button>'
+  }).join('')
+ }).join('');
+ page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / 4</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 반환돼요. 확률은 현재 일반 추첨 첫 칸 기준이에요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
+}
+function unlockStatus(id){
+ if(!availableCard(id))return '🔒';
+ if(!quest.queue.includes(id))return '해금 완료';
+ if(me.level<minLevel(id))return 'Lv. '+minLevel(id)+'부터 보장';
+ return stock()[id]>0?'다음 라운드 보장':'재입고 대기'
+}
+function ledger(){
+ const checks=goals();
+ page('<small>MITOCHESS　/　이번 게임</small><h2>해금과 수입</h2>'+dreamReport(me,fieldNow())+'<button class="dadaLink" data-collection>뒤샹 · 보관함 '+quest.dada.collection.length+'점　›</button><button data-stock>공동 카드 재고</button><br><b>물감 '+paint+' · 예상 수입 +'+income(paint)+'</b><p>라운드 종료 잔액 기준 · 기본 7<br>10 이상 +1　30 이상 +2　50 이상 +3</p><h4>내 누적 피해 · 전투 종료 시 지급</h4>'+artMeters()+'<h4>미술가 해금 · '+quest.open.size+'/'+locks.length+'</h4>'+locks.map(i=>'<button class="tagline" data-info="'+i+'"><b>'+names[i]+' · '+cost(i)+'물감</b><em>'+(unlockStatus(i))+'</em><span>'+checks[i][1]+'</span></button>').join('')+'<h4>최근 정산과 선물</h4>'+quest.log.join('<br>')+'<footer>'+(channel.ranked?'':'<button data-practice>연습 물감 +10</button>')+'<button data-close>닫기</button></footer>')
+}
+function patron(g){
+ const star=Math.max(0,...g.filter(u=>u.id===30).map(u=>u.star));
+ if(!star)return '';
+ if(quest.wait>0){quest.wait--;return ''}
+ quest.wait=Math.random()<.5?0:1;
+ const r=Math.random(),bonus=star===3?1:0;
+ let text;
+ if(r<.45){const n=(r<.3?3:5)+bonus*2;paint+=n;text='물감 +'+n}
+ else if(r<.70){
+  const left=stock(),pool=pools[bonus+Math.floor(Math.random()*2)].filter(availableCard);
+  const id=weightedArtist(pool,left);
+  if(id==null){paint+=2;text='물감 +2'}
+  else{
+   text='카드 선물 추첨';
+   sync(false,id,ok=>{
+    if(me.ended)return;
+    const msg=ok&&receive(id);
+    if(!msg)paint+=cost(id);
+    const note=msg?names[id]+' 카드':'대체 물감 +'+cost(id);
+    logEvent('페기의 선물 · '+note);draw(note);sync()
+   })
+  }
+ }else if(r<.85){quest.free+=2+bonus;text='무료 새로고침 +'+(2+bonus)}
+ else if(r<.95&&me.level<10){gain(4+bonus*4);text='경험치 +'+(4+bonus*4)}
+ else {const i=Studio.pick();quest.gear[i]+=1+bonus;text=Studio.all[i].name+' ×'+(1+bonus)}
+ logEvent('페기의 선물 · '+text);return text
+}
+
+function weights(left=stock()){
+ const available=pools.map(ids=>ids.some(id=>availableCard(id)&&left[id]>0));
+ return shopWeights(me.level,available)
+}
+const oddsPercent=w=>Number(w.toFixed(1))+'%';
+function levelPanel(){
+ // Match the "현재" row and the ordinary shop draw, including locked and sold-out tiers.
+ const rates=weights().map((w,i)=>'<span class="rollRate" data-cost="'+(i+1)+'"><span>'+(i+1)+'코</span> <strong>'+oddsPercent(w)+'</strong></span>').join('');
+ const exp=me.level===10?'최고 레벨':'XP '+xp+' / '+req[me.level];
+ return '<div class="col levelCol">'+
+  '<button id="prob" aria-haspopup="dialog" aria-label="레벨 '+me.level+' · 전체 확률표">Lv. '+me.level+'</button><small>'+exp+'</small>'+
+  '<progress aria-label="경험치" max="'+(req[me.level]||1)+'" value="'+(me.level===10?1:xp)+'"></progress>'+
+  '<button id="shopOdds" aria-haspopup="dialog" title="현재 상점 한 칸의 등장 확률 · 레벨별 확률표 보기">'+rates+'</button>'+
+  '<button class="gold" id="xp"></button></div>'
+}
+function showOdds(){
+ const cells=row=>row.map(w=>'<td>'+oddsPercent(w)+'</td>').join('');
+ const header=['레벨','1코','2코','3코','4코','5코'].map(t=>'<th scope="col">'+t+'</th>').join('');
+ const rows=odds.map((row,i)=>'<tr'+(i+1===me.level?' aria-current="true"':'')+'><th scope="row">Lv. '+(i+1)+'</th>'+cells(row)+'</tr>').join('');
+ page('<small>Lv. '+me.level+'</small><h2>상점 등장 확률</h2>'+
+  '<table class="odds" aria-label="코스트별 상점 등장 확률"><thead><tr>'+header+'</tr></thead>'+
+  '<tbody><tr class="effective"><th scope="row">현재</th>'+cells(weights())+'</tr></tbody><tbody>'+rows+'</tbody></table>'+
+  '<p>상점 한 칸 기준이에요. 1~3레벨은 같은 코스트에서 사조별로 기회를 고르게 나눠요. 재고가 줄면 그만큼 덜 나와요. 한 코스트가 모두 잠기거나 품절되면 그 확률을 1~3코에 나눠요. 해금 보장 카드는 별도예요.</p>'+
+  '<footer><button data-stock>공동 카드 재고</button><button data-close>닫기</button></footer>')
+}
+function roll(nextRound=false){
+ unlock();
+ const left=stock();
+ return list(5,()=>{
+  let id;
+  if(nextRound){
+   // Keep a guaranteed unlock queued if this level cannot roll its cost yet.
+   const index=quest.queue.findIndex(k=>me.level>=minLevel(k)&&left[k]>0);
+   if(index>=0)id=quest.queue.splice(index,1)[0]
+  }
+  if(id==null){
+   let n=Math.random()*100;
+   const row=weights(left),tier=row.findIndex(w=>(n-=w)<0);
+   if(tier<0)return null;
+   id=drawArtist(pools[tier].filter(availableCard),left,me.level)
+  }
+  left[id]--;return id
+ })
+}
+function gain(n){
+ xp+=n;
+ while(me.level<10&&xp>=req[me.level]){xp-=req[me.level];me.level++}
+ if(me.level===10)xp=0;
+}
+function startRun(ranked,first,season){
+ channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,orders:new Set()};
+ resetQuest();
+ me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
+ me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw()
+}
+const monsterArt='<svg class="blob" viewBox="0 0 80 72" aria-hidden="true"><path d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41Z" fill="#8846b6" stroke="#401852" stroke-width="4"/><path d="M19 33L34 39Q29 55 19 33M61 33L46 39Q51 55 61 33" fill="#ffea72" stroke="#3d124c" stroke-width="2"/><path d="M32 52Q40 46 48 52" fill="none" stroke="#330d49" stroke-width="3"/></svg>';
+function opponent(all){
+ const focus=all[view],r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
+ if(r<=2)return Match.monster(r);
+ if(channel.ranked){
+  const live=all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1);
+  if(live.length>1){
+   live.splice(1,0,live.splice(1+(r-3)%(live.length-1),1)[0]);
+   const at=live.indexOf(focus);
+   if(at>=0)return live[at^1]||live[0]
+  }
+ }
+ const rivals=all.filter(q=>q!==focus&&living(q));
+ return rivals[(r-3)%rivals.length]||{name:'대결 종료',units:Array(37).fill(null),monster:true,paint:0}
+}
+function inspirations(q){
+ return (Array.isArray(q.gifts)?q.gifts:[]).filter(i=>Number.isInteger(i)&&giftsList[i]).slice(0,3)
+}
+function giftPage(q){
+ const selected=inspirations(q);
+ page('<small>MITOCHESS</small><h2>예술적 영감</h2><h4 id="who"></h4>'+dreamReport(q,q.units||[])+(q.monster?'괴물은 영감을 선택하지 않아요.':choices.map((r,i)=>'<p><b>'+label(r)+'</b>　'+(i<selected.length?museRecord(selected[i],q===me):'미선택')+'</p>').join(''))+'<footer><button data-grade="0">영감 도감</button><button data-close>닫기</button></footer>');
+ $('#who').textContent=q.name+' · '+selected.length+'/3'
+}
+function endRun(result,played){
+ me.ended=true;view=0;sync();
+ if(book.open)book.close();
+ page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button></footer>')
+}
+function otherTable(rival){
+ // In solo practice, resolve the second pairing without rendering it.
+ if(peers.length||!rival?.bot)return;
+ const pair=players().filter(p=>p.bot&&living(p)&&p.botId!==rival.botId);
+ if(pair.length!==2)return;
+ const teams=pair.map((p,side)=>{
+  const g=p.units.slice(0,28).filter(Boolean);
+  return p.units.slice(0,28).flatMap((u,j)=>u?[{id:u.id,side,pos:side?27-j:28+j,role:roles[u.id],...stats(u,g,p,j)}]:[])
+ });
+ const tick=Combat.create(teams,{move(){},effect(){},heal(){},attack:strike});
+ let result;
+ do{result=tick()}while(!result);
+ const winner=result==='승리'?0:1;
+ const id=pair[1-winner].botId;
+ me.botDamage[id]=Math.min(100,me.botDamage[id]+defeatDamage(round,teams[winner].filter(u=>u.hp>0).length))
+}
+function collectArt(damage){
+ const {items,free}=Atelier.settleArt(quest,damage),lines=[];
+ if(items.some(Boolean))lines.push('♪ '+items.map((n,i)=>n?Studio.all[i].name+' +'+n:'').filter(Boolean).join(' · '));
+ if(free)lines.push('격자 · 무료 새로고침 +'+free);
+ for(const line of lines)logEvent(line);
+ return lines.length?' · '+lines.join(' · '):''
+}
+function advance(result,state){
+ const before=players().filter(p=>p.bot&&living(p));
+ if(!state.verdict)otherTable(state.rival);
+ if(result.includes('승리')&&state.rival?.bot){
+  const i=state.rival.botId;
+  me.botDamage[i]=Math.min(100,me.botDamage[i]+defeatDamage(round,state.allies));
+ }
+
+ for(const p of before)if(!players().some(q=>q.seat===p.seat&&living(q))){
+  const note=p.name+' 탈락 · 카드 반환';
+  logEvent(note);result+=' · '+note
+ }
+ if(result.includes('패배')){
+  const loss=Math.min(me.life,defeatDamage(round,state.survivors));
+  me.life-=loss;
+  result+=' · 적 '+state.survivors+'명 생존 · 체력 −'+loss;
+  logEvent(result+' · 남은 체력 '+me.life)
+ }
+ if(state.verdict){me.life=state.verdict.life;me.botDamage=state.verdict.botDamage}
+ result+=collectArt(state.damage);
+ if(round<=2||round%6===3||round%6===5){
+  const id=Studio.pick();
+  quest.gear[id]++;
+  const note='재료 획득 · '+Studio.all[id].name;
+  logEvent(note);result+=' · '+note
+ }
+ if(state.verdict?.ended||!me.life||round===last||!players().slice(1).some(living))return endRun(result,round);
+ quest.heal+=state.heal;quest.hits+=state.hits;quest.bursts+=state.bursts||0;
+ const n=income(paint);paint+=n;logEvent('기본 7 · 이자 '+(n-7)+' · 총 +'+n);
+ const winBonus=museEvent(result.includes('승리')?'win':result.includes('패배')?'loss':'draw');
+ const ongoing=museEvent('round');
+ if(winBonus)result+=' · '+winBonus;
+ if(ongoing)result+=' · '+ongoing;
+ const gift=patron(state.formation),news=unlock();
+ const summary=result+' · 물감 +'+n+(gift?' · 선물 '+gift:'')+(news?' · '+news:'');
+ if(book.open&&(choices.includes(round+1)||book.querySelector('.workshop')))book.close();
+ round++;
+ gain(2);shop=roll(true);const shift=transformItems();sync();
+ if(book.open&&book.querySelector('.dadaBook'))collectionPage();
+ if(book.open&&book.querySelector('[data-meter]')){
+  const top=book.scrollTop;
+  if(book.querySelector('[data-stock]'))ledger();
+  else if(book.querySelector('.modern'))artGuide(groupNow());
+  else refreshMeters();
+  book.scrollTop=top
+ }
+ if(choices[gifts.length]===round)showDraft();
+ return shift?shift+'　·　'+summary:summary
+}
+book.oncancel=e=>{if(book.querySelector('.gift,[data-restart]')||isShowOpen()&&!book.querySelector('#shut'))e.preventDefault()};
+function markBalance(field,home,away){
+ const title='신고전주의 균형 · 피해 감소 +6%p';
+ field.querySelectorAll('.row button').forEach((el,n)=>{
+  if(!balanced(n<28?away:home,n<28?27-n:n-28))return;
+  el.classList.add('balanced');
+  el.title=title;
+  el.setAttribute('aria-label',el.getAttribute('aria-label')+' · '+title);
+  el.insertAdjacentHTML('beforeend','<span class="balanceSeal" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 4v22m-6 0h12M4 10l12-3 12 3M8 10l-5 9h10zM24 10l-5 9h10z"/><path fill="currentColor" d="M3 19q5 6 10 0M19 19q5 6 10 0"/></svg></span>')
+ })
+}
+function clear(){gear=selected=-1}
+let starting=false;
+const queue=$('#queue');
+let changeMode=null;
+function stopQueue(next){
+ changeMode=next;queue.close()
+}
+$('#switchAI').onclick=()=>stopQueue('practice');
+$('#cancelQueue').onclick=()=>stopQueue('cancel');
+queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
+function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
+ clearInterval(timer);stopDrag();finish();board.hidden=true;board.inert=false;key=null;expired(message)
+}
+async function begin(ranked){
+ if(starting)return;
+ starting=true;
+ try{
+  let info;
+  changeMode=null;
+  if(ranked){
+   if(!board.hidden){clearInterval(timer);board.hidden=true;hall.hidden=false;loadRanks()}
+   queue.showModal();
+   while(!changeMode&&queue.open){
+    info=await classroom('start',{ranked:true});
+    if(info.key)break;
+    $('#countdown').textContent='현재 '+info.waiting+'명 / 4명';
+    await new Promise(resolve=>setTimeout(resolve,850))
+   }
+   if(changeMode||!queue.open){
+    if(info?.key)await classroom('sync',{key:info.key,state:null});
+    else await classroom('cancel');
+    if(changeMode!=='practice')return;
+    ranked=false
+   }
+   queue.close()
+  }
+  if(!ranked)info=await classroom('start',{ranked:false});
+  clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
+  $('#title').textContent=ranked?'4인 랭크게임':'AI 연습게임';
+  startRun(ranked,info.first,info.season);sync();
+  timer=setInterval(()=>{if(!channel.waiting&&!me.ended)sync()},900)
+ }catch(err){
+  if(queue.open){queue.close();classroom('cancel').catch(()=>{})}
+  if(err.status===401)return disconnect();
+  if(!board.hidden){board.hidden=true;hall.hidden=false;clearInterval(timer)}
+  alert(err.status?err.message:'수업 서버에 연결할 수 없어요. 잠시 후 다시 시도하세요.')
+ }finally{starting=false}
+}
+$('#practice').onclick=()=>begin(false);
+$('#ranked').onclick=()=>begin(true);
+$('#home').onclick=()=>{
+ if(channel.ranked&&!me.ended&&!confirm('이번 도전을 끝내고 로비로 갈까요? 시작한 전투의 기록은 남아요.'))return;
+ finish();clearInterval(timer);board.hidden=true;hall.hidden=false;sync(true);loadRanks()
+};
+window.addEventListener('pagehide',()=>{if(!board.hidden)sync(true)});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+let hideTip;
+function say(t){
+ clearTimeout(hideTip);
+ $('#tip').textContent=t||'';
+ hideTip=setTimeout(()=>$('#tip').textContent='',2200);
+}
+const shapes=[
+'M6 25Q16 8 26 25Q16 31 6 25ZM16 20Q5 15 4 9Q13 9 16 20Q19 9 28 9Q27 15 16 20ZM16 20Q9 10 16 3Q23 10 16 20M3 27H29',
+'M20 5L22 10L28 11L23 15L24 20L20 17L15 20L16 15L12 11L18 10ZM3 17Q8 12 11 18T22 23T29 23M3 23Q7 19 11 24T23 28',
+'M3 11L16 4L29 11ZM5 14H27M7 14V24M13 14V24M19 14V24M25 14V24M5 25H27M3 28H29',
+'M11 18L23 5Q30 0 27 8L15 21ZM10 19Q6 18 5 24L3 28Q16 29 14 22ZM15 14L19 17',
+'M16 4L27 8Q28 22 16 29Q4 22 5 8ZM16 9V23M11 14H21',
+'M16 2L21 6L27 7L26 14L28 19L22 22L20 29L16 26L12 29L10 22L4 19L6 14L5 7L11 6ZM16 7L18 12L23 14L18 16L16 21L14 16L9 14L14 12Z',
+'M8 7H24V21H8ZM16 3V7M12 21L8 29M20 21L24 29M5 21H27M11 17L15 12L18 15L21 11'
+];
+const glyph=i=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+shapes[i]+'"/></svg>';
+function shopCard(id,i){
+ if(stock()[id]<=0)return '<button data-buy="'+i+'" class="sold">마지막 장 판매됨 · 무료 교체</button>';
+ const p=painters[id],g=me.units.slice(0,28).filter(Boolean);
+ const merge=me.units.filter(u=>u?.id===id&&u.star===1).length===2;
+ const upgraded=merge&&me.units.filter(u=>u?.id===id&&u.star===2).length===2;
+ const after=[...g,{id,star:upgraded?3:merge?2:1}];
+ const tags=p.tags.map(t=>{
+  const before=value(t,count(g,t)),next=value(t,count(after,t));
+  const sign=next<=before?'':before?'↑':'+';
+  return '<span class="'+(!sign?'':before?'raise':'unlock')+'">'+t+sign+'</span>'
+ }).join('');
+ return '<button class="offer" data-cost="'+p.c+'" data-buy="'+i+'" title="'+p.name+' · '+p.role+' · '+p.c+'물감"><span class="picture">'+art(id)+'</span><span class="labels">'+tags+'</span><b>'+p.name+'</b><strong>'+p.c+'</strong>'+(merge?'<span class="combine" aria-label="구매 시 합성">★</span>':'')+'</button>'
+}
+function synergy(){
+ const g=groupNow(),tags=[...new Set(g.flatMap(u=>painters[u.id].tags))];
+ page('<small>MITOCHESS</small><h2>시너지와 예술적 영감</h2><h4>선택한 영감</h4>'+(view?'내 전투판에서 확인할 수 있어요.':gifts.length?gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+dreamReport(players()[view],g)+(players()[view].seals?allianceSummary(g):'')+['활성 특성','대기 특성'].map((title,i)=>'<h4>'+title+'</h4>'+(tags.filter(t=>!!value(t,count(g,t))===!i).map(t=>badge(t,g)).join('')||'없음')).join('')+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
+}
+function sealBadge(){
+ return '<span class="pactSeal" aria-hidden="true">'+glyph(5)+'</span>'
+}
+// The reconciliation token cannot share an id with wearable equipment.
+const sealTool=Studio.all.length;
+function sealControls(g,owner){
+ const total=owner.seals||0;
+ if(!total)return '';
+ const s=pact(g),free=total-s.marked.size,locked=battle||view;
+ const label='화해의 징표 · 남은 '+free+'개 / 획득 '+total+'개';
+ return '<button class="sigil token '+(gear===sealTool?'on':'')+'" data-gear="'+sealTool+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+(gear===sealTool)+'" '+(locked?'disabled':'')+'>'+glyph(5)+'<small>화해</small><small>'+free+'/'+total+'</small></button>'
+}
+function sealRow(g){
+ const s=pact(g);
+ return '<button class="traitRow accordRow '+(s.ready?'lit':'')+'" data-accord aria-haspopup="dialog" aria-label="화해의 징표 '+s.marked.size+'/4"><span aria-hidden="true">'+glyph(5)+'</span><b>'+(s.harmony?'대화합':'화해 징표')+'</b><em>'+s.marked.size+'/4</em></button>'
+}
+const iconOf=id=>'<i class="workIcon wi'+id+'" data-piece="'+id+'" aria-hidden="true">'+Studio.all[id].icon+'</i>';
+const amountHeld=()=>quest.gear.reduce((a,n)=>a+n,0);
+const readyWorks=()=>Studio.finished.filter(i=>Studio.can(quest.gear,i));
+// Identical ingredients need separate hit targets, even when the others stack.
+function studioRail(){
+ const bag=quest.gear,cells=[];
+ for(const id of [...Studio.finished,...Studio.base]){
+  if(!bag[id])continue;
+  const item=Studio.all[id],pair=bag[id]>1&&Studio.recipe(id,id)!=null;
+  const chip=(copy,n)=>{
+   const label=item.name+' '+n+'개 · '+item.effect;
+   return '<button class="toolChip'+(item.parts?' finished':'')+(gear===id?' on':'')+'" data-item="'+id+'" data-cell="'+id+'-'+copy+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(gear===id)+'">'+iconOf(id)+(n>1?'<b>'+n+'</b>':'')+'</button>'
+  };
+  cells.push(chip(0,bag[id]-(pair?1:0)));
+  if(pair)cells.push(chip(1,1))
+ }
+ const rows=Math.max(8,Math.ceil(cells.length/2));
+ const title='아이템 도감 · 조합법과 장비 해제';
+ return '<button id="studioOpen" data-studio="-1" title="'+title+'" aria-label="'+title+'">아이템<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4Q7 1 2 3v14q5-2 10 1 5-3 10-1V3q-5-2-10 1v14"/></svg></button>'+
+  '<div class="itemGrid" style="--rows:'+rows+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-cells.length)+'</div>'
+}
+const toolPanel=$('#tools'),combineTime=3000;
+let drag=null;
+function selectItem(id){
+ if(battle||view||me.ended||!quest.gear[id])return;
+ const toggle=gear!==id;
+ clear();
+ if(toggle)gear=id;
+ const item=Studio.all[id];
+ draw(toggle?item.name+' · '+(item.parts?'장착할 화가를 누르세요':'화가를 누르거나 다른 재료 위로 끌어 3초간 기다리세요'):'')
+}
+function stopDrag(){
+ if(!drag)return;
+ const d=drag;
+ drag=null;
+ cancelAnimationFrame(d.frame);
+ if(toolPanel.hasPointerCapture(d.pointer))toolPanel.releasePointerCapture(d.pointer);
+ d.hud?.remove();
+ board.classList.remove('carrying');
+ board.querySelectorAll('.lifted,.pairable,.dropHere').forEach(el=>el.classList.remove('lifted','pairable','dropHere'))
+}
+function allowDrag(d){
+ return !board.hidden&&!book.open&&!battle&&!view&&!me.ended&&d.round===round&&
+  d.bag===quest.gear&&d.bag[d.id]>0
+}
+function markChoices(d){
+ for(const cell of toolPanel.querySelectorAll('[data-item]')){
+  const source=cell.dataset.cell===d.source;
+  cell.classList.toggle('lifted',source);
+  cell.classList.toggle('pairable',!source&&Studio.recipe(d.id,+cell.dataset.item)!=null)
+ }
+}
+function showCarry(d){
+ hidePeek();
+ board.classList.add('carrying');
+ const hud=d.hud=document.createElement('div');
+ hud.id='itemCarry';
+ hud.innerHTML='<div class="carried"></div><div class="carryInfo"><b></b><span></span><i></i></div>';
+ document.body.append(hud);
+ d.icon=hud.querySelector('.carried');
+ d.label=hud.querySelector('b');
+ d.hint=hud.querySelector('span');
+ d.bar=hud.querySelector('i');
+ markChoices(d);
+ d.frame=requestAnimationFrame(trackDrag)
+}
+// The panel persists through peer updates. Use the cell key, never a transient DOM node,
+// to decide whether the pointer has stayed over one ingredient for the full interval.
+function trackDrag(){
+ if(!drag)return;
+ updateDrag(performance.now());
+ if(drag)drag.frame=requestAnimationFrame(trackDrag)
+}
+function updateDrag(now){
+ const d=drag;
+ if(!allowDrag(d))return stopDrag();
+ const hit=document.elementFromPoint(d.x,d.y);
+ const cell=hit?.closest('[data-item]'),slot=hit?.closest('button[data-slot]');
+ const hero=slot&&me.units[+slot.dataset.slot];
+ const other=cell&&cell.dataset.cell!==d.source&&!d.crafted;
+ const result=other?Studio.recipe(d.id,+cell.dataset.item):null;
+ const can=result!=null&&Studio.can(d.bag,result);
+ const key=can?cell.dataset.cell:null;
+ if(d.target!==key){d.target=key;d.since=now}
+ const progress=can?Math.min(1,(now-d.since)/combineTime):0;
+ if(progress===1&&craftItem(result)){
+  d.id=result;d.crafted=true;d.source=null;d.target=null;
+  clear();draw();
+  return updateDrag(now)
+ }
+ const aim=can?cell:hero?slot:null;
+ if(d.aim!==aim){
+  d.aim?.classList.remove('dropHere');
+  aim?.classList.add('dropHere');
+  d.aim=aim
+ }
+ d.slot=hero?+slot.dataset.slot:null;
+ const item=Studio.all[d.id];
+ const displayId=can?result:d.id;
+ if(d.shown!==displayId){
+  d.shown=displayId;
+  d.icon.innerHTML=iconOf(displayId);
+  d.label.textContent=Studio.all[displayId].name
+ }
+ const hint=can?'조합까지 '+(Math.ceil((combineTime-now+d.since)/100)/10).toFixed(1)+'초':
+  hero?(hero.items?.length>=3?'장착 칸이 가득 찼어요':item.parts&&hero.items?.includes(d.id)?'이미 착용한 장비예요':names[hero.id]+' · 놓으면 장착'):
+  d.crafted?'조합 완료 · 화가에게 끌어 놓으세요':
+  other&&!item.parts?'조합할 수 없는 재료예요':
+  item.parts?'화가에게 끌어 놓으세요':'재료 위에 3초 · 화가에게 놓아 장착';
+ if(d.hint.textContent!==hint)d.hint.textContent=hint;
+ d.hud.classList.toggle('combining',can);
+ d.hud.classList.toggle('complete',!!d.crafted);
+ d.bar.style.transform='scaleX('+progress+')';
+ const gap=d.touch?36:16,w=d.hud.offsetWidth,h=d.hud.offsetHeight;
+ let x=d.x+gap+w<innerWidth?d.x+gap:d.x-gap-w;
+ let y=d.y-h/2-(d.touch?25:0);
+ if(hero){
+  const rect=slot.getBoundingClientRect();
+  x=rect.left+(rect.width-w)/2;
+  y=rect.top-h-(d.touch?22:8)
+ }
+ x=Math.max(2,Math.min(innerWidth-w-2,x));
+ y=Math.max(2,Math.min(innerHeight-h-2,y));
+ d.hud.style.transform='translate('+x+'px,'+y+'px)'
+}
+toolPanel.addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('[data-item]');
+ if(!cell||drag||!e.isPrimary||e.button!==0||view||me.ended||book.open)return;
+ if(battle)return say('전투가 끝나면 조합하고 장착할 수 있어요');
+ e.preventDefault();
+ toolPanel.setPointerCapture(e.pointerId);
+ drag={pointer:e.pointerId,touch:e.pointerType==='touch',round,bag:quest.gear,id:+cell.dataset.item,
+  source:cell.dataset.cell,x:e.clientX,y:e.clientY}
+});
+function pointItem(e){
+ const d=drag;
+ if(!d||d.pointer!==e.pointerId)return;
+ if(!allowDrag(d))return stopDrag();
+ if(!d.hud){
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<4)return;
+  showCarry(d)
+ }
+ d.x=e.clientX;d.y=e.clientY;
+ updateDrag(performance.now())
+}
+toolPanel.addEventListener('pointermove',pointItem);
+toolPanel.addEventListener('pointerup',e=>{
+ if(!drag||drag.pointer!==e.pointerId)return;
+ pointItem(e);
+ if(!drag)return;
+ const d=drag;
+ stopDrag();
+ if(!d.hud)return selectItem(d.id);
+ if(d.slot!=null){
+  gear=d.id;
+  return move(d.slot)
+ }
+ if(d.crafted)say(Studio.all[d.id].name+' 조합 완료');
+ else if(d.target)say('조합 취소 · 재료 위에 3초 동안 머물러 주세요')
+});
+for(const type of ['pointercancel','lostpointercapture'])toolPanel.addEventListener(type,e=>{
+ if(e.pointerId===drag?.pointer)stopDrag()
+});
+toolPanel.addEventListener('contextmenu',e=>{if(drag||e.target.closest('[data-item]'))e.preventDefault()});
+window.addEventListener('blur',stopDrag);
+window.addEventListener('pagehide',stopDrag);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDrag()});
+function wornLine(u){
+ return u?.items?.length?'<span class="wornLine">'+u.items.map(iconOf).join('')+'</span>':''
+}
+function workshop(id=-1,notice=''){
+ const bag=quest.gear,ready=readyWorks();
+ if(id<0)id=ready[0]??Studio.finished.find(i=>bag[i])??Studio.base.find(i=>bag[i])??me.units[selected]?.items?.[0]??8;
+ const item=Studio.all[id],parts=item.parts,can=ready.includes(id),have=bag[id]>0;
+ const artist=selected>=0?me.units[selected]:null;
+ const worn=artist?.items||[];
+ const blocked=battle||view||me.ended;
+ const linked=i=>parts?parts.includes(i):Studio.all[i].parts?.includes(id);
+ const tile=i=>{
+  const a=Studio.all[i],n=bag[i],craftable=ready.includes(i);
+  const tip=a.name+' · '+a.effect+(a.parts?' / '+a.parts.map(v=>Studio.all[v].name).join(' + '):'');
+  return '<button data-studio="'+i+'" title="'+tip+'" aria-label="'+a.name+' '+n+'개" aria-pressed="'+(i===id)+'" class="workTile '+(n?'owned ':'')+(linked(i)?'linked ':'')+(craftable?'possible':'')+'">'+iconOf(i)+(n?'<b>'+n+'</b>':craftable?'<b>✓</b>':'')+(i<8?'<span>'+a.name+'</span>':'')+'</button>'
+ };
+ const recipe=parts?parts.map((v,j)=>'<button data-studio="'+v+'" class="need '+(bag[v]>(j&&v===parts[0]?1:0)?'enough':'')+'">'+iconOf(v)+Studio.all[v].name+'</button>').join('<span>＋</span>'):
+  Studio.finished.filter(linked).map(i=>'<button data-studio="'+i+'" class="need '+(ready.includes(i)?'enough':'')+'" title="'+Studio.all[i].name+'">＋'+iconOf(Studio.all[i].parts.find(v=>v!==id)??id)+' → '+iconOf(i)+'</button>').join('');
+ const action=artist?names[artist.id]+' 장착':'장착할 화가 선택';
+ const card='<div class="pieceView"><header>'+iconOf(id)+'<div><h3>'+item.name+'</h3><span>'+(parts?item.artist+' 〈'+item.title+'〉':'기본 재료 · 보유 '+bag[id]+'개')+'</span></div></header>'+
+  '<p>'+item.effect+'</p><div class="workRecipe">'+recipe+'</div>'+
+  '<div class="actions">'+(parts?'<button data-craft="'+id+'" '+(blocked||!can?'disabled':'')+'>'+(can?'조합하기':'재료 부족')+'</button>':'')+
+  '<button data-equip="'+id+'" '+(blocked||!have?'disabled':'')+'>'+action+'</button></div></div>';
+ const slots=artist?'<div class="workSlots"><strong>'+names[artist.id]+' · '+worn.length+'/3</strong>'+list(3,k=>worn[k]==null?'<i>＋</i>':'<button data-remove="'+k+'" title="'+Studio.all[worn[k]].name+' 해제" '+(blocked?'disabled':'')+'>'+iconOf(worn[k])+'<b>×</b></button>').join('')+'</div>':'';
+ const hint=battle?'전투가 끝나면 장비를 바꿀 수 있어요.':notice||(artist?'착용한 아이콘을 누르면 보관함으로 돌아와요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
+ page('<article class="workshop" data-showing="'+id+'"><header><h2>미술 도구함</h2><span>보관 중 '+amountHeld()+'개　·　조합 가능 '+ready.length+'종</span></header>'+
+  '<div class="workBody"><div class="workShelf"><h4>기본 재료 <small>'+Studio.base.length+'종</small></h4><div class="supplyGrid">'+Studio.base.map(tile).join('')+'</div>'+
+  '<h4>완성 장비 <small>'+Studio.finished.length+'종</small><em>✓ 조합 가능</em></h4><div class="pieceGrid">'+Studio.finished.map(tile).join('')+'</div></div>'+
+  '<div class="workDetail">'+card+slots+'<div class="workHint" role="status">'+hint+'</div></div></div></article>')
+}
+function workAction(d){
+ if(d.studio!=null){
+  const first=Number(book.open?book.querySelector('.workshop')?.dataset.showing:undefined),next=+d.studio;
+  const combo=first<8&&next>=0&&next<8?Studio.recipe(first,next):null;
+  gear=-1;
+  workshop(combo??next);
+  return
+ }
+ if(battle||me.ended||view)return;
+ const u=me.units[selected],bag=quest.gear;
+ if(d.craft!=null){
+  const id=+d.craft;
+  if(!craftItem(id))return workshop(id,'재료가 부족해요.');
+  draw();return workshop(id,'조합 완료! 이제 화가에게 장착할 수 있어요.')
+ }
+ if(d.remove!=null&&u){
+  const id=u.items[+d.remove];
+  Studio.remove(bag,u,+d.remove);draw();sync();return workshop(id,'보관함으로 돌려보냈어요.')
+ }
+ const id=+d.equip;
+ if(!bag[id])return workshop(id);
+ if(u){
+  const message=Studio.equip(bag,u,id);
+  draw();sync();return workshop(id,message||'장착 완료 · 착용 아이콘을 누르면 해제해요.')
+ }
+ gear=id;book.close();draw(Studio.all[id].name+' · 장착할 화가를 누르세요')
+}
+
+function tools(active,a){
+ const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣'];
+ const keys=Object.keys(effects);
+ const row=t=>{
+  const i=keys.indexOf(t),n=count(active,t),lit=value(t,n)>0;
+  return '<button class="traitRow '+(lit?'lit':'')+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(lit?'활성':'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
+ };
+ const available=keys.filter(t=>count(active,t)).sort((x,y)=>count(active,y)-count(active,x));
+ const main=available.filter(t=>schools.has(t)),sub=available.filter(t=>!schools.has(t));
+ const owner=players()[view];
+ const style=styleOf(owner);
+ const dreamRow=style?'<button class="traitRow dreamRow '+(Dream.status(active).active?'lit':'')+'" data-school="'+keys.indexOf('초현실주의')+'"><span>✧</span><b>'+style.name+'</b></button>':'';
+ const traits=main.map(row).join('')+dreamRow+((owner.seals||pact(active).marked.size)?sealRow(active):'')+(sub.length?'<small class="divider">서브 시너지</small>'+sub.map(row).join(''):'');
+ const offset=$('#traitList')?.scrollTop||0;
+ const items=view?'':studioRail();
+ $('#tools').innerHTML='<div><button id="synergy">시너지</button><div id="traitList">'+traits+'</div></div><div class="studioRail">'+items+sealControls(active,owner)+'</div>';
+ $('#traitList').scrollTop=offset;
+ if(drag?.hud&&allowDrag(drag))markChoices(drag);
+}
+$('#tools').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-school],[data-accord]');
+ if(!btn&&!e.target.closest('#synergy'))return;
+ synergy();
+ if(btn){rememberPage();tagPage(btn.hasAttribute('data-accord')?'후기인상주의':Object.keys(effects)[+btn.dataset.school])}
+});
+$('#stage').insertAdjacentHTML('beforeend','<button id="fight">⚔ 전투 시작</button><div id="ink"></div>');
+let battle=null;
+$('#stage').insertAdjacentHTML('beforeend','<div id="awayInk"></div><div id="homePlayer" class="duelist"></div><div id="awayPlayer" class="duelist"></div>');
+function showSide(side,q){
+ const rail=side==='home'?$('#ink'):$('#awayInk');
+ const amount=q===me?paint:Number.isSafeInteger(q.paint)?q.paint:null;
+ const n=Math.min(5,Math.floor(amount/10));
+ rail.innerHTML=list(5,i=>'<span class="'+(i<n?'full':'')+'" title="'+(i+1)*10+'"><svg viewBox="0 0 32 36"><path d="M16 2C14 9 4 16 4 23a12 12 0 0 0 24 0C28 16 18 9 16 2Z" fill="currentColor"/><path d="M10 24q-1-4 4-9" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/></svg></span>').join('');
+
+ const player=$('#'+side+'Player');
+ player.innerHTML='<img alt=""><div><b></b><small></small></div>';
+ if(!q.monster)showCurator(player.querySelector('img'),q.pic);
+ if(q.monster)player.querySelector('img').outerHTML=monsterArt;
+ const inspect=document.createElement('button');inspect.className='inspect';inspect.textContent='✦ 영감 '+inspirations(q).length+'/3';
+ inspect.onclick=()=>giftPage(q);player.querySelector('div').append(inspect);
+ player.querySelector('b').textContent=q.name+(side==='away'&&q.life!=null?' ♥'+q.life:'');
+ player.querySelector('small').textContent='물감 '+(amount??'—');
+ player.title=q.name+' · '+player.querySelector('small').textContent;
+ if(side==='home'&&Number.isInteger(q.life)){
+  const life=Math.max(0,Math.min(maxLife,q.life));
+  const bar=document.createElement('span');
+  bar.className='lifeBar';
+  bar.style.setProperty('--life',100*life/maxLife+'%');
+  bar.style.setProperty('--fill',life<=25?'#bd283d':life<=50?'#ad5a12':'#05775e');
+  bar.textContent='♥ '+life+'/'+maxLife;
+  bar.title='남은 체력 · 패배 시 스테이지 번호 + 살아남은 적당 1 (3스테이지부터 2)';
+  player.append(bar)
+ }
+ rail.title=player.title+' · 10개마다 한 칸 (최대 5칸)';
+ rail.setAttribute('aria-label',rail.title);
+}
+function meter(p,enemy){
+ showSide('home',p);showSide('away',enemy);
+ $('#fight').hidden=!!view;
+}
+function finish(result){
+ if(!battle)return;
+ hidePeek();clear();const state=battle;clearInterval(battle.timer);battle=null;
+ $('#stage').classList.remove('playing');
+ $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
+ $('#fight').disabled=false;$('#fight').textContent='⚔ 전투 시작';
+ if(result){if(result.includes('승리'))wins++;result=advance(result,state)}
+ draw(result)
+}
+function fillFormation(){
+ const a=me.units;
+ let spaces=me.level-a.slice(0,28).filter(Boolean).length;
+ const front=[0,7,14,21].flatMap(row=>[3,2,4,1,5,0,6].map(col=>row+col));
+ const back=front.map(i=>21-7*Math.floor(i/7)+i%7);
+ let added=0;
+ for(let i=28;i<a.length&&spaces>0;i++){
+  if(!a[i])continue;
+  const order=['탱커','전사'].includes(painters[a[i].id].role)?front:back;
+  const pos=order.find(j=>!a[j]);
+  a[pos]=a[i];a[i]=null;spaces--;added++;
+ }
+ return added
+}
+$('#fight').onclick=async()=>{
+ if(battle||!me.life||me.ended)return;
+ if(view)return;
+ let rival=opponent(players());
+ if(!me.units.some(Boolean))return say('출전할 미술가가 없어요');
+ if(!channel.ranked&&!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
+ hidePeek();clear();
+ const added=fillFormation();
+ draw(added?'대기석에서 '+added+'명 자동 배치':'');
+ if(book.open||promptRewards(true))return;
+ const current=channel;
+ if(current.starting||current.orders.size)return say('카드 구매가 끝나면 시작하세요.');
+ current.starting=true;board.inert=true;
+ let verdict=null;
+ try{
+  await sync();
+  if(!current.connected||current!==channel||board.hidden||me.ended||book.open)return;
+  if(current.ranked){
+   const packet={key,state:structuredClone({...me,paint,round})};
+   do{
+    verdict=await classroom('fight',packet);
+    if(current!==channel||board.hidden)return;
+    if(verdict.closed)return endRun('대전 종료',round-1);
+    if(!verdict.waiting)break;
+    say('배치 확정 · '+verdict.waiting+'명 준비 중 · '+verdict.seconds+'초 남음');
+    await new Promise(resolve=>setTimeout(resolve,950))
+   }while(!board.hidden&&current===channel);
+   if(verdict.rival){
+    rival=verdict.rival;
+    current.opponent=rival;draw(verdict.ghost?'홀수 인원 · 상대 복사본과 대전':'전투 시작');current.opponent=null
+   }
+  }
+  if(current!==channel||board.hidden)return
+ }catch(e){
+  if(e.status===401||e.status===409)return disconnect();
+  return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
+ }finally{current.starting=false;board.inert=false}
+ const random=verdict?Match.rng(verdict.seed):Math.random;
+ $('#stage').classList.add('playing');
+ $('#fight').disabled=true;$('#fight').textContent='⚔ 전투 중';
+
+ const field=$('#field'),cells=[...field.querySelectorAll('button')];
+ const rect=field.getBoundingClientRect();
+ const layout=cells.map(cell=>{
+  const r=cell.getBoundingClientRect();
+  return {left:100*(r.left-rect.left)/rect.width+'%',top:100*(r.top-rect.top)/rect.height+'%',width:100*r.width/rect.width+'%',height:100*r.height/rect.height+'%'}
+ });
+ const mine=verdict?.reverse?1:0;
+ if(mine){cells.reverse();layout.reverse()}
+ const teams=(mine?[rival,me]:[me,rival]).map((p,side)=>{
+  const group=p.units.slice(0,28).filter(Boolean);
+  return p.units.slice(0,28).map((u,j)=>{
+   if(!u)return null;
+   const pos=side?27-j:28+j,el=cells[pos];
+   el.replaceWith(document.createElement('span'));
+   field.append(el);
+   el.classList.add('fighter');
+   Object.assign(el.style,layout[pos]);
+   el.insertAdjacentHTML('beforeend','<span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment" aria-hidden="true"></span>');
+   return {el,side,pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
+  }).filter(Boolean)
+ });
+ const state=battle={verdict,fighters:teams.flat(),hits:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:structuredClone(groupNow())};
+ tools(state.formation,me.units);
+ const tick=Combat.create(teams,{
+ phantom(u,source){
+  const el=u.el=document.createElement('button');
+  el.className='fighter dreamPhantom'+(u.side!==mine?' enemy':'');
+  el.tabIndex=-1;el.setAttribute('aria-label','자동기술법 환영');
+  el.innerHTML='<span class="unit">'+art(source.id)+'<em>환영</em></span><span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment"></span>';
+  Object.assign(el.style,layout[u.pos]);field.append(el);state.fighters.push(u)
+ },
+ print(from,to){
+  const stamp=document.createElement('span');
+  stamp.className='popHit';
+  stamp.setAttribute('aria-hidden','true');
+  stamp.textContent=from.role==='수호요정'?'♥':from.role==='탱커'?'◆':'POP!';
+  to.el.append(stamp);
+  setTimeout(()=>stamp.remove(),520)
+ },
+ portal(from,to){
+  const ring=document.createElement('span');
+  ring.className='dreamHit'+(from.markDream?' eye':'');
+  ring.setAttribute('aria-hidden','true');
+  to.el.append(ring);
+  setTimeout(()=>ring.remove(),from.markDream?2000:520)
+ },
+ damage(from,to,amount){
+  if(Atelier.tallyDamage(state.damage,{id:from.id,side:from.side^mine},amount)&&book.open)refreshMeters()
+ },
+ grid(from,target,targets){
+  const layer=document.createElement('div'),pos=target.pos;
+  layer.className='gridStrike';layer.setAttribute('aria-hidden','true');
+  const box=layout[pos];
+  layer.style.setProperty('--gx',parseFloat(box.left)+parseFloat(box.width)/2+'%');
+  layer.style.setProperty('--gy',parseFloat(box.top)+parseFloat(box.height)/2+'%');
+  for(const hit of targets){
+   const mark=document.createElement('i');
+   Object.assign(mark.style,layout[hit.pos]);layer.append(mark)
+  }
+  field.append(layer);
+  layer.animate([{opacity:0},{opacity:1,offset:.16},{opacity:.84,offset:.55},{opacity:0}],550).onfinish=()=>layer.remove()
+ },
+ move(u,dest){
+  u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
+  Object.assign(u.el.style,layout[dest])
+ },
+ heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
+ effect(from,to){
+ const side=from.side^mine;
+ const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
+ const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
+ if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
+ if(from.id===modern.kandinsky){dot.classList.add('note');dot.textContent='♪'}
+ $('#stage').append(dot);
+ dot.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+(b.left+b.width/2-a.left-a.width/2)+'px),calc(-50% + '+(b.top-a.top)+'px))'}],260).onfinish=()=>dot.remove();
+ to.el.animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],220)
+ },
+ attack(from,to,attackers,damage){
+ const side=from.side^mine;
+ const hp=from.hp;
+ strike(from,to,attackers,damage,random);
+ if(!side){
+ const tags=painters[from.id].tags;
+ if(tags.includes('르네상스'))state.heal+=from.hp-hp+from.shared;
+ if(from.impression&&from.double)state.hits++;
+ if(from.burst&&state.fauveCount>=fauveQuest.min)state.bursts++;
+ }
+ }
+ },random);
+ state.timer=setInterval(()=>{
+  const result=tick();
+  for(const u of state.fighters){
+   if(!u.hp){u.el.hidden=true;continue}
+   if(u===peekRage)showRage(u);
+   u.el.querySelector('.hp span').style.width=100*u.hp/u.max+'%';
+   u.el.querySelector('.hp i').style.width=100*u.shield/u.max+'%';
+   if(u.pigment!==u.lastPigment){
+    u.el.querySelector('.pigment').dataset.hits=u.pigment;u.lastPigment=u.pigment
+   }
+   u.el.querySelector('.mana').style.width=(u.cap?58*u.mana/u.cap:0)+'%'
+  }
+  if(result){
+   state.allies=teams[mine].filter(u=>u.hp>0).length;
+   state.survivors=teams[1-mine].filter(u=>u.hp>0).length;
+   clearInterval(state.timer);
+   setTimeout(()=>{if(state===battle)finish(verdict?'랭크게임 '+(verdict.won?'승리':'패배'):'연습 전투 '+result)},750)
+  }
+ },50)
+
+};
+
+const peek=document.createElement('aside');
+peek.id='traitPeek';peek.setAttribute('role','status');peek.hidden=true;
+$('#stage').append(peek);
+let lastTap,peekTimer,peekRage;
+function hidePeek(){lastTap=peekRage=null;clearTimeout(peekTimer);peek.hidden=true}
+function showRage(u){
+ const label=peek.querySelector('.tankSkill strong');
+ const text='공격력 +'+Math.round(100*u.tank.rage*u.rageStacks)+'% · '+u.rageStacks+'/'+u.tank.limit;
+ if(label.textContent!==text)label.textContent=text
+}
+function peekTank(b,id,g,owner,reserve){
+ const skill=Atelier.tankSkills[id];
+ if(!skill)return;
+ // During combat use the original fighter, even when the player levels or merges cards.
+ const fighter=battle?.fighters.find(u=>u.el===b);
+ const bonus=fighter?fighter.tank:Atelier.tankBonus(id,+b.dataset.star,g,owner.level);
+ const label=bonus?skill.brief:skill.waiting;
+ peek.insertAdjacentHTML('beforeend','<div class="tankSkill"><span>'+skill.name+'</span><strong class="'+(bonus&&!reserve?'active':'')+'">'+label+'</strong></div>');
+ if(fighter?.tank?.rage){peekRage=fighter;showRage(fighter)}
+}
+board.addEventListener('click',e=>{
+ const b=e.target.closest('[data-peek]');
+ if(!b||gear>=0){hidePeek();return}
+ const id=+b.dataset.peek,enemy=b.classList.contains('enemy');
+ const key=[round,view,b.parentElement.id,b.closest('.rack,#field').id,
+  [...$('#stage').querySelectorAll('[data-peek]')].indexOf(b),id].join('/');
+ const now=performance.now();
+ if(lastTap?.key!==key||now-lastTap.time>450){
+  hidePeek();lastTap={key,time:now};return
+ }
+ e.stopPropagation();hidePeek();
+ const rival=battle?.rival??opponent(players());
+ const g=enemy?rival.units.slice(0,28).filter(Boolean):groupNow();
+ const reserve=!!b.closest('.rack');
+ const p=painters[id],s=pact(g),stack=Atelier.defense(id,g);
+ const role=p.role==='명사수'?'명사수 · 물리 딜러':p.role;
+ peek.innerHTML='<header><span>'+p.name+'</span><b class="peekRole">'+role+'</b><small>'+(reserve?'대기석':'출전')+'</small></header>'+p.tags.map(t=>{
+  const n=count(g,t),v=t==='후기인상주의'?s.attack:value(t,n),next=thresholds(t).find(k=>k>n);
+  let effect=effects[t][0]+' '+effectAmount(t,v);
+  if(t==='입체주의')effect='적 피해 감소율 −'+v+'%';
+  if(t==='즉흥'||t==='차가움'){
+   const key=t==='즉흥'?'note':'grid',track=artTrack(key);
+   const prize=t==='즉흥'?'♪ 장비':'▦ 무료권';
+   effect=enemy||view?prize:prize+(track.earned?' ×'+track.earned:'')+' · '+Math.floor(track.remainder)+'/'+modern[key]
+  }
+  if(t==='인상주의'&&v){
+   const chance=Atelier.extraChance(id,g);
+   effect='추가 타격 합계 '+Math.round(chance*100)+'%'
+  }
+  if(t==='형태력'&&stack.excess)effect='활력 포함 체력 +'+stack.life+'%';
+  if(t==='공간구성'&&stack.overlap)effect='조각가 포함 피해 감소 '+stack.reduction+'%';
+  if(t==='신인상주의')effect=neoEffect(g);
+  if(t==='낭만주의'&&n===4)effect+=' · 피해 감소 20%';
+  if(t==='예술후원가')effect='선물 지급';
+  if(Dada.traits.includes(t))effect=effects[t][0];
+  if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:view?players()[view].paint:battle?.paint??paint,true)+'%p';
+  return '<div><span>'+t+'</span><strong class="'+(v?'active':'')+'">'+(v?effect:'대기 · '+n+'/'+next)+'</strong></div>'
+ }).join('');
+ if(b.querySelector('.pactSeal'))peek.insertAdjacentHTML('beforeend','<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>');
+ const line=b.querySelector('.wornLine');
+ if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">'+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
+ peekTank(b,id,g,enemy?rival:players()[view],reserve);
+ const tappedRect=b.getBoundingClientRect();if(selected===+b.dataset.slot){clear();draw()}
+ peek.hidden=false;
+ const stage=$('#stage').getBoundingClientRect(),r=tappedRect,box=peek.getBoundingClientRect();
+ const x=Math.min(stage.width-box.width-5,Math.max(5,r.left-stage.left+(r.width-box.width)/2));
+ const y=Math.max(4,Math.min(stage.height-box.height-4,r.top-stage.top>box.height+8?r.top-stage.top-box.height-6:r.bottom-stage.top+6));
+ peek.style.left=100*x/stage.width+'%';peek.style.top=100*y/stage.height+'%';
+ peekTimer=setTimeout(hidePeek,3000)
+},true);
+function move(i){
+ if(view)return;
+ let a=me.units;
+ if(gear===sealTool){
+  const error=toggleSeal(me,i);
+  if(error)return say(error);
+  const s=pact(a),who=names[a[i].id];
+  clear();draw(a[i].seal?(s.harmony?'대화합! ':who+' · 화해! ')+'공격력 +'+s.attack+'%':who+' · 징표 회수');sync();return
+ }
+ if(gear>=0){
+ if(!a[i])return say('빈칸에는 장착할 수 없어요');
+ const msg=Studio.equip(quest.gear,a[i],gear),name=Studio.all[gear].name;
+ clear();draw(msg||names[a[i].id]+' · '+name+' 장착');sync();return
+ }
+ if(selected<0){if(!a[i])return say('먼저 미술가를 선택하세요');selected=i;return draw()}
+ const copy=a.slice();[copy[i],copy[selected]]=[copy[selected],copy[i]];
+ const field=copy.slice(0,28).filter(Boolean);
+ if(field.length>me.level)return say('배치 한도에 도달했어요. 경험치를 구매하세요');
+
+ let returned=false;
+ for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
+ me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
+}
+const orderPending=i=>[...channel.orders].some(o=>o.shop===shop&&o.i===i);
+const spendable=()=>paint-[...channel.orders].reduce((sum,o)=>sum+cost(o.id),0);
+function showOrders(){
+ for(const btn of board.querySelectorAll('#dock [data-buy]')){
+  const i=+btn.dataset.buy,waiting=orderPending(i);
+  btn.disabled=waiting;
+  btn.setAttribute('aria-busy',String(waiting));
+  const title=btn.querySelector('b');if(title)title.textContent=waiting?'구매 중…':names[shop[i]]
+ }
+}
+function replaceSold(i){
+ const left=stock(),id=shop[i];
+ if(id==null)return;
+ left[id]=0;
+ const alt=drawArtist(pools[cost(id)-1].filter(availableCard),left,me.level);
+ if(alt==null)return say('이 등급의 카드가 모두 소진됐어요. 물감은 그대로예요.');
+ shop[i]=alt;
+ draw('마지막 장이 팔려 같은 등급 카드로 교체했어요. 물감은 그대로예요.')
+}
+async function buy(i){
+ const id=shop[i],link=channel;
+ if(id==null||orderPending(i)||me.ended)return;
+ if(stock()[id]<=0)return replaceSold(i);
+ if(spendable()<cost(id))return say('물감이 부족해요');
+ const order={shop,i,id};
+ link.orders.add(order);showOrders();
+ try{
+  await sync(false,id,ok=>{
+   if(me.ended)return;
+   if(!ok)return order.shop===shop?replaceSold(i):say('마지막 장을 다른 참가자가 구입했어요.');
+   if(paint<cost(id))return say('물감이 부족해요');
+   const msg=receive(id);
+   if(!msg)return say('대기석이 가득 찼어요');
+   // A reroll or the next round can replace the shop while the claim is in flight.
+   paint-=cost(id);order.shop[i]=null;clear();draw(msg)
+  })
+ }finally{
+  link.orders.delete(order);
+  if(channel===link&&!board.hidden){
+   showOrders();
+   if(!link.waiting&&!link.solo)sync()
+  }
+ }
+}
+function receive(id){
+ const a=me.units,slot=a.indexOf(null,28);
+ if(slot<0&&a.filter(u=>u?.id===id&&u.star===1).length<2)return '';
+ a[slot<0?37:slot]=unit(id);
+ let msg=names[id]+' · 대기석에 추가했어요';
+ for(let star=1;star<=2;star++){
+ const ids=a.map((u,j)=>u?.id===id&&u.star===star?j:-1).filter(j=>j>=0);
+ if(ids.length<3)break;
+ const first=a[ids[0]];first.star++;for(const j of ids.slice(1,3)){Studio.transfer(quest.gear,a[j],first);if(a[j].seal)first.seal=true;a[j]=null}
+ msg=names[id]+' ★'.repeat(1)+' '+first.star+'레벨 합성 완료'+(battle?' · 다음 전투부터 적용':'')
+ }
+ a.length=37;
+ if(selected>=0&&!a[selected])clear();
+ return msg
+}
+function draw(msg){
+ const news=unlock();if(news)msg=news;
+ if(!battle&&!me.ended)msg=transformItems()||msg;
+ $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
+ const all=players(),p=all[view],enemy=battle?.rival??channel.opponent??opponent(all),a=p.units,active=a.slice(0,28).filter(Boolean);
+ const seals=gear===sealTool?pact(active):null;
+ const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const field=$('#field');
+ if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
+ else delete field.dataset.vacancy;
+ if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(enemy.units[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
+ if(!battle)markBalance(field,a,enemy.units);
+ $('#bench').innerHTML=a.slice(28).map((u,i)=>slot(u,i+28)).join('');
+ $('#rival').innerHTML=enemy.units.slice(28).map(u=>slot(u,0,true)).join('');
+ $('#people').innerHTML='<h3>참가자</h3>'+all.map((q,i)=>'<button data-person="'+i+'" class="'+(i===view?'on':'')+'"><img alt=""><span></span></button>').join('')+'<small>캐릭터를 눌러 관전</small>';
+ all.forEach((q,i)=>{
+  const btn=$('#people [data-person="'+i+'"]'),s=btn.querySelector('span'),sub=document.createElement('small');
+  showCurator(btn.querySelector('img'),q.pic);
+  s.textContent=q.name;btn.disabled=!living(q);
+  sub.textContent=q===me&&me.life>0||living(q)?'♥ '+q.life+' · Lv.'+q.level:'탈락';s.append(sub)
+ });
+ tools(battle?.formation??active,a);
+ updateDadaAction();
+ $('#sell').disabled=!!view||selected<0;$('#refill').disabled=!!view;
+ const loseWorks=!view&&selected>=0&&Dada.lastCopy(a,selected)&&quest.dada.records.length>0;
+ const sale=$('#sell');
+ sale.classList.toggle('lastDuchamp',loseWorks);
+ sale.textContent=selected<0?'선택 후 판매':'판매 +'+cost(a[selected].id);
+ sale.title=loseWorks?'마지막 뒤샹을 팔면 작품과 퀴즈 기록이 사라져요.':'';
+ if(loseWorks){
+  const warning=document.createElement('small');
+  warning.textContent=(quest.dada.collection.length?'작품 '+quest.dada.collection.length+'점과 ':'')+'기록 삭제';
+  sale.append(warning)
+ }
+ $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · 상대의 전투판과 대기석을 보고 있어요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
+ levelPanel()+(dadaQuiz()||shop.map((id,i)=>id===null?'<button disabled>구매 완료</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
+ $('#library').textContent='덱 도감 · '+label(p.round||round);
+ if(!view){
+ if(channel.orders.size)showOrders();
+ if(quest.free)$('#roll').textContent='무료 새로고침 ×'+quest.free;
+ $('#xp').disabled=me.level===10||round===1;
+ $('#xp').textContent=round===1?'종료 후 Lv.2':me.level===10?'최고 레벨':'XP +4 · 물감 4';
+ $('#prob').onclick=showOdds;
+ $('#shopOdds').onclick=showOdds;
+ }
+ meter(p,enemy);if(msg)say(msg);
+ if(!battle&&!me.ended){
+  $('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
+  promptRewards()
+ }
+}
+board.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(battle&&d.person!=null){
+ const target=players()[+d.person],q=+d.person===battle.rivalIndex?battle.rival:target,g=+d.person?q.units.slice(0,28).filter(Boolean):battle.formation;
+ page('<small>전투 중 · 편성 보기</small><h2 id="scout"></h2><p>Lv. '+q.level+' · 물감 '+(q===me?paint:q.paint)+'</p><h4>출전 미술가</h4>'+g.map(u=>names[u.id]+' ★'+u.star+(u.seal?' (징표)':'')).join(' · ')+(pact(g).marked.size?allianceSummary(g):'')+'<h4>예술적 영감</h4>'+(inspirations(q).map(i=>giftsList[i].join(' · ')).join('<br>')||'없음'));
+ $('#scout').textContent=q.name;return
+ }
+ if(d.person!=null){view=+d.person;clear();return draw()}
+ if(view)return;
+ if(d.item!=null&&e.detail===0)return selectItem(+d.item);
+ if(d.studio!=null)return workAction(d);
+ if(battle&&(d.gear!=null||+d.slot<28))return;
+ if(d.slot!=null)return move(+d.slot);
+ if(d.gear!=null){
+  const active=gear===+d.gear;
+  clear();if(!active)gear=+d.gear;
+  if(gear!==sealTool)return draw();
+  const s=pact(me.units);
+  return draw(!s.ready?'세잔·고갱·고흐가 모두 있어야 징표가 활성화돼요':s.marked.size===me.seals?'징표를 받은 화가를 누르면 회수해요':'빛나는 아군을 누르면 징표를 주거나 회수해요')
+ }
+ if(d.answer!=null)return giveAnswer(b);
+ if(d.showShop!=null){quest.dada.folded=true;clear();draw();guardShop();return}
+ if(b.id==='dadaAction'){
+  if(b.dataset.resume==='yes'){quest.dada.folded=false;clear();draw();return}
+  return collectionPage()
+ }
+ if(d.buy!=null){
+  if(e.detail>1&&performance.now()<guardUntil)return;
+  return buy(+d.buy)
+ }
+ switch(b.id){
+ case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz'))quest.dada.folded=true;shop=roll();break;
+ case 'xp':if(me.level===10)return say('최고 레벨입니다');if(spendable()<4)return say('물감이 부족해요');paint-=4;gain(4);break;
+ case 'sell':{
+  const sold=me.units[selected];
+  if(!sold||battle&&selected<28)return;
+  Studio.transfer(quest.gear,sold);paint+=cost(sold.id);me.units[selected]=null;
+  const lost=Dada.sold(quest.dada,me.units,sold.id);
+  if(lost){
+   quest.log=quest.log.filter(text=>!text.includes(' · 뒤샹 · '));
+   historyPages.length=0
+  }
+  clear();draw(lost?'마지막 뒤샹 판매 · 작품과 퀴즈 기록 초기화':sold.seal?'판매 완료 · 징표 회수':'');sync();return
+ }
+ case 'refill':return ledger();
+ default:return
+ }
+ clear();draw()
+});
+})();

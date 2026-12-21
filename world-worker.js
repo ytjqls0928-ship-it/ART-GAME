@@ -1,3 +1,5 @@
+import { routeMito } from './mito-server/classroom.js';
+export { MitoSchool } from './mito-server/classroom.js';
 import { DurableObject } from 'cloudflare:workers';
 
 const roomPattern = /^[a-z0-9-]{1,24}$/;
@@ -8,6 +10,7 @@ const fullTurn = 2 * Math.PI;
 export default {
   fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/mitochess/')) return routeMito(request, env);
     if (url.pathname !== '/api/world') return new Response('Not found', { status: 404 });
     if (request.method !== 'GET') {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET' } });

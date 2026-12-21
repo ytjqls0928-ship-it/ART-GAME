@@ -1,0 +1,14 @@
+.wrangler/
+node_modules/
+.dev.vars*
+.env*
+mito-server/engine.gen.js
+*.sqlite*
+*.csv
+*.xlsx
+!games/mitochess/roster.xlsx
+!games/mitochess/levels-template.xlsx
+*.key
+*.zip
+
+*.mito

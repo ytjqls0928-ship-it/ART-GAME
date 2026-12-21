@@ -5,10 +5,38 @@
   "workers_dev": true,
   "assets": {
     "directory": ".",
-    "run_worker_first": ["/api/world"]
+    "run_worker_first": [
+      "/api/world",
+      "/api/mitochess/*"
+    ]
   },
   "durable_objects": {
-    "bindings": [{ "name": "GALLERY_ROOMS", "class_name": "GalleryRoom" }]
+    "bindings": [
+      {
+        "name": "GALLERY_ROOMS",
+        "class_name": "GalleryRoom"
+      },
+      {
+        "name": "MITO_SCHOOL",
+        "class_name": "MitoSchool"
+      }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GalleryRoom"] }]
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "GalleryRoom"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "MitoSchool"
+      ]
+    }
+  ],
+  "build": {
+    "command": "node mito-server/prepare.mjs"
+  }
 }
