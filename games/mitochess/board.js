@@ -1537,6 +1537,26 @@ $('#fight').onclick=async()=>{
 
 };
 
+// Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
+const roleItems={
+ 탱커:[10,29,11,30,8,26],    // Max HP scales shields and regeneration.
+ 전사:[19,21,22,16,18,17],   // Sustain and attack on the front line.
+ 명사수:[18,17,42,16,41,20], // Attack speed, critical damage and tank breaking.
+ 마법사:[14,23,15,13,38,12], // Mana, attack-scaled area damage and spell crit.
+ 수호요정:[14,23,38,12,13,39] // Attack and spell power boost healing, crit does not.
+};
+function recommendedItems(id){
+ // These skills have higher attack multipliers than the standard physical attacks.
+ if(id===modern.picasso||id===Atelier.pop.roy)return [14,15,17,23,16,18];
+ if(id===Atelier.pop.haring)return [19,23,15,14,21,17];
+ return roleItems[painters[id].role]
+}
+function peekRecommendations(id){
+ const ids=recommendedItems(id);
+ if(!ids)return '';
+ const names=ids.map(i=>Studio.all[i].name).join(', ');
+ return '<div class="peekRecommendations" role="img" aria-label="추천 완성 아이템 · '+names+'"><b>추천</b>'+ids.map(iconOf).join('')+'</div>'
+}
 const peek=document.createElement('aside');
 peek.id='traitPeek';peek.setAttribute('role','status');peek.hidden=true;
 $('#stage').append(peek);
@@ -1597,8 +1617,9 @@ board.addEventListener('click',e=>{
  }).join('');
  if(b.querySelector('.pactSeal'))peek.insertAdjacentHTML('beforeend','<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>');
  const line=b.querySelector('.wornLine');
- if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">'+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
+ if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">장착 · '+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
  peekTank(b,id,g,enemy?rival:players()[view],reserve);
+ peek.insertAdjacentHTML('beforeend',peekRecommendations(id));
  const tappedRect=b.getBoundingClientRect();if(selected===+b.dataset.slot){clear();draw()}
  peek.hidden=false;
  const stage=$('#stage').getBoundingClientRect(),r=tappedRect,box=peek.getBoundingClientRect();

@@ -1220,3 +1220,14 @@ body.mobileArena #scene{display:none}
   font-size:clamp(9px,var(--play-width) * .0125,14px)
  }
 }
+
+#stage #traitPeek .peekRecommendations{
+ display:grid;grid-template-columns:auto repeat(6,1fr);gap:.32em;align-items:center;
+ margin-top:.4em;padding-top:.45em;border-top:1px solid #eac07e55;font-size:inherit
+}
+#stage #traitPeek .peekRecommendations b{color:#ffda88;font-size:1em;white-space:nowrap;margin-right:.2em}
+#stage #traitPeek .peekRecommendations .workIcon{
+ font:normal clamp(15px,1.4cqw,24px)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+ justify-self:center;width:1.45em;height:1.45em;border:1px solid #c89758;
+ border-radius:24%;background:linear-gradient(145deg,#664551,#2b213a)
+}
