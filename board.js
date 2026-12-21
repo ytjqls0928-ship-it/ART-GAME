@@ -6,7 +6,7 @@ board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
 function players(){
  const humans=[me,...peers];
- const bots=botRoster(humans);
+ const bots=channel.ranked?[]:botRoster(humans);
  const r=Math.max(round,...peers.map(p=>p.round||1));
  for(const bot of bots)bot.gifts=botGifts(bot,r);
  return humans.concat(bots)
@@ -15,10 +15,10 @@ const stock=()=>availableStock(players());
 const living=p=>p?.life>0&&!p.ended;
 async function postPractice(body,exit){
  const timeout=new AbortController();
- const limit=setTimeout(()=>timeout.abort(),5000);
+ const limit=setTimeout(()=>timeout.abort(),12000);
  try{
-  const res=await fetch('/practice69',{method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},body,keepalive:exit,signal:timeout.signal});
-  if(!res.ok)throw Object.assign(Error('sync'),{status:res.status});
+  const res=await fetch('/api/student/sync',{method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},body,keepalive:exit,signal:timeout.signal});
+  if(!res.ok)throw Object.assign(Error((await res.json().catch(()=>({}))).error||'서버 응답 지연'),{status:res.status});
   return await res.json()
  }finally{clearTimeout(limit)}
 }
@@ -35,7 +35,8 @@ function sync(exit=false,claim=null,commit=null){
   if(!exit&&!active())return;
   if(link.solo){if(commit&&!owner.ended)commit(stock()[claim]>0);return}
   const state=exit?null:{...owner,paint,round,seat:session.slice(0,10)};
-  const body=JSON.stringify({key:session,state,claim});
+  const order=Number.isInteger(claim)?++link.order:undefined;
+  const body=JSON.stringify({key:session,state,claim,order});
   let data;
   try{
    data=await postPractice(body,exit)
@@ -46,6 +47,7 @@ function sync(exit=false,claim=null,commit=null){
    data=await postPractice(body,false)
   }
   if(exit||!active())return;
+  if(data.closed){if(!me.ended&&!battle&&!link.starting)endRun('랭크게임 종료',round-1);return}
   link.connected=true;
   const next=data.peers;
   const changed=JSON.stringify(next)!==JSON.stringify(peers);
@@ -55,7 +57,7 @@ function sync(exit=false,claim=null,commit=null){
   updateExhibit(data.exhibition);
   if(changed&&!me.ended){
    if(!living(players()[view]))view=0;
-   if(!battle&&round>2&&!players().slice(1).some(living))endRun('마지막 생존',round-1);
+   if(!battle&&!link.starting&&round>2&&!players().slice(1).some(living))endRun('마지막 생존',round-1);
    draw(departed?'상대 탈락 · 보유 카드 반환':'');
    if(book.open&&book.querySelector('[data-inventory]')){
     const top=book.scrollTop;inventoryPage();book.scrollTop=top
@@ -63,7 +65,7 @@ function sync(exit=false,claim=null,commit=null){
   }
  };
  link.tail=link.tail.then(run).catch(error=>{
-  if(commit&&active())say('재고 확인 실패 · 다시 시도하세요');
+  if(commit&&active())say(error.status===400?error.message:'연결이 지연돼 구매하지 못했어요. 물감은 그대로예요.');
   if(!exit&&active()){
    if([401,403,409].includes(error.status))return disconnect();
    if(!commit)say('서버 재연결 중 · 연결 후 전투할 수 있어요');
@@ -81,7 +83,7 @@ function seatPlan(){
  if(quest.seats!==token){
   quest.seats=token;
   quest.deal=channel.ranked?Match.monthlyDraft(channel.season,mine):Muse.deal(seats);
-  quest.seat=seats.indexOf(mine)
+  quest.seat=channel.ranked?0:seats.indexOf(mine)
  }
  return quest.deal
 }
@@ -844,15 +846,23 @@ function gain(n){
  if(me.level===10)xp=0;
 }
 function startRun(ranked,first,season){
- channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,solo:false,ranked,season,orders:new Set()};
+ channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,orders:new Set()};
  resetQuest();
- me={technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
+ me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
  me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw()
 }
 const monsterArt='<svg class="blob" viewBox="0 0 80 72" aria-hidden="true"><path d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41Z" fill="#8846b6" stroke="#401852" stroke-width="4"/><path d="M19 33L34 39Q29 55 19 33M61 33L46 39Q51 55 61 33" fill="#ffea72" stroke="#3d124c" stroke-width="2"/><path d="M32 52Q40 46 48 52" fill="none" stroke="#330d49" stroke-width="3"/></svg>';
 function opponent(all){
  const focus=all[view],r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
  if(r<=2)return Match.monster(r);
+ if(channel.ranked){
+  const live=all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1);
+  if(live.length>1){
+   live.splice(1,0,live.splice(1+(r-3)%(live.length-1),1)[0]);
+   const at=live.indexOf(focus);
+   if(at>=0)return live[at^1]||live[0]
+  }
+ }
  const rivals=all.filter(q=>q!==focus&&living(q));
  return rivals[(r-3)%rivals.length]||{name:'대결 종료',units:Array(37).fill(null),monster:true,paint:0}
 }
@@ -867,7 +877,7 @@ function giftPage(q){
 function endRun(result,played){
  me.ended=true;view=0;sync();
  if(book.open)book.close();
- page('<small>'+label(round)+(channel.ranked?' · 월간 도전':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button></footer>')
+ page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button></footer>')
 }
 function otherTable(rival){
  // In solo practice, resolve the second pairing without rendering it.
@@ -918,7 +928,7 @@ function advance(result,state){
   const note='재료 획득 · '+Studio.all[id].name;
   logEvent(note);result+=' · '+note
  }
- if(!me.life||round===last||!players().slice(1).some(living))return endRun(result,round);
+ if(state.verdict?.ended||!me.life||round===last||!players().slice(1).some(living))return endRun(result,round);
  quest.heal+=state.heal;quest.hits+=state.hits;quest.bursts+=state.bursts||0;
  const n=income(paint);paint+=n;logEvent('기본 7 · 이자 '+(n-7)+' · 총 +'+n);
  const winBonus=museEvent(result.includes('승리')?'win':result.includes('패배')?'loss':'draw');
@@ -954,6 +964,14 @@ function markBalance(field,home,away){
 }
 function clear(){gear=selected=-1}
 let starting=false;
+const queue=$('#queue');
+let changeMode=null;
+function stopQueue(next){
+ changeMode=next;queue.close()
+}
+$('#switchAI').onclick=()=>stopQueue('practice');
+$('#cancelQueue').onclick=()=>stopQueue('cancel');
+queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
 function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
  clearInterval(timer);stopDrag();finish();board.hidden=true;board.inert=false;key=null;expired(message)
 }
@@ -961,12 +979,32 @@ async function begin(ranked){
  if(starting)return;
  starting=true;
  try{
-  const info=await classroom('start',{ranked});
+  let info;
+  changeMode=null;
+  if(ranked){
+   if(!board.hidden){clearInterval(timer);board.hidden=true;hall.hidden=false;loadRanks()}
+   queue.showModal();
+   while(!changeMode&&queue.open){
+    info=await classroom('start',{ranked:true});
+    if(info.key)break;
+    $('#countdown').textContent='현재 '+info.waiting+'명 / 4명';
+    await new Promise(resolve=>setTimeout(resolve,850))
+   }
+   if(changeMode||!queue.open){
+    if(info?.key)await classroom('sync',{key:info.key,state:null});
+    else await classroom('cancel');
+    if(changeMode!=='practice')return;
+    ranked=false
+   }
+   queue.close()
+  }
+  if(!ranked)info=await classroom('start',{ranked:false});
   clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
-  $('#title').textContent=ranked?'월간 도전':'MITOCHESS';
+  $('#title').textContent=ranked?'4인 랭크게임':'AI 연습게임';
   startRun(ranked,info.first,info.season);sync();
   timer=setInterval(()=>{if(!channel.waiting&&!me.ended)sync()},900)
  }catch(err){
+  if(queue.open){queue.close();classroom('cancel').catch(()=>{})}
   if(err.status===401)return disconnect();
   if(!board.hidden){board.hidden=true;hall.hidden=false;clearInterval(timer)}
   alert(err.status?err.message:'수업 서버에 연결할 수 없어요. 잠시 후 다시 시도하세요.')
@@ -997,7 +1035,7 @@ const shapes=[
 ];
 const glyph=i=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+shapes[i]+'"/></svg>';
 function shopCard(id,i){
- if(stock()[id]<=0)return '<div class="sold">'+names[id]+' · 품절</div>';
+ if(stock()[id]<=0)return '<button data-buy="'+i+'" class="sold">마지막 장 판매됨 · 무료 교체</button>';
  const p=painters[id],g=me.units.slice(0,28).filter(Boolean);
  const merge=me.units.filter(u=>u?.id===id&&u.star===1).length===2;
  const upgraded=merge&&me.units.filter(u=>u?.id===id&&u.star===2).length===2;
@@ -1340,9 +1378,9 @@ function fillFormation(){
 $('#fight').onclick=async()=>{
  if(battle||!me.life||me.ended)return;
  if(view)return;
- const rival=opponent(players());
+ let rival=opponent(players());
  if(!me.units.some(Boolean))return say('출전할 미술가가 없어요');
- if(!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
+ if(!channel.ranked&&!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
  hidePeek();clear();
  const added=fillFormation();
  draw(added?'대기석에서 '+added+'명 자동 배치':'');
@@ -1354,7 +1392,21 @@ $('#fight').onclick=async()=>{
  try{
   await sync();
   if(!current.connected||current!==channel||board.hidden||me.ended||book.open)return;
-  if(current.ranked)verdict=await classroom('fight',{key,state:{...me,paint,round}});
+  if(current.ranked){
+   const packet={key,state:structuredClone({...me,paint,round})};
+   do{
+    verdict=await classroom('fight',packet);
+    if(current!==channel||board.hidden)return;
+    if(verdict.closed)return endRun('대전 종료',round-1);
+    if(!verdict.waiting)break;
+    say('배치 확정 · '+verdict.waiting+'명 준비 중 · '+verdict.seconds+'초 남음');
+    await new Promise(resolve=>setTimeout(resolve,950))
+   }while(!board.hidden&&current===channel);
+   if(verdict.rival){
+    rival=verdict.rival;
+    current.opponent=rival;draw(verdict.ghost?'홀수 인원 · 상대 복사본과 대전':'전투 시작');current.opponent=null
+   }
+  }
   if(current!==channel||board.hidden)return
  }catch(e){
   if(e.status===401||e.status===409)return disconnect();
@@ -1370,7 +1422,9 @@ $('#fight').onclick=async()=>{
   const r=cell.getBoundingClientRect();
   return {left:100*(r.left-rect.left)/rect.width+'%',top:100*(r.top-rect.top)/rect.height+'%',width:100*r.width/rect.width+'%',height:100*r.height/rect.height+'%'}
  });
- const teams=[me,rival].map((p,side)=>{
+ const mine=verdict?.reverse?1:0;
+ if(mine){cells.reverse();layout.reverse()}
+ const teams=(mine?[rival,me]:[me,rival]).map((p,side)=>{
   const group=p.units.slice(0,28).filter(Boolean);
   return p.units.slice(0,28).map((u,j)=>{
    if(!u)return null;
@@ -1388,7 +1442,7 @@ $('#fight').onclick=async()=>{
  const tick=Combat.create(teams,{
  phantom(u,source){
   const el=u.el=document.createElement('button');
-  el.className='fighter dreamPhantom'+(u.side?' enemy':'');
+  el.className='fighter dreamPhantom'+(u.side!==mine?' enemy':'');
   el.tabIndex=-1;el.setAttribute('aria-label','자동기술법 환영');
   el.innerHTML='<span class="unit">'+art(source.id)+'<em>환영</em></span><span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment"></span>';
   Object.assign(el.style,layout[u.pos]);field.append(el);state.fighters.push(u)
@@ -1409,7 +1463,7 @@ $('#fight').onclick=async()=>{
   setTimeout(()=>ring.remove(),from.markDream?2000:520)
  },
  damage(from,to,amount){
-  if(Atelier.tallyDamage(state.damage,from,amount)&&book.open)refreshMeters()
+  if(Atelier.tallyDamage(state.damage,{id:from.id,side:from.side^mine},amount)&&book.open)refreshMeters()
  },
  grid(from,target,targets){
   const layer=document.createElement('div'),pos=target.pos;
@@ -1428,9 +1482,9 @@ $('#fight').onclick=async()=>{
   u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
   Object.assign(u.el.style,layout[dest])
  },
- heal(from,amount){if(!from.side&&from.heal)state.heal+=amount},
+ heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
- const side=from.side;
+ const side=from.side^mine;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
  const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
  if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
@@ -1440,7 +1494,7 @@ $('#fight').onclick=async()=>{
  to.el.animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],220)
  },
  attack(from,to,attackers,damage){
- const side=from.side;
+ const side=from.side^mine;
  const hp=from.hp;
  strike(from,to,attackers,damage,random);
  if(!side){
@@ -1464,10 +1518,10 @@ $('#fight').onclick=async()=>{
    u.el.querySelector('.mana').style.width=(u.cap?58*u.mana/u.cap:0)+'%'
   }
   if(result){
-   state.allies=teams[0].filter(u=>u.hp>0).length;
-   state.survivors=teams[1].filter(u=>u.hp>0).length;
+   state.allies=teams[mine].filter(u=>u.hp>0).length;
+   state.survivors=teams[1-mine].filter(u=>u.hp>0).length;
    clearInterval(state.timer);
-   setTimeout(()=>{if(state===battle)finish(verdict?'월간 도전 '+(verdict.won?'승리':'패배'):'연습 전투 '+result)},750)
+   setTimeout(()=>{if(state===battle)finish(verdict?'랭크게임 '+(verdict.won?'승리':'패배'):'연습 전투 '+result)},750)
   }
  },50)
 
@@ -1573,20 +1627,29 @@ function showOrders(){
   const i=+btn.dataset.buy,waiting=orderPending(i);
   btn.disabled=waiting;
   btn.setAttribute('aria-busy',String(waiting));
-  btn.querySelector('b').textContent=waiting?'구매 중…':names[shop[i]]
+  const title=btn.querySelector('b');if(title)title.textContent=waiting?'구매 중…':names[shop[i]]
  }
+}
+function replaceSold(i){
+ const left=stock(),id=shop[i];
+ if(id==null)return;
+ left[id]=0;
+ const alt=drawArtist(pools[cost(id)-1].filter(availableCard),left,me.level);
+ if(alt==null)return say('이 등급의 카드가 모두 소진됐어요. 물감은 그대로예요.');
+ shop[i]=alt;
+ draw('마지막 장이 팔려 같은 등급 카드로 교체했어요. 물감은 그대로예요.')
 }
 async function buy(i){
  const id=shop[i],link=channel;
  if(id==null||orderPending(i)||me.ended)return;
+ if(stock()[id]<=0)return replaceSold(i);
  if(spendable()<cost(id))return say('물감이 부족해요');
- if(stock()[id]<=0)return say('공동 재고가 소진됐어요');
  const order={shop,i,id};
  link.orders.add(order);showOrders();
  try{
   await sync(false,id,ok=>{
    if(me.ended)return;
-   if(!ok)return draw('마지막 카드를 다른 참가자가 구매했어요');
+   if(!ok)return order.shop===shop?replaceSold(i):say('마지막 장을 다른 참가자가 구입했어요.');
    if(paint<cost(id))return say('물감이 부족해요');
    const msg=receive(id);
    if(!msg)return say('대기석이 가득 찼어요');
@@ -1620,7 +1683,7 @@ function draw(msg){
  const news=unlock();if(news)msg=news;
  if(!battle&&!me.ended)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
- const all=players(),p=all[view],enemy=battle?.rival??opponent(all),a=p.units,active=a.slice(0,28).filter(Boolean);
+ const all=players(),p=all[view],enemy=battle?.rival??channel.opponent??opponent(all),a=p.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
  const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';

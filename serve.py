@@ -12,7 +12,7 @@ lock=threading.Lock()
 static=set(('index.html mobile.html teacher.html teacher.js teacher.css classroom.css '
             'bg.png gallery.png lobby.png title.ttf arena.png painters.png board.js board.css '
             'size.js size.css picker.js picker.css hall.css artists.js combat.js stock.js match.js '
-            'duchamp.js surreal.js roster.xlsx OFL.txt mitochess-recipes.html mitochess-decks.html').split())
+            'duchamp.js surreal.js levels-template.xlsx roster.xlsx OFL.txt mitochess-recipes.html mitochess-decks.html').split())
 static.update(f'photos/{folder}{i:02}.{ext}' for folder,ext in [('', 'png'),('thumbs/','webp')] for i in range(11))
 class Handler(SimpleHTTPRequestHandler):
     def setup(self):
@@ -72,7 +72,7 @@ class Handler(SimpleHTTPRequestHandler):
         data=self.rfile.read(size)
         if upload:
             from urllib.parse import unquote
-            d=dict(file=data,label=unquote(self.headers.get('X-Mito-Label','')))
+            d=dict(file=data,grade=self.headers.get('X-Mito-Grade'),label=unquote(self.headers.get('X-Mito-Label','')))
         else:d=json.loads(data)
         require(type(d) is dict)
         jar=SimpleCookie(self.headers.get('Cookie',''))
@@ -100,10 +100,13 @@ if __name__=='__main__':
     directory=Path(os.getenv('MITO_DATA_DIR',ROOT.parent/'.mitochess-data')).resolve()
     server=Server((os.getenv('HOST',''),int(os.getenv('PORT','3000'))),Handler)
     service=Classroom(directory)
+    threading.Thread(target=service.sheets.run,args=(lock,),daemon=True).start()
     print('MITOCHESS',server.server_port,'/teacher  |  private data:',directory,flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:
         if service.worker:service.worker.terminate()
         server.server_close()
-        service.db.close()
+        with lock:
+            service.sheets.stopped=True
+            service.db.close()

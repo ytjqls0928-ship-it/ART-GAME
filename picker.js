@@ -73,10 +73,10 @@ form.onsubmit=async e=>{
 };
 async function loadRanks(open=false){
  try{
-  const {month,rows}=await classroom('ranks');
+  const {month,rows,accountLevel,xp}=await classroom('ranks');
   if(hall.hidden)return;
   const mine=rows.find(r=>r.mine);
-  $('#record').textContent=mine?.place?'이번 달 '+mine.place+'위 · 최고 '+mine.best+'승':mine?'첫 승에 도전해요':'월간 도전에 참여해요';
+  $('#record').textContent=mine?.place?'이번 달 '+mine.place+'위 · 최고 '+mine.best+'승':mine?'첫 승에 도전해요':'랭크게임에 도전해요';
   $('#tier').textContent=mine?.place?mine.place+'위':mine?'도전 중':'도전 전';
   const top=rows.filter(r=>r.place).slice(0,4);
   $('#podium').replaceChildren(...top.map(row=>{
@@ -86,8 +86,10 @@ async function loadRanks(open=false){
   }));
   if(!open)return;
   $('#monthTitle').textContent=month+' 우리 반 랭크';
+  const progress=document.createElement('p');progress.textContent='내 계정 레벨 '+accountLevel+' · 누적 '+xp+' XP · 다음 레벨까지 '+(10-xp%100/10)+'승';
   const list=$('#leaderList');list.replaceChildren();
-  if(!rows.length)list.textContent='이번 달 첫 도전을 기다려요.';
+  list.append(progress);
+  if(!rows.length)list.append('이번 달 첫 도전을 기다려요.');
   else{
    const table=document.createElement('table');
    for(const [i,r] of [null,...rows].entries()){
@@ -131,3 +133,20 @@ $('#leave').onclick=leave;
 $('#help').onclick=()=>{rules.showModal();rules.scrollTop=0};
 $('#closeRules').onclick=()=>rules.close();
 onkeydown=e=>{if(e.key==='Escape'&&!rules.open&&!picker.hidden)$('#exit').click()};
+
+function exhibit(){
+ const wall=$('#exhibits');wall.replaceChildren();
+ for(const painter of Atelier.painters.filter(p=>p.tags[0]===$('#movement').value)){
+  const card=document.createElement('article'),name=document.createElement('strong'),note=document.createElement('p');
+  name.textContent=painter.name;note.textContent=painter.note;
+  card.append(name,note);wall.append(card)
+ }
+ wall.scrollTop=0
+}
+$('#visit').onclick=()=>{
+ const menu=$('#movement');
+ if(!menu.length)for(const tag of new Set(Atelier.painters.map(p=>p.tags[0])))menu.add(new Option(tag,tag));
+ exhibit();$('#collection').showModal()
+};
+$('#movement').onchange=exhibit;
+$('#closeCollection').onclick=()=>$('#collection').close();

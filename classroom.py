@@ -1,9 +1,10 @@
 """Single-process classroom service. Access tokens and live games stay in memory."""
+from copy import deepcopy
 from collections import defaultdict,deque
 from pathlib import Path
 from datetime import datetime,timedelta,timezone
 import hashlib,hmac,json,os,re,secrets,sqlite3,subprocess,time
-import room,roster
+import room,roster,sheet_sync,league
 
 KST=timezone(timedelta(hours=9))
 def season(t=None):
@@ -73,12 +74,16 @@ class Classroom:
             number TEXT,name TEXT,nick TEXT,UNIQUE(batch,number));
         CREATE TABLE IF NOT EXISTS scores(student INTEGER REFERENCES students ON DELETE CASCADE,
             month TEXT,game TEXT,round INTEGER,won INTEGER,PRIMARY KEY(game,round));
+        CREATE TABLE IF NOT EXISTS fought_levels(game TEXT,round INTEGER,level INTEGER,
+            PRIMARY KEY(game,round), FOREIGN KEY(game,round) REFERENCES scores(game,round) ON DELETE CASCADE);
+        CREATE INDEX IF NOT EXISTS by_player ON scores(student);
         CREATE INDEX IF NOT EXISTS by_month ON scores(month,student);
         """)
         if not self.setup():
             password=secrets.token_urlsafe(15)
             with self.initial.open('w',encoding='utf-8') as f:f.write(password+'\n')
             with db:db.execute('INSERT INTO setup VALUES(1,?,1,NULL,0,NULL)',(digest(password),))
+        self.sheets=sheet_sync.Sheets(self,folder)
         self.sessions={}
         self.failures=defaultdict(deque)
         self.code_key=secrets.token_bytes(32)
@@ -146,11 +151,16 @@ class Classroom:
         require(re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])',month))
         rows=self.db.execute("""
          WITH games AS (
-           SELECT student,game,sum(won) wins,count(*) n FROM scores WHERE month=? GROUP BY student,game
+           SELECT student,game,sum(won) wins,count(*) n,max(level) peak FROM scores LEFT JOIN fought_levels USING(game,round) WHERE month=? GROUP BY student,game
          ), totals AS (
-           SELECT student,max(wins) best,sum(wins) wins,sum(n) n FROM games GROUP BY student
+           SELECT student,max(wins) best,sum(wins) wins,sum(n) n,max(peak) monthlyPeak FROM games GROUP BY student
+         ), career AS (
+           SELECT student,sum(won) totalWins,count(*) lifetime,max(level) peak
+           FROM scores LEFT JOIN fought_levels USING(game,round) GROUP BY student
          )
-         SELECT s.*,t.best,t.wins,t.n FROM students s LEFT JOIN totals t ON t.student=s.id
+         SELECT s.*,t.best,t.wins,t.n,t.monthlyPeak,c.peak,coalesce(c.totalWins,0) totalWins,
+                coalesce(c.lifetime,0) lifetime,rank() over(order by coalesce(c.totalWins,0) desc) careerRank
+         FROM students s LEFT JOIN totals t ON t.student=s.id LEFT JOIN career c ON c.student=s.id
          WHERE batch=? ORDER BY t.best DESC,s.number""",(month,batch))
         live={s['student'] for s in self.sessions.values() if s['expires']>time.monotonic() and time.monotonic()-s['seen']<35}
         result=[];prev=None;place=None
@@ -161,7 +171,12 @@ class Classroom:
                 prev=row['best']
             out={k:row[k] for k in ('nick','best','wins','n')}
             out.update(place=place,mine=student==row['id'])
-            if not student:out.update(id=row['id'],number=row['number'],name=row['name'],live=row['id'] in live)
+            if not student:
+                wins=row['totalWins']
+                out.update(id=row['id'],number=row['number'],name=row['name'],live=row['id'] in live,
+                    code='M%05d'%row['id'],totalWins=wins,lifetime=row['lifetime'],xp=wins*10,
+                    accountLevel=1+wins//10,careerRank=row['careerRank'] if wins else None,
+                    peak=row['peak'],monthlyPeak=row['monthlyPeak'])
             result.append(out)
         return result
 
@@ -172,8 +187,8 @@ class Classroom:
         db=self.db
         if action=='password':
             new=field(d,'new',128)
-            require(10<=len(new) and verify(field(d,'current',128),config['password']) and not verify(new,config['password']),
-                    '현재 비밀번호와 다른 새 비밀번호를 10자 이상 입력하세요.')
+            require(verify(field(d,'current',128),config['password']),'현재 비밀번호가 맞지 않습니다. 처음에는 초기 비밀번호를 다시 입력하세요.')
+            require(len(new)>=10 and not verify(new,config['password']),'현재 비밀번호와 다른 새 비밀번호를 10자 이상 입력하세요.')
             with db:db.execute('UPDATE setup SET password=?,initial=0',(digest(new),))
             self.initial.unlink(missing_ok=True)
             for other,v in list(self.sessions.items()):
@@ -181,10 +196,25 @@ class Classroom:
             return {}
         if action=='check':return dict(loggedIn=True,initial=bool(config['initial']))
         require(not config['initial'],'먼저 교사 비밀번호를 바꿔 주세요.',403)
+        if action=='sheet-script':
+            return dict(script=Path(__file__).with_name('Mito.gs').read_text(encoding='utf-8'))
+        if action=='sheet-connect':
+            url=field(d,'url',300)
+            secret=field(d,'secret',64)
+            target=field(d,'target',150)
+            require(sheet_sync.valid(url,secret,target),'시트 주소와 웹 앱 URL(/exec), 연결 키를 확인해 주세요.')
+            self.sheets.connect(url,secret,target)
+            return {}
+        if action=='sheet-push':
+            self.sheets.push()
+            return {}
+        if action=='sheet-unlink':
+            self.sheets.unlink()
+            return {}
         if action=='preview':
             label=field(d,'label',40)
             require(label,'학년도와 반을 입력하세요.')
-            rows=roster.parse(d['file'])
+            rows=roster.parse(d['file'],d.get('grade'))
             token=secrets.token_urlsafe(16)
             s['preview']=(token,label,rows,time.monotonic()+600,config['batch'])
             return dict(rows=rows,label=label,token=token)
@@ -215,7 +245,7 @@ class Classroom:
             month=d.get('month') or season()
             return dict(batches=[dict(r) for r in db.execute('SELECT * FROM batches ORDER BY id DESC')],
                 active=config['batch'],enabled=bool(config['enabled']),batch=batch,month=month,today=season(),
-                rows=self.ranking(batch,month))
+                sheet=self.sheets.status(),rows=self.ranking(batch,month))
         if action=='purge':
             require(integer(d['batch'],1,10**9) and d['batch']!=config['batch'],'현재 명단은 삭제할 수 없어요.')
             with db:db.execute('DELETE FROM batches WHERE id=?',(d['batch'],))
@@ -247,16 +277,20 @@ class Classroom:
         uid=session['student']
         if action=='ranks':
             month=season()
-            return dict(month=month,rows=self.ranking(self.setup()['batch'],month,uid))
+            wins=self.db.execute('SELECT coalesce(sum(won),0) FROM scores WHERE student=?',(uid,)).fetchone()[0]
+            return dict(month=month,accountLevel=1+wins//10,xp=wins*10,rows=self.ranking(self.setup()['batch'],month,uid))
         game=session.get('game')
+        if action=='cancel':
+            session.pop('queued',None)
+            if game and game.get('entering'):
+                room.update(game['key'],None,None,version='/practice69')
+                session.pop('game')
+            return {}
         if action=='start':
+            if d.get('ranked') is True:return league.join(self,session,season())
+            session.pop('queued',None)
             if game:room.update(game['key'],None,None,version='/practice69')
-            ranked=d.get('ranked') is True
-            first=secrets.choice([i for i,(cost,_) in enumerate(room.roster) if cost=='1'])
-            supply=[int(i==first) for i in range(len(room.roster))]
-            session['game']=dict(key=secrets.token_hex(18),season=season(),ranked=ranked,round=1,life=100,botDamage=[0]*3,
-                                 supply=supply,collected=set(),finished=False)
-            return dict(key=session['game']['key'],first=first,season=session['game']['season'])
+            return league.info(league.create(session,False,season()))
         require(game and game['key']==d.get('key'),'이미 끝난 게임이에요. 로비에서 다시 시작해 주세요.',409)
         if action=='sync' and d.get('state') is None:
             room.update(game['key'],None,None,version='/practice69')
@@ -265,10 +299,17 @@ class Classroom:
         s=validate(d['state'],session['nick'],game['key'])
         ranked=game['ranked']
         r=s['round']
+        if ranked:
+            arena=game['arena']
+            if action=='fight' and game.get('last')==r:return game['result']
+            if game['key'] not in arena or arena[game['key']][1].get('ended'):return dict(closed=True)
+            if game['finished'] and r!=game.get('last'):return dict(closed=True)
+            if arena not in room.rooms_by_version.get('/practice69',[]) or time.monotonic()-arena[game['key']][0]>=60:
+                game['finished']=True
+                return dict(closed=True)
         if action=='fight':
             require(ranked)
             # Retrying the same round returns its original result, even if the response was lost.
-            if game.get('last')==r:return game['result']
             require(not game['finished'] and all(s[k]==game[k] for k in ('round','life','botDamage')),'라운드가 일치하지 않아요.',409)
             require(any(s['units'][:28]) and not s['ended'])
             room.remaining([s])
@@ -283,10 +324,10 @@ class Classroom:
             require(s['level']<=min(10,1+(r-1)*3) and s['paint']<=5+(r-1)*35 and used<=2+(r-1)*3)
             require(r%6 or r in game['collected'],'특별전 보상을 먼저 선택하세요.')
             s['season']=game['season']
-            result=self.referee(s)
             if r>=3:
-                with self.db:self.db.execute('INSERT INTO scores VALUES(?,?,?,?,?)',
-                        (uid,season(),game['key'],r,int(result['won'])))
+                require(game.get('ready') or self.referee(dict(check=s))['valid'],'이번 라운드의 영감을 확인하세요.')
+                return league.resolve(self,game,s,season())
+            result=self.referee(s)
             game.update(last=r,result=result,life=result['life'],botDamage=result['botDamage'],
                         round=r+1,finished=result['ended'])
             return result
@@ -298,7 +339,24 @@ class Classroom:
             if 'slot' in claim:require(integer(claim['slot'],0,3))
             if 'answer' in claim:require(integer(claim['answer'],0,2))
         elif claim is not None:require(integer(claim,0,len(room.roster)-1) and not s['ended'])
-        response=room.update(game['key'],s,claim,version='/practice69',private=ranked)
+        order=d.get('order')
+        if type(claim) is int:
+            require(integer(order,1,10**7),'구매 요청이 만료됐어요. 새로고침 후 다시 시도하세요.')
+            if order==game.get('order'):
+                require(claim==game['purchase'])
+                return game['reply']
+            require(order>game.get('order',0))
+        if ranked:
+            if game.get('ready'):
+                require(claim is None)
+                s=deepcopy(game['ready'])
+                s.pop('season',None)
+            if r==game.get('last'):
+                s['life']=game['life']
+                if game['finished'] and not s['life']:s['ended']=True
+        response=room.update(game['key'],s,claim,version='/practice69',private=True)
+        if type(claim) is int:
+            game.update(order=order,purchase=claim,reply=deepcopy(response))
         if ranked:
             if type(claim) is int and response['ok']:game['supply'][claim]+=1
             prize=response.get('exhibition',{}).get('receipt')

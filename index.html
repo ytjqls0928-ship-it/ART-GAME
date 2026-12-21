@@ -49,13 +49,13 @@ b{overflow-wrap:anywhere}
 <button id="start" class="action">게임 시작</button><a href="/teacher" target="_blank" rel="noopener" id="adminLink">교사 관리실 ↗</a></div>
 <section hidden id="panel"><button id="back" aria-label="시작 화면으로">‹</button>
 <small>MITOCHESS</small>
-<form autocomplete="off"><h2>미술관 입장</h2>
-<label>학번<input required inputmode="numeric" pattern="[0-9]+" maxlength="15" placeholder="학번을 입력하세요"></label>
+<form autocomplete="off"><h2>수업 입장</h2>
+<label>학번<input required inputmode="numeric" pattern="[0-9]+" maxlength="15" placeholder="예) 3학년 1반 1번 → 30101"></label>
 <label>이름<input required pattern=".*\S.*" maxlength="30" placeholder="이름을 입력하세요"></label>
 <label>아이디 (별명)<input required id="nick" pattern=".*\S.*" maxlength="16" placeholder="게임에서 사용할 별명"></label>
 <label>입장코드<input required pattern=".*\S.*" type="password" maxlength="32" placeholder="선생님이 알려준 코드"></label>
 <button class="action">입장하기</button><p>선생님이 등록한 학번과 이름을 입력하세요.<br>친구에게는 첫 별명으로 표시돼요. 실명과 학번은 쓰지 마세요.</p><p id="authError" role="alert" hidden></p></form>
-<div hidden id="done"><h2><b></b>님, 환영합니다!</h2><p>미술관 입장 체험을 완료했어요.</p><br><button id="again">시작 화면으로</button></div></section>
+</section>
 <div id="picker" hidden>
 <small>✦ MITOCHESS ✦</small>
 <h2 id="heading">나의 큐레이터 선택</h2>
@@ -68,25 +68,34 @@ b{overflow-wrap:anywhere}
 </main>
 <div id="hall" hidden>
 <div id="museum">
-<button class="frame" id="practice" aria-label="연습게임"></button>
+<button class="frame" id="practice" aria-label="AI 연습게임"></button>
 <span id="tier">수업 참여</span><span id="user"></span>
 <button class="frame" id="avatar" aria-label="캐릭터 변경"><img id="animal" alt=""></button>
 <button class="frame" id="help" aria-label="게임 방법"></button>
 <span id="record">월간 기록 확인 중</span>
 <span id="online">수업 입장 완료</span>
-<button id="ranked" class="frame" aria-label="월간 도전"></button>
+<button id="ranked" class="frame" aria-label="랭크게임"></button>
+<button id="visit" class="frame" aria-label="나의 미술관"></button>
 <button id="ranking">우리 반 랭크</button><button id="podium" class="frame" aria-label="명예의 전당"></button>
 <button id="leave">나가기</button>
 </div>
 </div>
+<dialog id="queue" aria-labelledby="queueTitle"><small>MITOCHESS　/　4인 대전</small>
+<h2 id="queueTitle">랭크게임 참가자 모집 중</h2><p id="countdown" aria-live="polite">참가 인원을 확인하고 있어요.</p>
+<p>네 명이 모이면 바로 시작해요.<br>기다리는 대신 AI 세 명과 연습해도 좋아요.</p>
+<button id="switchAI">AI 연습 시작</button> <button id="cancelQueue">대기 취소</button></dialog>
+<dialog id="collection" aria-labelledby="collectionTitle"><small>MITOCHESS　/　상설전</small><h2 id="collectionTitle">나의 미술관</h2>
+<p>미술 사조를 고르고 화가의 작품 감상 포인트를 읽어 보세요.</p>
+<label>미술 사조　<select id="movement"></select></label><div id="exhibits"></div>
+<button id="closeCollection">로비로 돌아가기</button></dialog>
 <dialog id="leaders"><small>MITOCHESS</small><h2 id="monthTitle">우리 반 랭크</h2>
-<p>한 게임에서 AI를 가장 많이 이긴 기록으로 순위를 정해요. 1승부터 순위를 표시하고, 동점은 공동 순위예요. 첫 두 괴물 전투와 연습은 제외해요. 승률은 이번 달 전체 AI 전투 기준이에요.</p>
+<p>한 게임에서 가장 많이 승리한 기록으로 순위를 정해요. 1승부터 순위를 표시하고, 동점은 공동 순위예요. 첫 두 괴물 전투와 연습은 제외해요. 승률은 이번 달 전체 랭크 전투 기준이에요.</p>
 <div id="leaderList"></div><p>한국 시간 매월 1일에 새로 시작해요.</p>
 <button id="closeLeaders">로비로 돌아가기</button></dialog>
 <dialog id="rules" aria-labelledby="ruleTitle">
 <small>MITOCHESS</small><h2 id="ruleTitle">게임 방법</h2>
 <ol>
-<li><strong>월간 도전</strong><br>모두 같은 세 AI 편성과 겨뤄요. 상점과 영감은 무작위예요. 연습용 물감은 사용할 수 없어요. 전투 시작 시 서버가 승패를 계산해요. 도중에 나가도 전적이 남아요.</li>
+<li><strong>4인 랭크게임</strong><br>4명이 모이면 시작해요. 처음 두 번은 괴물과 싸워요. 이후 전투 시작을 누르면 배치가 고정되고 모두 준비되면 대전해요. 첫 준비 후 90초가 지나면 준비하지 않은 사람은 탈락해요. 세 명일 때 한 명은 다른 참가자의 복사본과 겨뤄요. 매달 한 게임 최다 승수로 순위를 매겨요.</li>
 <li><strong>미술가를 모아요</strong><br>시작하면 1코 미술가 중 한 명을 무작위로 받아요. 상점 카드를 누르면 바로 구매해요. 대기석에서 카드를 선택하고 아래 네 줄에 배치하세요. 왼쪽 시너지 버튼으로 효과를 확인하세요. 같은 미술가도 여럿 배치할 수 있어요. 자리와 출전 한도는 각각 쓰지만 시너지 인원은 한 명으로 계산해요. 바로크는 미술가별 최고 별만 합산해요.</li>
 <li><strong>재료를 겹쳐 3초 동안 기다려요</strong><br>기본 재료 8종은 어떤 두 개를 골라도 조합할 수 있어요. 같은 재료 두 개를 포함해 완성 장비는 36종이에요. 왼쪽 재료를 끌면 다른 재료 칸이 초록색으로 빛나요. 그 위에 3초 동안 머물면 장비가 완성돼요. 그 전에 손을 떼면 재료가 그대로 남아요.</li>
 <li><strong>화가에게 끌어 놓아요</strong><br>그대로 전장이나 대기석의 내 화가에게 놓으면 장착돼요. 재료도 바로 착용할 수 있어요. 화가마다 세 칸까지, 같은 완성 장비는 하나만 착용해요.</li>
@@ -103,7 +112,7 @@ b{overflow-wrap:anywhere}
 <li><strong>체력 100으로 시작해요</strong><br>패배하면 스테이지 번호만큼 체력이 줄고 살아남은 적 1명당 1씩 더 줄어요. 3스테이지부터는 1명당 2씩 더 줄어요. 체력이 0이 되면 게임이 끝나요.</li>
 <li><strong>예술적 영감을 세 번 골라요</strong><br>2-1은 실버 세 장으로 시작해요. 3-2와 4-2에는 방마다 실버·골드·프리즘 또는 골드·골드·프리즘 중 한 구성이 뽑혀요. 모두 등급은 같고 각자 받는 영감은 달라요.</li>
 <li><strong>마음에 안 드는 칸만 교체해요</strong><br>칸마다 한 번씩 같은 등급의 다른 영감으로 무료 교체해요. 한 번에 최대 6장을 확인하고 마지막에 남은 세 장 중 하나를 골라요. 교체한 카드는 되돌릴 수 없어요. 내 캐릭터 옆 ‘영감’에서 효과와 영감 도감을 확인해요.</li>
-<li><strong>세 상대와 겨뤄요</strong><br>연습은 최대 4명이 배치와 재고를 공유하고, 빈자리는 AI가 채워요. 각자 전투 시작을 눌러 그때의 상대 배치와 겨뤄요. 한 스테이지는 6라운드이며 5스테이지까지 진행해요. 처음 두 전투는 먹물 괴물과 싸우고 이후 생존한 상대를 번갈아 만나요. 탈락하면 보유한 카드가 모두 공동 재고로 돌아가요. 레벨 옆 ⓘ에서 공동 카드 재고를 확인하세요. 레벨만큼 출전할 수 있고 매 라운드가 끝나면 경험치 2를 받아요.</li>
+<li><strong>AI 연습게임</strong><br>혼자서도 바로 시작해요. 세 AI와 겨루며 연습용 물감을 쓸 수 있어요. 연습 기록은 순위에 반영되지 않아요.</li>
 </ol>
 <p>연습 게임의 전투 규칙은 개발 중에 바뀔 수 있어요.</p>
 <button class="action" id="closeRules">로비로 돌아가기</button></dialog>
@@ -112,10 +121,10 @@ const $=s=>document.querySelector(s),form=$('form');
 for(let j=0;j<32;j++)$('#scene').insertAdjacentHTML('beforeend','<i style="--x:'+Math.random()*99+'%;--y:'+Math.random()*105+'%;--d:-'+Math.random()*4+'s">✦</i>');
 function show(open){
  document.body.classList.toggle('inside',open);
- $('#intro').hidden=open;$('#panel').hidden=!open;form.hidden=false;$('#done').hidden=true;
+ $('#intro').hidden=open;$('#panel').hidden=!open;form.hidden=false;
  form.reset();$(open?'input':'#start').focus();
 }
 $('#start').onclick=()=>show(true);
-$('#back').onclick=$('#again').onclick=()=>show(false);
+$('#back').onclick=()=>show(false);
 onkeydown=e=>{if(e.key==='Escape')show(false)};
-</script><script src="picker.js?v=70"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=70"></script><script src="stock.js?v=68"></script><script src="artists.js?v=70"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=70"></script><script src="board.js?v=70"></script><link rel="stylesheet" href="size.css?v=70"><script src="size.js"></script><link rel="stylesheet" href="classroom.css?v=70"></html>
+</script><script src="picker.js?v=72"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=72"></script><script src="stock.js?v=68"></script><script src="artists.js?v=72"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=72"></script><script src="board.js?v=72"></script><link rel="stylesheet" href="size.css?v=72"><script src="size.js?v=72"></script><link rel="stylesheet" href="classroom.css?v=72"></html>

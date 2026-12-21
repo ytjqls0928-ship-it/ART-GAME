@@ -15,3 +15,10 @@ td,th{padding:11px;border-bottom:1px solid #eae6ee}th{color:#5c4a65;background:#
 dialog{width:min(480px,94vw);color:inherit}dialog .scroll{max-height:40vh;margin-bottom:16px}dialog::backdrop{background:#21162e99}
 #feedback{position:sticky;z-index:3;top:8px;border-radius:10px;background:#dbf3e9;color:#155342;padding:12px 20px}#feedback.error{background:#ffe4e0;color:#922437}
 @media(max-width:720px){.grid,.stats{grid-template-columns:1fr 1fr;gap:10px}.stats>div:first-child,.grid section{grid-column:1/-1}.stats>div,section{padding:17px}main{padding-top:20px}.narrow{margin-top:5vh}h1{font-size:26px}.stats strong{font-size:19px}}
+#codeHint,#sheetStatus{background:#f3eff6;color:#452e52;border-radius:8px;padding:10px 14px;font-weight:600}
+#sheets summary{cursor:pointer;font-weight:650;color:#543764}
+#sheets details{margin-top:16px}
+#sheets ol{padding-left:22px}
+#sheets li{margin:12px 0}
+#sheets textarea{width:100%}
+#sheets [hidden]{display:none}

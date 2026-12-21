@@ -13,6 +13,7 @@ function panel(name){
  el('logout').hidden=name==='gate';
  if(name==='gate'){
   el('review').close();model=preview=null;
+  el('sheetOpen').removeAttribute('href');el('sheetStatus').textContent='';el('instructions').open=false;
   for(const id of ['list','preview','batch','active','summary'])el(id).replaceChildren();
   for(const f of document.forms)f.reset();
  }
@@ -20,6 +21,7 @@ function panel(name){
 async function api(path,data={}){
  const file=path==='preview';
  const headers={'X-Mito-Class':'1','Content-Type':file?'application/octet-stream':'application/json'};
+ if(file&&el('grade').value)headers['X-Mito-Grade']=el('grade').value;
  if(file)headers['X-Mito-Label']=encodeURIComponent(el('label').value.trim());
  const resp=await fetch('/api/teacher/'+path,{method:'POST',headers,body:file?data:JSON.stringify(data)});
  if(resp.status===401)panel('gate');
@@ -47,8 +49,8 @@ function rows(){
  const table=el('list'),q=el('filter').value.trim().toLowerCase();
  table.replaceChildren();
  for(const row of model.rows){
-  if(q&&![row.number,row.name,row.nick].some(x=>x?.toLowerCase().includes(q)))continue;
-  const tr=fillRow(table,[row.place,row.number,row.name,row.nick,row.n?row.best+'승':null,
+  if(q&&![row.number,row.name,row.nick,row.code].some(x=>x?.toLowerCase().includes(q)))continue;
+  const tr=fillRow(table,[row.place,row.number,row.name,row.nick,row.code,'Lv.'+row.accountLevel+' · '+row.xp+' XP',row.careerRank,row.monthlyPeak,row.n?row.best+'승':null,
     row.n?row.wins+'승 '+(row.n-row.wins)+'패':null,row.n?(100*row.wins/row.n).toFixed(1)+'%':null]);
   const actions=tr.insertCell();
   const action=(name,label,message)=>{
@@ -62,7 +64,7 @@ function rows(){
    };
    actions.append(button)
   };
-  if(row.n)action('delete','랭크 삭제',model.month+' 전적을 모두 삭제할까요? 복구할 수 없으며 이번 달 기록을 지우면 접속도 종료됩니다.');
+  if(row.n)action('delete','랭크 삭제',model.month+' 전적을 모두 삭제할까요? 누적 경험치와 레벨도 다시 계산됩니다. 복구할 수 없으며 이번 달 기록을 지우면 접속도 종료됩니다.');
   if(row.live)action('kick','접속 해제','접속을 종료할까요?');
   if(!actions.childNodes.length)actions.textContent='—'
  }
@@ -81,6 +83,15 @@ async function refresh(reset=false){
  el('open').className=data.enabled?'on':'';
  el('live').textContent=data.batch===data.active?data.rows.filter(r=>r.live).length+'명':'보관 명단 조회 중';
  el('close').disabled=!data.enabled;el('setCode').disabled=!active;
+ el('codeHint').hidden=!!active;el('code').disabled=!active;
+ const st=data.sheet,link=el('sheetOpen');
+ link.hidden=!st.target;
+ if(st.target){
+  link.href='https://docs.google.com/spreadsheets/d/'+st.target+'/edit';
+  if(!el('sheetUrl').value)el('sheetUrl').value=link.href
+ }else link.removeAttribute('href');
+ el('sheetControls').hidden=!st.configured;
+ el('sheetStatus').textContent=!st.configured?'연결 전 · 서버에만 저장 중':st.failed?'전송 실패 · 주소와 연결 키, 웹 앱 배포 권한을 확인하세요. 30초마다 재시도합니다.':st.pending?'연결 확인 및 전송 대기 중':'마지막 전송 '+st.synced+' (한국 시간) · 30초마다 변경 확인';
  el('batch').replaceChildren(...data.batches.map(b=>new Option(b.label+' · '+(b.id===data.active?'현재':'보관')+' #'+b.id,b.id)));
  el('batch').value=data.batch||'';el('month').value=data.month;
  el('purge').hidden=!data.batch||data.batch===data.active;
@@ -144,3 +155,22 @@ el('batch').onchange=el('month').onchange=()=>refresh().catch(e=>notice(e.messag
 el('filter').oninput=rows;
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 api('check').then(s=>s.loggedIn?open(s):panel('gate')).catch(()=>panel('gate'));
+
+bind('copyScript',async()=>{
+ const {script}=await api('sheet-script');
+ try{await navigator.clipboard.writeText(script);notice('스크립트를 복사했습니다. Apps Script에 붙여 넣으세요.')}
+ catch{const area=el('scriptText');area.hidden=false;area.value=script;area.focus();area.select();notice('선택된 코드를 복사하세요.')}
+});
+bind('sheetForm',async()=>{
+ const url=new URL(el('sheetUrl').value.trim());
+ const target=url.pathname.match(/^\/spreadsheets\/d\/([\w-]+)(?:\/|$)/)?.[1];
+ if(url.origin!=='https://docs.google.com'||!target)throw Error('구글 기록표 주소를 확인하세요.');
+ if(!confirm('기록표의 기존 레벨과 월간 전적을 서버 기록으로 교체할까요?'))return;
+ await api('sheet-connect',{target,secret:el('sheetKey').value.trim(),url:el('sheetApp').value.trim()});
+ el('sheetForm').reset();el('instructions').open=false;await refresh();notice('전송을 요청했습니다. 잠시 후 마지막 전송 시각을 확인하세요.')
+});
+bind('sheetPush',async()=>{await api('sheet-push');await refresh()});
+bind('sheetStop',async()=>{
+ if(!confirm('새 전송을 중지할까요? 진행 중인 전송과 이미 저장된 시트 기록은 유지됩니다.'))return;
+ await api('sheet-unlink');el('sheetForm').reset();await refresh()
+});

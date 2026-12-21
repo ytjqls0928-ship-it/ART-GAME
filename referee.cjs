@@ -4,6 +4,6 @@ for(const file of ['artists.js','combat.js','stock.js','match.js'])vm.runInThisC
 require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
  try{
   const {p,seed}=JSON.parse(line);
-  console.log(JSON.stringify(Match.score(p,seed)))
+  console.log(JSON.stringify(p.check?{valid:Match.validDraft(p.check)}:p.pair?Match.pairing(p.pair,seed):Match.score(p,seed)))
  }catch(e){console.log('null')}
 });

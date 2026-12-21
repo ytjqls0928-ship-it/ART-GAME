@@ -23,3 +23,15 @@
  #museum #podium{left:85.6%;width:11.7%;top:31%}
 }
 @media(max-aspect-ratio:4/5){#shortcuts button:first-child{grid-column:auto}#museum #ranking{font-size:2.45cqw;width:25%;left:42%;height:9.8%;top:77.6%}}
+#museum #visit{left:9%;top:47.8%;width:15.8%;height:8%;border-radius:15%}
+#museum #visit:after{display:none}
+#queue,#collection{width:min(92vw,570px);max-height:94dvh;overflow:auto}
+#queue p,#collection p{font-size:15px;line-height:1.55;word-break:keep-all}
+#countdown{font-size:22px!important;color:#ffd982}
+#collection h2,#queue h2{margin:10px auto}
+#movement{padding:8px 16px;border-radius:8px;font:600 16px system-ui;color:#452738;background:#fff4d3}
+#exhibits{margin-top:16px;overflow:auto;max-height:43dvh;text-align:left}
+#exhibits article{background:#160f2477;border-left:3px solid #dfb475;margin:8px 0;padding:13px 18px;border-radius:4px 12px 12px 4px}
+#exhibits p{margin:6px 0 0;color:#fff1de}
+@media(min-aspect-ratio:4/3){#museum #visit{left:9%;width:16.5%;top:48%}}
+@media(max-aspect-ratio:4/5){#shortcuts{gap:6px;top:min(calc(50% + 39vw),calc(100% - 148px))}#shortcuts button{font-size:14px;height:40px;padding:0 4px}}

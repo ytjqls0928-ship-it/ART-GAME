@@ -48,6 +48,15 @@ const Match=(()=>{
    return [cards,...table.slice(1)]
   })
  }
+ function validDraft(p){
+  const plan=monthlyDraft(p.season,p.seat);
+  return p.gifts.length===[7,14,20].filter(x=>p.round>=x).length &&
+    p.gifts.every((id,i)=>plan[i][0].flat().includes(id))
+ }
+ function pairing([a,b],seed){
+  const {winner,alive}=duel(a,b,rng(seed));
+  return {winner,loss:loss(a.round,alive),seed}
+ }
  function score(p,seed){
   const r=p.round,plan=monthlyDraft(p.season,p.seat);
   if(p.gifts.length!==[7,14,20].filter(x=>r>=x).length||p.gifts.some((id,i)=>!plan[i][0].flat().includes(id)))throw Error('invalid gift');
@@ -67,5 +76,5 @@ const Match=(()=>{
   }
   return {seed,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
  }
- return {rng,monthlyDraft,giftsFor,monster,loss,duel,score}
+ return {pairing,validDraft,rng,monthlyDraft,giftsFor,monster,loss,duel,score}
 })();

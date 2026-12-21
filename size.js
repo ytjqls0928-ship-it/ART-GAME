@@ -6,8 +6,8 @@ expand.onclick=async()=>{
 };
 document.onfullscreenchange=()=>expand.textContent=document.fullscreenElement?'화면 축소':'⛶ 전체화면';
 const shortcuts=document.createElement('div');shortcuts.id='shortcuts';
-for(const id of ['practice','ranked','avatar','help']){
- const btn=document.createElement('button');btn.textContent=document.getElementById(id).ariaLabel;btn.onclick=()=>document.getElementById(id).click();shortcuts.append(btn)
+for(const id of ['practice','ranked','visit','ranking','avatar','help']){
+ const btn=document.createElement('button');btn.textContent=document.getElementById(id).ariaLabel||document.getElementById(id).textContent;btn.onclick=()=>document.getElementById(id).click();shortcuts.append(btn)
 }
 hall.append(shortcuts);
 
