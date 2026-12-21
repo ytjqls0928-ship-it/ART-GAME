@@ -1,4 +1,11 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>미토체스 · MITOCHESS</title>
+<link rel="manifest" href="game.webmanifest">
+<link rel="apple-touch-icon" href="mito-192.png">
+<meta name="theme-color" content="#191224">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="미토체스">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>if(location.protocol!=="file:" && !location.search.includes("embedded=1") && matchMedia("(pointer:coarse) and (max-width:1100px)").matches)location.replace("mobile.html")</script>
 <style>
 @font-face{font-family:mito;src:url(title.ttf)}
@@ -36,6 +43,20 @@ b{overflow-wrap:anywhere}
 <link rel="stylesheet" href="hall.css?v=40">
 <link rel="stylesheet" href="picker.css?v=51">
 <div id="scene" aria-hidden="true"><div id="art"></div></div>
+<dialog id="screenHelp" aria-labelledby="screenTitle">
+ <h2 id="screenTitle">주소창 없이 플레이하기</h2>
+ <div id="appleSteps">
+  <ol>
+   <li>이 페이지를 <b>Safari</b>에서 열어요.</li>
+   <li>공유 버튼을 누르고 <b>홈 화면에 추가</b>를 선택해요.</li>
+   <li>‘웹 앱으로 열기’가 보이면 켜고 추가해요.</li>
+   <li>홈 화면의 <b>미토체스</b> 아이콘으로 실행해요.</li>
+  </ol>
+ </div>
+ <p id="otherSteps">이 브라우저에서 전체화면을 열 수 없어요. Chrome에서 게임을 열고 메뉴에서 ‘홈 화면에 추가’ 또는 ‘앱 설치’를 선택해 보세요.</p>
+ <button id="rotateOnly">가로 모드로 계속</button>
+ <button id="dismissScreen">닫기</button>
+</dialog>
 <main>
 <div id="intro">
 <h1 aria-label="미토체스 MITOCHESS"><svg viewBox="0 0 800 175" aria-hidden="true">
@@ -127,4 +148,4 @@ function show(open){
 $('#start').onclick=()=>show(true);
 $('#back').onclick=()=>show(false);
 onkeydown=e=>{if(e.key==='Escape')show(false)};
-</script><script src="picker.js?v=72"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=72"></script><script src="stock.js?v=68"></script><script src="artists.js?v=72"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=72"></script><script src="board.js?v=72"></script><link rel="stylesheet" href="size.css?v=72"><script src="size.js?v=72"></script><link rel="stylesheet" href="classroom.css?v=72"></html>
+</script><script src="picker.js?v=72"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=72"></script><script src="stock.js?v=68"></script><script src="artists.js?v=72"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=72"></script><script src="board.js?v=73"></script><link rel="stylesheet" href="size.css?v=73"><script src="size.js?v=73"></script><link rel="stylesheet" href="classroom.css?v=72"></html>

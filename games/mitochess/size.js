@@ -1,35 +1,88 @@
 const expand=document.createElement('button');
 expand.id='expand';expand.textContent='⛶ 전체화면';document.body.append(expand);
-expand.onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{if(window.top!==window.self)window.open(location.href,'_blank','noopener');else{expand.textContent='전체화면 미지원';setTimeout(()=>expand.textContent='⛶ 전체화면',2200)}}
-};
-document.onfullscreenchange=()=>expand.textContent=document.fullscreenElement?'화면 축소':'⛶ 전체화면';
 const shortcuts=document.createElement('div');shortcuts.id='shortcuts';
 for(const id of ['practice','ranked','visit','ranking','avatar','help']){
  const btn=document.createElement('button');btn.textContent=document.getElementById(id).ariaLabel||document.getElementById(id).textContent;btn.onclick=()=>document.getElementById(id).click();shortcuts.append(btn)
 }
 hall.append(shortcuts);
 
-if(window.frameElement?.getAttribute('title')==='미토체스'){
- const frame=window.frameElement;
- const portrait=parent.matchMedia('(orientation:portrait)');
- function updateOrientation(){
-   const wide=frame.classList.contains('wide');
-   expand.textContent=portrait.matches?(wide?'↺ 세로':'↻ 가로 모드'):(parent.document.fullscreenElement?'축소':'⛶ 전체화면');
+// The mobile shell owns the viewport, including when the game is rotated in CSS.
+(()=>{
+ const frame=window.frameElement?.title==='미토체스'?window.frameElement:null;
+ const host=frame?parent:window;
+ const doc=host.document;
+ const portrait=host.matchMedia('(orientation:portrait)');
+ const installed=host.navigator.standalone||host.matchMedia('(display-mode:standalone)').matches||
+   host.matchMedia('(display-mode:fullscreen)').matches&&!doc.fullscreenElement;
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+   (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const help=$('#screenHelp');
+ const full=()=>doc.fullscreenElement||doc.webkitFullscreenElement;
+ const canEnter=doc.fullscreenEnabled||doc.webkitFullscreenEnabled;
+ const orientation=host.screen.orientation;
+ let locked=false;
+
+ function update(){
+  const vertical=frame&&portrait.matches;
+  expand.hidden=installed&&!vertical;
+  if(full())expand.textContent='화면 축소';
+  else if(vertical&&frame.classList.contains('wide'))expand.textContent='↺ 세로';
+  else if(vertical&&(installed||(!canEnter&&$('#intro').hidden)))expand.textContent='↻ 가로 모드';
+  else expand.textContent='⛶ 전체화면';
  }
- expand.onclick=async()=>{
-   if(portrait.matches){
-     frame.classList.toggle('wide');
-     updateOrientation();
-   }else{
-     try{
-       if(parent.document.fullscreenElement)await parent.document.exitFullscreen();
-       else await parent.document.documentElement.requestFullscreen();
-     }catch{expand.textContent='전체화면 미지원';setTimeout(updateOrientation,1800)}
-   }
+ function rotate(){
+  frame.classList.toggle('wide');
+  update();
+ }
+ function explain(){
+  $('#appleSteps').hidden=!apple;
+  $('#otherSteps').hidden=apple;
+  $('#rotateOnly').hidden=!frame||!portrait.matches;
+  help.showModal();
+ }
+ function release(){
+  if(locked){orientation.unlock();locked=false}
+  frame?.classList.remove('wide');
+  update();
+ }
+ function exit(){
+  if(full()){
+   const close=doc.exitFullscreen||doc.webkitExitFullscreen;
+   Promise.resolve(close.call(doc)).catch(update);
+  }
+  release();
+ }
+ async function enter(){
+  const root=doc.documentElement;
+  try{
+   if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'});
+   else if(root.webkitRequestFullscreen)await root.webkitRequestFullscreen();
+   else return explain();
+  }catch{return explain()}
+  if(frame){
+   frame.classList.add('wide');
+   try{
+    await orientation.lock('landscape');
+    locked=true;
+    if(!full())release();
+   }catch{/* The portrait shell can still rotate the game. */}
+  }
+  update();
+ }
+ expand.onclick=()=>{
+  if(full())exit();
+  else if(frame&&portrait.matches&&(installed||frame.classList.contains('wide')||(!canEnter&&$('#intro').hidden)))rotate();
+  else enter();
  };
- portrait.addEventListener('change',updateOrientation);
- parent.document.addEventListener('fullscreenchange',updateOrientation);
- updateOrientation();
-}
+ $('#rotateOnly').onclick=()=>{help.close();rotate()};
+ $('#dismissScreen').onclick=()=>help.close();
+ $('#leave').addEventListener('click',exit);
+ $('#exit').addEventListener('click',()=>{if(saved===null)exit()},true);
+ portrait.addEventListener('change',update);
+ for(const event of ['fullscreenchange','webkitfullscreenchange']){
+  doc.addEventListener(event,()=>full()?update():release());
+ }
+ if(installed)frame?.classList.add('wide');
+ new MutationObserver(update).observe($('#intro'),{attributes:true,attributeFilter:['hidden']});
+ update();
+})();

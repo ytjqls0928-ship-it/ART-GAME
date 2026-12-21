@@ -672,6 +672,10 @@ book.onclick=e=>{
  if(d.stock!=null)return inventoryPage();
  if(d.practice!=null&&!channel.ranked){paint+=10;book.close();draw();return}
  if(d.restart!=null){book.close();begin(channel.ranked);return}
+ if(d.quit!=null&&me.ended){
+  book.close();clearInterval(timer);board.hidden=true;key=null;
+  $('#leave').click();return
+ }
  if(d.leave!=null){book.close();$('#home').click();return}
  if(d.gift!=null||d.swap!=null)return draftAction(d);
  if(d.grade!=null)return museGuide(+d.grade);
@@ -877,7 +881,7 @@ function giftPage(q){
 function endRun(result,played){
  me.ended=true;view=0;sync();
  if(book.open)book.close();
- page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button></footer>')
+ page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
 }
 function otherTable(rival){
  // In solo practice, resolve the second pairing without rendering it.

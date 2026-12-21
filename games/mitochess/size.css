@@ -1155,3 +1155,14 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
  #book .workshop>header{display:flex;gap:10px;flex-wrap:wrap;padding-right:25px}
  #book .workshop header span{font-size:11px}
 }
+
+#screenHelp{background:linear-gradient(145deg,#38203a,#191224);color:#fff1d9;border:1px solid #dfb663;border-radius:18px;padding:20px;width:min(92vw,410px);max-height:90dvh;overflow:auto;word-break:keep-all}
+#screenHelp::backdrop{background:#100917bf}
+#screenHelp h2{font:700 19px system-ui;margin:0;color:#ffdf90}
+#screenHelp :is(ol,p){text-align:left;font:15px/1.5 system-ui;margin:14px 0}
+#screenHelp ol{padding-left:1.5em}
+#screenHelp li+li{margin-top:6px}
+#screenHelp button{width:auto;font:600 15px system-ui;letter-spacing:0;padding:0 16px;height:42px}
+#dismissScreen{background:#241331;box-shadow:none;border:1px solid #dfb663}
+#book footer:has([data-quit]){flex-wrap:wrap;justify-content:center}
+#book footer:has([data-quit]) button{flex:1 0 max-content;white-space:nowrap;width:auto}
