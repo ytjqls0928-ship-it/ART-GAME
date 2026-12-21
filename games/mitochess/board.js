@@ -1392,6 +1392,8 @@ $('#fight').onclick=async()=>{
  const current=channel;
  if(current.starting||current.orders.size)return say('카드 구매가 끝나면 시작하세요.');
  current.starting=true;board.inert=true;
+ const fight=$('#fight'),labelBeforeStart=fight.textContent;
+ fight.textContent='준비 중…';
  let verdict=null;
  try{
   await sync();
@@ -1403,6 +1405,7 @@ $('#fight').onclick=async()=>{
     if(current!==channel||board.hidden)return;
     if(verdict.closed)return endRun('대전 종료',round-1);
     if(!verdict.waiting)break;
+    fight.textContent='상대 대기 중';
     say('배치 확정 · '+verdict.waiting+'명 준비 중 · '+verdict.seconds+'초 남음');
     await new Promise(resolve=>setTimeout(resolve,950))
    }while(!board.hidden&&current===channel);
@@ -1415,7 +1418,10 @@ $('#fight').onclick=async()=>{
  }catch(e){
   if(e.status===401||e.status===409)return disconnect();
   return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
- }finally{current.starting=false;board.inert=false}
+ }finally{
+  current.starting=false;board.inert=false;
+  if(current===channel)fight.textContent=labelBeforeStart
+ }
  const random=verdict?Match.rng(verdict.seed):Math.random;
  $('#stage').classList.add('playing');
  $('#fight').disabled=true;$('#fight').textContent='⚔ 전투 중';
@@ -1731,7 +1737,7 @@ function draw(msg){
  }
  meter(p,enemy);if(msg)say(msg);
  if(!battle&&!me.ended){
-  $('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
+  if(!channel.starting)$('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
   promptRewards()
  }
 }
