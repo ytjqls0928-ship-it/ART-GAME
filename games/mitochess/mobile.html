@@ -9,10 +9,22 @@
 <style>
 body{margin:0;background:#191224;overflow:hidden;overscroll-behavior:none}
 iframe{
- --w:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+ --left:env(safe-area-inset-left);
+ --right:env(safe-area-inset-right);
+ --w:calc(100vw - var(--left) - var(--right));
  --h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
- position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);
+ position:fixed;top:env(safe-area-inset-top);left:var(--left);
  border:0;width:var(--w);height:var(--h)
+}
+/* Draw behind the cutout and home indicator, but keep controls inset. */
+@media(orientation:landscape){
+ body.arena{background:linear-gradient(#25183970,transparent 24%,transparent 65%,#1a112ad9),url(arena.png) center/cover no-repeat;height:100dvh}
+ body.arena iframe{
+  --left:calc(env(safe-area-inset-left) * .8);
+  --right:calc(env(safe-area-inset-right) * .8)
+ }
+ body.arena[data-cutout="left"] iframe{--right:calc(env(safe-area-inset-right) * .38)}
+ body.arena[data-cutout="right"] iframe{--left:calc(env(safe-area-inset-left) * .38)}
 }
 @media(orientation:portrait){
  .wide{width:var(--h);height:var(--w);transform-origin:top left;transform:rotate(90deg) translateY(-100%)}

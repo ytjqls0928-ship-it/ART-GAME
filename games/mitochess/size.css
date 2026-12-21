@@ -1166,3 +1166,15 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #dismissScreen{background:#241331;box-shadow:none;border:1px solid #dfb663}
 #book footer:has([data-quit]){flex-wrap:wrap;justify-content:center}
 #book footer:has([data-quit]) button{flex:1 0 max-content;white-space:nowrap;width:auto}
+
+/* The landscape shell paints the arena across the whole display. */
+body.mobileArena,body.mobileArena #board,body.mobileArena #stage{background:transparent}
+body.mobileArena #scene{display:none}
+@media(pointer:coarse) and (min-aspect-ratio:1301/1000) and (max-height:560px){
+ #stage{width:min(100vw,228dvh)}
+ #stage #tools{grid-template-columns:51% minmax(0,1fr)}
+ #stage #tools .traitRow b{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+ /* Only trim empty placeholders. Extra items create equal-height rows. */
+ #stage .itemGrid{grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+ #stage .itemGrid>i:nth-child(n+13){display:none}
+}

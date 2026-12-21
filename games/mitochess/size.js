@@ -22,6 +22,21 @@ hall.append(shortcuts);
  const orientation=host.screen.orientation;
  let locked=false;
 
+ if(frame){
+  const board=$('#board');
+  function layout(){
+   const angle=host.orientation??orientation?.angle;
+   const active=!board.hidden&&!portrait.matches;
+   doc.body.dataset.cutout=angle===90?'left':(angle===-90||angle===270)?'right':'unknown';
+   doc.body.classList.toggle('arena',active);
+   document.body.classList.toggle('mobileArena',active);
+  }
+  new MutationObserver(layout).observe(board,{attributes:true,attributeFilter:['hidden']});
+  portrait.addEventListener('change',layout);
+  host.addEventListener('orientationchange',layout);
+  orientation?.addEventListener('change',layout);
+  layout();
+ }
  function update(){
   const vertical=frame&&portrait.matches;
   expand.hidden=installed&&!vertical;
