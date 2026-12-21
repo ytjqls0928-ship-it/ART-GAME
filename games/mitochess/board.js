@@ -195,7 +195,6 @@ function tickCountdown(){
  if(ms||channel.orders.size||now<clock.retry)return;
  // Retry a failed synchronization without giving a fresh preparation period.
  clock.retry=now+2000;
- stopDrag();
  if(book.open)book.close();
  view=0;
  startBattle(true)
@@ -1039,7 +1038,7 @@ $('#switchAI').onclick=()=>stopQueue('practice');
 $('#cancelQueue').onclick=()=>stopQueue('cancel');
 queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
 function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
- stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;board.inert=false;key=null;expired(message)
+ stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;lockFormation(false);key=null;expired(message)
 }
 async function begin(ranked){
  if(starting)return;
@@ -1156,8 +1155,11 @@ function studioRail(){
 }
 const toolPanel=$('#tools'),combineTime=timing.combine*1000;
 let drag=null;
+// Crafting changes only the bag. Equipment belongs to the committed formation.
+const equipmentLocked=()=>!!(channel.starting||battle);
 function selectItem(id){
- if(battle||view||me.ended||!quest.gear[id])return;
+ if(view||me.ended||!quest.gear[id])return;
+ if(equipmentLocked())return workshop(id);
  const toggle=gear!==id;
  clear();
  if(toggle)gear=id;
@@ -1175,7 +1177,7 @@ function stopDrag(){
  board.querySelectorAll('.lifted,.pairable,.dropHere').forEach(el=>el.classList.remove('lifted','pairable','dropHere'))
 }
 function allowDrag(d){
- return !board.hidden&&!book.open&&!battle&&!view&&!me.ended&&d.round===round&&
+ return !board.hidden&&!book.open&&!view&&!me.ended&&d.round===round&&
   d.bag===quest.gear&&d.bag[d.id]>0
 }
 function markChoices(d){
@@ -1211,7 +1213,7 @@ function updateDrag(now){
  if(!allowDrag(d))return stopDrag();
  const hit=document.elementFromPoint(d.x,d.y);
  const cell=hit?.closest('[data-item]'),slot=hit?.closest('button[data-slot]');
- const hero=slot&&me.units[+slot.dataset.slot];
+ const hero=!equipmentLocked()&&slot&&me.units[+slot.dataset.slot];
  const other=cell&&cell.dataset.cell!==d.source&&!d.crafted;
  const result=other?Studio.recipe(d.id,+cell.dataset.item):null;
  const can=result!=null&&Studio.can(d.bag,result);
@@ -1239,8 +1241,9 @@ function updateDrag(now){
  }
  const hint=can?'조합까지 '+(Math.ceil((combineTime-now+d.since)/100)/10).toFixed(1)+'초':
   hero?(hero.items?.length>=3?'장착 칸이 가득 찼어요':item.parts&&hero.items?.includes(d.id)?'이미 착용한 장비예요':names[hero.id]+' · 놓으면 장착'):
-  d.crafted?'조합 완료 · 화가에게 끌어 놓으세요':
+  d.crafted?(equipmentLocked()?'조합 완료 · 보관함에 저장했어요':'조합 완료 · 화가에게 끌어 놓으세요'):
   other&&!item.parts?'조합할 수 없는 재료예요':
+  equipmentLocked()?(item.parts?'전투 후 장착할 수 있어요':'다른 재료 위에 '+timing.combine+'초 동안 겹치세요'):
   item.parts?'화가에게 끌어 놓으세요':'재료 위에 '+timing.combine+'초 · 화가에게 놓아 장착';
  if(d.hint.textContent!==hint)d.hint.textContent=hint;
  d.hud.classList.toggle('combining',can);
@@ -1261,7 +1264,6 @@ function updateDrag(now){
 toolPanel.addEventListener('pointerdown',e=>{
  const cell=e.target.closest('[data-item]');
  if(!cell||drag||!e.isPrimary||e.button!==0||view||me.ended||book.open)return;
- if(battle)return say('전투가 끝나면 조합하고 장착할 수 있어요');
  e.preventDefault();
  toolPanel.setPointerCapture(e.pointerId);
  drag={pointer:e.pointerId,touch:e.pointerType==='touch',round,bag:quest.gear,id:+cell.dataset.item,
@@ -1286,7 +1288,7 @@ toolPanel.addEventListener('pointerup',e=>{
  const d=drag;
  stopDrag();
  if(!d.hud)return selectItem(d.id);
- if(d.slot!=null){
+ if(d.slot!=null&&!equipmentLocked()){
   gear=d.id;
   return move(d.slot)
  }
@@ -1309,7 +1311,7 @@ function workshop(id=-1,notice=''){
  const item=Studio.all[id],parts=item.parts,can=ready.includes(id),have=bag[id]>0;
  const artist=selected>=0?me.units[selected]:null;
  const worn=artist?.items||[];
- const blocked=battle||view||me.ended;
+ const readOnly=view||me.ended,blocked=readOnly||equipmentLocked();
  const linked=i=>parts?parts.includes(i):Studio.all[i].parts?.includes(id);
  const tile=i=>{
   const a=Studio.all[i],n=bag[i],craftable=ready.includes(i);
@@ -1321,10 +1323,10 @@ function workshop(id=-1,notice=''){
  const action=artist?names[artist.id]+' 장착':'장착할 화가 선택';
  const card='<div class="pieceView"><header>'+iconOf(id)+'<div><h3>'+item.name+'</h3><span>'+(parts?item.artist+' 〈'+item.title+'〉':'기본 재료 · 보유 '+bag[id]+'개')+'</span></div></header>'+
   '<p>'+item.effect+'</p><div class="workRecipe">'+recipe+'</div>'+
-  '<div class="actions">'+(parts?'<button data-craft="'+id+'" '+(blocked||!can?'disabled':'')+'>'+(can?'조합하기':'재료 부족')+'</button>':'')+
+  '<div class="actions">'+(parts?'<button data-craft="'+id+'" '+(readOnly||!can?'disabled':'')+'>'+(can?'조합하기':'재료 부족')+'</button>':'')+
   '<button data-equip="'+id+'" '+(blocked||!have?'disabled':'')+'>'+action+'</button></div></div>';
  const slots=artist?'<div class="workSlots"><strong>'+names[artist.id]+' · '+worn.length+'/3</strong>'+list(3,k=>worn[k]==null?'<i>＋</i>':'<button data-remove="'+k+'" title="'+Studio.all[worn[k]].name+' 해제" '+(blocked?'disabled':'')+'>'+iconOf(worn[k])+'<b>×</b></button>').join('')+'</div>':'';
- const hint=battle?'전투가 끝나면 장비를 바꿀 수 있어요.':notice||(artist?'착용한 아이콘을 누르면 보관함으로 돌아와요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
+ const hint=notice||(equipmentLocked()?'지금 조합할 수 있어요. 장착과 해제는 전투 후에 가능해요.':'')||(artist?'착용한 아이콘을 누르면 보관함으로 돌아와요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
  page('<article class="workshop" data-showing="'+id+'"><header><h2>미술 도구함</h2><span>보관 중 '+amountHeld()+'개　·　조합 가능 '+ready.length+'종</span></header>'+
   '<div class="workBody"><div class="workShelf"><h4>기본 재료 <small>'+Studio.base.length+'종</small></h4><div class="supplyGrid">'+Studio.base.map(tile).join('')+'</div>'+
   '<h4>완성 장비 <small>'+Studio.finished.length+'종</small><em>✓ 조합 가능</em></h4><div class="pieceGrid">'+Studio.finished.map(tile).join('')+'</div></div>'+
@@ -1338,13 +1340,14 @@ function workAction(d){
   workshop(combo??next);
   return
  }
- if(battle||me.ended||view)return;
- const u=me.units[selected],bag=quest.gear;
+ if(me.ended||view)return;
  if(d.craft!=null){
   const id=+d.craft;
   if(!craftItem(id))return workshop(id,'재료가 부족해요.');
-  draw();return workshop(id,'조합 완료! 이제 화가에게 장착할 수 있어요.')
+  draw();return workshop(id,equipmentLocked()?'조합 완료! 보관함에 저장했어요. 전투 후 장착하세요.':'조합 완료! 이제 화가에게 장착할 수 있어요.')
  }
+ if(equipmentLocked())return;
+ const u=me.units[selected],bag=quest.gear;
  if(d.remove!=null&&u){
   const id=u.items[+d.remove];
   Studio.remove(bag,u,+d.remove);draw();sync();return workshop(id,'보관함으로 돌려보냈어요.')
@@ -1375,6 +1378,7 @@ function tools(active,a){
  const items=view?'':studioRail();
  $('#tools').innerHTML='<div><button id="synergy">시너지</button><div id="traitList">'+traits+'</div></div><div class="studioRail">'+items+sealControls(active,owner)+'</div>';
  $('#traitList').scrollTop=offset;
+ if(channel.starting)lockNonItemTools(true);
  if(drag?.hud&&allowDrag(drag))markChoices(drag);
 }
 $('#tools').addEventListener('click',e=>{
@@ -1441,6 +1445,14 @@ function fillFormation(){
  }
  return added
 }
+// Waiting for other players locks the board except the item rail.
+function lockNonItemTools(locked){
+ for(const el of toolPanel.querySelectorAll(':scope > div:first-child,[data-gear]'))el.inert=locked
+}
+function lockFormation(locked){
+ for(const el of $('#stage').children)if(el!==toolPanel)el.inert=locked;
+ lockNonItemTools(locked)
+}
 $('#fight').onclick=()=>startBattle(false);
 async function startBattle(automatic){
  if(board.hidden||battle||!me.life||me.ended||channel.starting||view)return;
@@ -1454,14 +1466,15 @@ async function startBattle(automatic){
  if(book.open||promptRewards(true))return;
  const current=channel;
  if(current.starting||current.orders.size)return say('카드 구매가 끝나면 시작하세요.');
- current.starting=true;board.inert=true;
+ current.starting=true;lockFormation(true);
  prepClock.hidden=true;
  const fight=$('#fight'),labelBeforeStart=fight.textContent;
  fight.textContent='준비 중…';
  let verdict=null;
  try{
   await sync();
-  if(!current.connected||current!==channel||board.hidden||me.ended||book.open)return;
+  if(!current.connected||current!==channel||board.hidden||me.ended)return;
+  if(book.open&&!book.querySelector('.workshop'))return;
   if(current.ranked){
    const packet={key,state:structuredClone({...me,paint,round})};
    do{
@@ -1483,7 +1496,8 @@ async function startBattle(automatic){
   if(e.status===401||e.status===409)return disconnect();
   return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
  }finally{
-  current.starting=false;board.inert=false;
+  current.starting=false;
+  if(current===channel)lockFormation(false);
   if(current===channel)fight.textContent=labelBeforeStart
  }
  const random=verdict?Match.rng(verdict.seed):Math.random;
@@ -1703,6 +1717,7 @@ function move(i){
   clear();draw(a[i].seal?(s.harmony?'대화합! ':who+' · 화해! ')+'공격력 +'+s.attack+'%':who+' · 징표 회수');sync();return
  }
  if(gear>=0){
+ if(equipmentLocked())return;
  if(!a[i])return say('빈칸에는 장착할 수 없어요');
  const msg=Studio.equip(quest.gear,a[i],gear),name=Studio.all[gear].name;
  clear();draw(msg||names[a[i].id]+' · '+name+' 장착');sync();return
