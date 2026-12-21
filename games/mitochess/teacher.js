@@ -57,11 +57,19 @@ function rows(){
    button.textContent=label;
    button.onclick=async()=>{
     if(!confirm(row.number+' '+row.name+' 학생의 '+message))return;
-    try{await api(name,{id:row.id,month:model.month,batch:model.batch});await refresh();notice('처리했습니다.')}
+    button.disabled=true;
+    try{
+     const data={id:row.id,month:model.month,batch:model.batch};
+     if(name==='reset-nick')data.nick=row.nick;
+     await api(name,data);await refresh();
+     notice(name==='reset-nick'?'별명을 초기화했습니다. 다음 입장 때 새 별명을 입력해 주세요.':'처리했습니다.')
+    }
     catch(e){notice(e.message,true)}
+    finally{button.disabled=false}
    };
    actions.append(button)
   };
+  if(model.batch===model.active&&row.nick)action('reset-nick','별명 초기화','별명 ‘'+row.nick+'’을 초기화할까요? 다음 입장 때 학생이 새 별명을 정할 수 있습니다. 진행 중인 게임과 랭크 기록은 유지됩니다.');
   if(row.n)action('delete','랭크 삭제',model.month+' 전적을 모두 삭제할까요? 누적 경험치와 레벨도 다시 계산됩니다. 복구할 수 없으며 이번 달 기록을 지우면 접속도 종료됩니다.');
   if(row.live)action('kick','접속 해제','접속을 종료할까요?');
   if(!actions.childNodes.length)actions.textContent='—'

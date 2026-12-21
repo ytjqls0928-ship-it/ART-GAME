@@ -411,6 +411,15 @@ export class MitoSchool extends DurableObject {
       this.changed();
       return {};
     }
+    if (action === 'reset-nick') {
+      requireOk(active && d.batch === active && Number.isInteger(d.id) && typeof d.nick === 'string');
+      const changed = this.one(
+        'UPDATE students SET nick=NULL WHERE id=? AND batch=? AND nick=? RETURNING id',
+        d.id, active, d.nick,
+      );
+      requireOk(changed, '별명이 변경됐어요. 명단을 새로 확인해 주세요.', 409);
+      return {};
+    }
     if (action === 'delete' || action === 'kick') {
       requireOk(
         Number.isInteger(d.id) &&
@@ -510,7 +519,7 @@ export class MitoSchool extends DurableObject {
         xp: me.xp,
         rows: list
           .filter((r) => r.n)
-          .map(({ nick, best, wins, n, place, id }) => ({ nick, best, wins, n, place, mine: id === s.uid })),
+          .map(({ nick, best, wins, n, place, id }) => ({ nick: nick ?? '별명 미설정', best, wins, n, place, mine: id === s.uid })),
       };
     }
     if (action === 'cancel') {
