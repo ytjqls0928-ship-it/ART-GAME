@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교사 관리실 · 미토체스</title><link rel="stylesheet" href="/teacher.css"><script src="/teacher.js" defer></script></head>
+<body>
+<header><nav><a href="/" target="_blank" rel="noopener"><b>MITOCHESS</b>　학생 화면 ↗</a><button id="logout" hidden>로그아웃</button></nav></header>
+<main>
+<div id="feedback" role="status" hidden></div>
+<section id="gate" class="narrow">
+<small>MITOCHESS</small><h1>교사 관리실</h1>
+<form id="login"><label>교사 비밀번호<input required type="password" autocomplete="current-password" maxlength="128" id="password"></label>
+<button class="primary">로그인</button></form>
+<p>처음 접속할 때는 서버에서 생성된 교사용 초기 비밀번호를 입력하세요. 학생 입장코드와 별도로 관리해 주세요.</p>
+</section>
+<section id="settings" hidden class="narrow">
+<small>계정 보안</small><h1>비밀번호 변경</h1><p id="first">처음 한 번은 초기 비밀번호를 변경해야 합니다.</p>
+<form id="security"><label>현재 비밀번호<input id="current" required type="password" autocomplete="current-password" maxlength="128"></label>
+<label>새 비밀번호 · 10자 이상<input id="new" required type="password" autocomplete="new-password" minlength="10" maxlength="128"></label>
+<label>새 비밀번호 확인<input id="again" required type="password" autocomplete="new-password" maxlength="128"></label>
+<div class="line"><button class="primary">변경하기</button><button id="cancel" type="button">취소</button></div></form></section>
+<div id="console" hidden>
+<div class="line"><div><small>미토체스 수업 관리</small><h1>교사 관리실</h1></div><button id="change">비밀번호 변경</button></div>
+<div class="stats"><div>현재 명단<strong id="active"></strong></div><div>학생 입장<strong id="open"></strong></div><div>접속 중<strong id="live"></strong></div></div>
+<div class="grid">
+<section><div class="line"><h2>학생 명단</h2><a href="/roster.xlsx" download="미토체스-학생명단.xlsx">엑셀 양식 ↓</a></div>
+<p>첫 행에 학번과 이름을 넣은 .xlsx 파일 한 장을 올리세요. 앞에 0이 있는 학번은 텍스트로 입력하세요.</p>
+<form id="upload"><label>학년도와 반<input id="label" maxlength="40" placeholder="예) 2027학년도 1학년 3반" required></label>
+<label>엑셀 명단<input id="file" type="file" required accept=".xlsx"></label>
+<button class="primary">명단 미리 보기</button></form>
+</section>
+<section><h2>수업 입장코드</h2><p>새 명단을 적용하면 입장이 닫힙니다. 새 코드를 설정해 수업을 열고 학생에게만 알려 주세요.</p>
+<form id="access"><label>새 입장코드 · 4~32자<input id="code" required minlength="4" maxlength="32" autocomplete="off" placeholder="수업마다 다른 코드를 권장합니다"></label>
+<div class="line"><button id="setCode" class="primary">코드 변경 및 입장 열기</button><button id="close" type="button" class="danger">입장 닫기</button></div></form>
+<p>코드를 바꾸거나 입장을 닫으면 접속 중인 학생의 게임이 종료됩니다.</p>
+</section></div>
+<section><div class="line"><h2>월별 랭크와 접속 관리</h2><button id="refresh">새로고침</button></div>
+<p>한국 시간 매월 1일 0시부터 새로 집계합니다. 1승부터 순위를 표시하며 한 게임에서 AI를 이긴 최다 횟수가 같으면 공동 순위입니다. 승률은 그달 전체 AI 전투 기준입니다.</p>
+<div class="filters"><label>조회 명단<select id="batch"></select></label><label>기록 월<input type="month" id="month"></label><label>학생 찾기<input type="search" id="filter" placeholder="학번, 이름 또는 별명"></label></div>
+<div class="scroll"><table><thead><tr><th>순위</th><th>학번</th><th>이름</th><th>별명</th><th>최고 기록</th><th>월 전적</th><th>승률</th><th>관리</th></tr></thead><tbody id="list"></tbody></table></div>
+<p id="caption"></p><button id="purge" class="danger" hidden>보관 명단과 전체 기록 영구 삭제</button></section>
+</div>
+</main>
+<dialog id="review"><small>학생 명단 확인</small><h2 id="summary"></h2><p>적용하면 기존 명단과 전적은 보관되고 새 명단에서 다시 시작합니다. 같은 학번도 새 학생으로 등록됩니다. 학생 입장은 새 코드 설정 후 열립니다.</p>
+<div class="scroll"><table><thead><tr><th>학번</th><th>이름</th></tr></thead><tbody id="preview"></tbody></table></div>
+<div class="line"><button id="abort">취소</button><button id="apply" class="primary">이 명단으로 교체</button></div></dialog>
+</body></html>
