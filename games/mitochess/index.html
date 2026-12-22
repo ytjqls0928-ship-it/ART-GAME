@@ -103,7 +103,14 @@ b{overflow-wrap:anywhere}
 </div>
 <dialog id="queue" aria-labelledby="queueTitle"><small>MITOCHESS　/　4인 대전</small>
 <h2 id="queueTitle">랭크게임 참가자 모집 중</h2><p id="countdown" aria-live="polite">참가 인원을 확인하고 있어요.</p>
-<p>네 명이 모이면 바로 시작해요.<br>기다리는 대신 AI 세 명과 연습해도 좋아요.</p>
+<p id="queueHint">30초 동안 모인 학생을 4명씩 배정해요. 3명인 조는 유령 AI와 함께할 수 있어요.</p>
+<div id="ghostOffer" hidden>
+<strong>유령을 포함한 4인 대전도 가능합니다.</strong>
+<p>세 명 모두 동의하면 유령 AI와 랭크게임을 시작해요. 학생이 더 오면 학생 4명으로 시작할 수 있어요.</p>
+<button id="ghostYes">동의</button> <button id="ghostNo">거절</button>
+<button id="ghostReset" hidden>거절 철회</button>
+<p id="ghostStatus" role="status"></p>
+</div>
 <button id="switchAI">AI 연습 시작</button> <button id="cancelQueue">대기 취소</button></dialog>
 <dialog id="collection" aria-labelledby="collectionTitle"><small>MITOCHESS　/　상설전</small><h2 id="collectionTitle">나의 미술관</h2>
 <p>미술 사조를 고르고 화가의 작품 감상 포인트를 읽어 보세요.</p>
@@ -116,7 +123,7 @@ b{overflow-wrap:anywhere}
 <dialog id="rules" aria-labelledby="ruleTitle">
 <small>MITOCHESS</small><h2 id="ruleTitle">게임 방법</h2>
 <ol>
-<li><strong>4인 랭크게임</strong><br>4명이 모이면 시작해요. 처음 두 번은 괴물과 싸워요. 이후 각자 배치가 확정되면 대전해요. 첫 준비 후 90초 안에 서버로 배치가 전송되지 않으면 탈락해요. 세 명일 때 한 명은 다른 참가자의 복사본과 겨뤄요. 매달 한 게임 최다 승수로 순위를 매겨요.</li>
+<li><strong>4인 랭크게임</strong><br>30초 동안 모인 학생을 배정해요. 3명인 조는 모두 동의하면 유령 AI가 합류해요. 유령 AI도 체력과 카드 재고를 사용하며, 상대해서 이기면 랭크 승리로 기록돼요. 처음 두 번은 괴물과 싸워요. 이후 각자 배치가 확정되면 대전해요. 첫 준비 후 90초 안에 서버로 배치가 전송되지 않으면 탈락해요. 탈락 후 셋이 남으면 돌아가며 한 명이 상대 복제 덱과 겨뤄요. 매달 한 게임 최다 승수로 순위를 매겨요.</li>
 <li><strong>전투 준비 <span data-seconds="prepare"></span></strong><br>연습과 랭크 모두 가운데 선이 줄어들면 남은 시간을 확인하세요. 전투 시작을 눌러 일찍 출전하거나 시간이 끝나면 자동으로 출전해요. 빈자리는 대기석에서 채워요. 마지막 화가를 팔려면 다른 화가를 먼저 구매하세요. 특별전 보상과 영감 선택 후에는 준비 시간이 새로 시작돼요.</li>
 <li><strong>미술가를 모아요</strong><br>시작하면 1코 미술가 중 한 명을 무작위로 받아요. 상점 카드를 누르면 바로 구매해요. 대기석에서 카드를 선택하고 아래 네 줄에 배치하세요. 왼쪽 시너지 버튼으로 효과를 확인하세요. 같은 미술가도 여럿 배치할 수 있어요. 자리와 출전 한도는 각각 쓰지만 시너지 인원은 한 명으로 계산해요. 바로크는 미술가별 최고 별만 합산해요.</li>
 <li><strong>재료를 겹쳐 <span data-seconds="combine"></span> 동안 기다려요</strong><br>기본 재료 8종은 어떤 두 개를 골라도 조합할 수 있어요. 같은 재료 두 개를 포함해 완성 장비는 36종이에요. 왼쪽 재료를 끌면 다른 재료 칸이 초록색으로 빛나요. 그 위에 <span data-seconds="combine"></span> 동안 머물면 장비가 완성돼요. 그 전에 손을 떼면 재료가 그대로 남아요. 상대 대기 중이나 전투 중에도 조합할 수 있어요. 완성 장비는 보관함에 들어가며 전투가 끝나면 장착할 수 있어요.</li>
@@ -149,4 +156,4 @@ function show(open){
 $('#start').onclick=()=>show(true);
 $('#back').onclick=()=>show(false);
 onkeydown=e=>{if(e.key==='Escape')show(false)};
-</script><script src="picker.js?v=73"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=72"></script><script src="stock.js?v=68"></script><script src="artists.js?v=72"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=72"></script><script src="board.js?v=77"></script><link rel="stylesheet" href="size.css?v=78"><script src="size.js?v=74"></script><link rel="stylesheet" href="classroom.css?v=72"></html>
+</script><script src="picker.js?v=73"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=72"></script><script src="stock.js?v=68"></script><script src="artists.js?v=72"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=66"></script><script src="match.js?v=72"></script><script src="board.js?v=78"></script><link rel="stylesheet" href="size.css?v=78"><script src="size.js?v=74"></script><link rel="stylesheet" href="classroom.css?v=72"></html>

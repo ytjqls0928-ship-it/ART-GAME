@@ -92,7 +92,7 @@ export class MitoSchool extends DurableObject {
     if (room) {
       const g = room.games.find((q) => q.uid === s.uid);
       if (g) g.left = true;
-      if (room.games.every((q) => q.left)) this.sql.exec('DELETE FROM rooms WHERE id=?', s.room);
+      if (room.games.every((q) => q.ai || q.left)) this.sql.exec('DELETE FROM rooms WHERE id=?', s.room);
       else this.saveRoom(s.room, room);
     }
     this.sql.exec('UPDATE sessions SET queued=NULL,pulse=NULL,room=NULL WHERE id=?', s.id);
@@ -469,7 +469,70 @@ export class MitoSchool extends DurableObject {
     }
     requireOk(false, '지원하지 않는 요청이에요.', 404);
   }
-  start(s, ranked) {
+  seat(players, season) {
+    const room = makeRoom(players, season);
+    const id = token();
+    for (const p of players)
+      this.sql.exec('UPDATE sessions SET room=?,queued=NULL,pulse=NULL WHERE uid=?', id, p.uid);
+    this.saveRoom(id, room);
+    return id;
+  }
+  matchQueue(s, d, now) {
+    this.sql.exec(
+      'UPDATE sessions SET queued=CASE WHEN pulse>? THEN queued ELSE ? END,pulse=? WHERE id=?',
+      now - 8000, now, now, s.id,
+    );
+    const waiting = this.rows(
+      'SELECT uid,nick,queued FROM sessions WHERE pulse>? AND expires>? AND room IS NULL ORDER BY queued,rowid',
+      now - 8000, now,
+    );
+    // A vote belongs only to this exact group and queue entry.
+    const byUid = new Map(waiting.map(p => [p.uid, p]));
+    const old = this.get('ghostOffers') || [];
+    const previous = JSON.stringify(old);
+    const offers = old.filter(o => o.members.every(m => byUid.get(m.uid)?.queued === m.queued));
+    const reserved = new Set(offers.flatMap(o => o.members.map(m => m.uid)));
+    const free = waiting.filter(p => !reserved.has(p.uid));
+    const mine = offers.find(o => o.id === d.offer && o.members.some(m => m.uid === s.uid));
+    if (mine && ['yes', 'no', 'reset'].includes(d.vote))
+      mine.members.find(m => m.uid === s.uid).vote = d.vote === 'reset' ? null : d.vote;
+
+    const season = month();
+    const assign = group => {
+      const id = this.seat(group, season);
+      if (group.some(p => p.uid === s.uid)) s.room = id;
+    };
+    const pending = [];
+    for (const o of offers) {
+      if (o.members.every(m => m.vote === 'yes')) assign(o.members.map(m => byUid.get(m.uid)));
+      else pending.push(o);
+    }
+    // Prefer a human fourth player, first for groups that declined the AI.
+    pending.sort((a,b) => Number(b.members.some(m => m.vote === 'no')) - Number(a.members.some(m => m.vote === 'no')));
+    while (free.length && pending.length) {
+      const group = pending.shift().members.map(m => byUid.get(m.uid));
+      assign([...group, free.shift()]);
+    }
+    const seconds = free.length ? Math.max(0, Math.ceil((free[0].queued + 30000 - now) / 1000)) : 0;
+    if (!seconds) {
+      // Leave 6, 9 or 3 for triples instead of stranding one or two students.
+      while (free.length >= 4 && ![6, 9].includes(free.length)) assign(free.splice(0, 4));
+      while (free.length >= 3) {
+        const members = free.splice(0, 3).map(({uid, queued}) => ({uid, queued, vote:null}));
+        pending.push({id:token(), members});
+      }
+    }
+    if (JSON.stringify(pending) !== previous) this.put('ghostOffers', pending);
+    if (s.room) return this.start(s, true);
+    const offer = pending.find(o => o.members.some(m => m.uid === s.uid));
+    if (!offer) return { waiting:free.length, seconds };
+    return {
+      waiting:3, offer:offer.id, vote:offer.members.find(m => m.uid === s.uid).vote,
+      agreed:offer.members.filter(m => m.vote === 'yes').length,
+      declined:offer.members.some(m => m.vote === 'no'),
+    };
+  }
+  start(s, ranked, d = {}) {
     const now = Date.now();
     if (s.room) {
       const current = this.room(s),
@@ -478,26 +541,12 @@ export class MitoSchool extends DurableObject {
         game.entering = false;
         game.seen = now;
         this.saveRoom(s.room, current);
-        return { key: game.key, first: game.first, season: current.season };
+        return { key: game.key, first: game.first, season: current.season, ghostAI: current.games.some(q => q.ai) };
       }
       this.leave(s);
     }
-    let players = [s];
-    if (ranked) {
-      this.sql.exec(
-        'UPDATE sessions SET queued=CASE WHEN pulse>? THEN queued ELSE ? END,pulse=? WHERE id=?',
-        now - 8000,
-        now,
-        now,
-        s.id,
-      );
-      players = this.rows(
-        'SELECT uid,nick FROM sessions WHERE pulse>? AND expires>? ORDER BY queued,rowid LIMIT 4',
-        now - 8000,
-        now,
-      );
-      if (players.length < 4) return { waiting: players.length };
-    }
+    if (ranked) return this.matchQueue(s, d, now);
+    const players = [s];
     const room = makeRoom(players, month()),
       id = token();
     for (const g of room.games)
@@ -526,7 +575,7 @@ export class MitoSchool extends DurableObject {
       this.leave(s);
       return {};
     }
-    if (action === 'start') return this.start(s, d.ranked === true);
+    if (action === 'start') return this.start(s, d.ranked === true, d);
     const room = this.room(s);
     requireOk(room, '로비에서 게임을 다시 시작하세요.', 409);
     const game = room.games.find((g) => g.uid === s.uid);

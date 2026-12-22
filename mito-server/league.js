@@ -76,7 +76,8 @@ function validate(input, g) {
   };
 }
 export function makeRoom(players, month) {
-  const ranked = players.length === 4;
+  const ranked = players.length >= 3;
+  if (players.length === 3) players = [...players, {uid:null,nick:'👻 유령 AI'}];
   const games = players.map(({ uid, nick }) => {
     const first = pool.starter(),
       key = token(),
@@ -112,11 +113,36 @@ export function makeRoom(players, month) {
       },
     };
   });
-  return { games, season: month, ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
+  const room = { games, season: month, ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
+  if (ranked && games[3].uid === null) {
+    const ai = games[3];
+    ai.ai = true;
+    ai.entering = false;
+    growAI(room, ai, 1);
+  }
+  return room;
 }
+// Use the practice formation curve, but keep a single server-owned seat and HP.
+function growAI(room, ai, r) {
+  const others = room.games.filter(q => !q.ai && live(q)).map(q => q.ready || q.state);
+  const left = pool.availableStock(others);
+  const deck = pool.stockRules.decks[0];
+  const level = Math.min(8, r, 3 + Math.floor(Math.max(0, r - 3) / 5));
+  const units = Array(37).fill(null);
+  for (const [j,pos] of [3,9,18,4,13,21,23,24].slice(0,level).entries()) {
+    const id = deck[j];
+    let star = 1 + Number(r >= 7+j*2) + Number(r >= 21+j*3);
+    while (star && left[id] < 3**(star-1)) star--;
+    if (star) units[pos] = {...unit(id),star};
+  }
+  if (!units.some(Boolean)) units[3] = unit(left.findIndex(n => n > 0));
+  const gifts = Match.giftsFor({botId:0},r,Match.monthlyDraft(room.season,ai.state.seat));
+  ai.state = {...ai.state, level, units, gifts, round:r, life:ai.life, pic:8, season:room.season};
+}
+
 const live = (g) => !g.left && !g.finished && g.life > 0;
 function expire(room) {
-  for (const g of room.games) if (Date.now() - g.seen > 60000) g.left = true;
+  for (const g of room.games) if (!g.ai && Date.now() - g.seen > 60000) g.left = true;
 }
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
@@ -139,7 +165,7 @@ function exhibition(room, g, s, left, claim) {
     show = room.shows[r] = { cards: ids.slice(0, 4).map((id) => ({ id, gear: seed() % 8 })), groups: [] };
   }
   const { groups, cards } = show;
-  const active = new Set(room.games.filter((p) => live(p) && now - p.seen < 15000).map((p) => p.state.seat));
+  const active = new Set(room.games.filter((p) => !p.ai && live(p) && now - p.seen < 15000).map((p) => p.state.seat));
   active.add(key);
   const orderFor = (k) => cards.find((c) => c.owner === k);
   let group = groups.find((t) => t.seats.includes(key));
@@ -324,6 +350,16 @@ function fight(room, g, s, score) {
   requireOk(r % 6 || g.collected.includes(r), '특별전 보상을 먼저 선택하세요.');
   s.season = room.season;
   requireOk(Match.validDraft(s), '선택한 영감을 확인하세요.');
+  const ai = room.games.find(q => q.ai && live(q));
+  if (ai) {
+    while (ai.state.round <= Math.min(r, 2)) {
+      const turn = ai.state.round;
+      const result = Match.pairing([ai.state, Match.monster(turn)], seed());
+      if (result.winner) ai.life = Math.max(0, ai.life - result.loss);
+      growAI(room, ai, turn + 1);
+    }
+    if (r >= 3 && live(ai)) ai.ready = ai.state;
+  }
   if (r <= 2) {
     finish(g, r, Match.score(s, seed()));
     return g.result;
@@ -339,7 +375,8 @@ function fight(room, g, s, score) {
     g.finished = true;
     return { closed: true };
   }
-  active.splice(1, 0, active.splice(1 + ((r - 3) % (active.length - 1)), 1)[0]);
+  if (active.length === 3) active.push(...active.splice(0, (r - 3) % 3));
+  else active.splice(1, 0, active.splice(1 + ((r - 3) % (active.length - 1)), 1)[0]);
   const outcomes = [];
   for (let i = 0; i < active.length; i += 2) {
     const ghost = i + 1 === active.length,
@@ -368,8 +405,9 @@ function fight(room, g, s, score) {
   const over = outcomes.filter(([, v]) => v.life > 0).length < 2;
   for (const [q, v] of outcomes) {
     if (over) v.ended = true;
-    score(q.uid, q.key, r, +v.won, q.ready.level);
+    if (!q.ai) score(q.uid, q.key, r, +v.won, q.ready.level);
     finish(q, r, v);
+    if (q.ai && live(q)) growAI(room, q, r + 1);
   }
   return g.result;
 }

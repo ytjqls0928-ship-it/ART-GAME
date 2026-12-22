@@ -922,7 +922,8 @@ function opponent(all){
  if(channel.ranked){
   const live=all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1);
   if(live.length>1){
-   live.splice(1,0,live.splice(1+(r-3)%(live.length-1),1)[0]);
+   if(live.length===3)live.push(...live.splice(0,(r-3)%3));
+   else live.splice(1,0,live.splice(1+(r-3)%(live.length-1),1)[0]);
    const at=live.indexOf(focus);
    if(at>=0)return live[at^1]||live[0]
   }
@@ -1030,7 +1031,29 @@ function markBalance(field,home,away){
 function clear(){gear=selected=-1}
 let starting=false;
 const queue=$('#queue');
-let changeMode=null;
+let changeMode=null,offerId=null,decision=null;
+function showQueue(info){
+ offerId=info.offer||null;
+ $('#ghostOffer').hidden=!offerId;
+ $('#queueHint').hidden=!!offerId;
+ $('#countdown').textContent=offerId?'우리 조 3명 · 동의 '+info.agreed+'/3':
+  !info.waiting?'참가 인원을 확인하고 있어요.':'현재 '+info.waiting+'명 · '+(info.seconds?'배정까지 '+info.seconds+'초':'학생을 더 기다리고 있어요');
+ if(!offerId)return;
+ const voted=!!info.vote;
+ $('#ghostYes').hidden=$('#ghostNo').hidden=voted;
+ $('#ghostReset').hidden=!voted;
+ $('#ghostReset').textContent=info.vote==='no'?'거절 철회':'동의 철회';
+ $('#ghostStatus').textContent=info.vote==='no'?'거절했어요. 철회하면 다시 선택할 수 있어요.':
+  info.declined?'학생 4인 대전을 기다리고 있어요.':voted?'동의했어요. 다른 학생의 선택을 기다려요.':'';
+ for(const b of queue.querySelectorAll('#ghostOffer button'))b.disabled=false
+}
+for(const [id,vote] of [['ghostYes','yes'],['ghostNo','no'],['ghostReset','reset']]){
+ $('#'+id).onclick=()=>{
+  if(!offerId)return;
+  decision={offer:offerId,vote};
+  for(const b of queue.querySelectorAll('#ghostOffer button'))b.disabled=true
+ }
+}
 function stopQueue(next){
  changeMode=next;queue.close()
 }
@@ -1048,11 +1071,12 @@ async function begin(ranked){
   changeMode=null;
   if(ranked){
    if(!board.hidden){clearInterval(timer);board.hidden=true;hall.hidden=false;loadRanks()}
-   queue.showModal();
+   decision=null;showQueue({});queue.showModal();
    while(!changeMode&&queue.open){
-    info=await classroom('start',{ranked:true});
+    const choice=decision;decision=null;
+    info=await classroom('start',{ranked:true,...choice});
     if(info.key)break;
-    $('#countdown').textContent='현재 '+info.waiting+'명 / 4명';
+    if(!decision)showQueue(info);
     await new Promise(resolve=>setTimeout(resolve,850))
    }
    if(changeMode||!queue.open){
@@ -1065,7 +1089,7 @@ async function begin(ranked){
   }
   if(!ranked)info=await classroom('start',{ranked:false});
   clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
-  $('#title').textContent=ranked?'4인 랭크게임':'AI 연습게임';
+  $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'4인 랭크게임'):'AI 연습게임';
   startRun(ranked,info.first,info.season);sync();
   timer=setInterval(()=>{if(!channel.waiting&&!me.ended)sync()},900)
  }catch(err){
