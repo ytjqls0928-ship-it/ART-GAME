@@ -1295,3 +1295,15 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
  background-position:42% 39%;
  border-radius:50%;
 }
+
+/* Anchor the sculptor's feet above the caption. Keep the original hit area. */
+#stage #bench button:has(.sculptor){overflow:visible}
+#stage #bench .unit:has(.sculptor){container-type:size;overflow:visible}
+#stage #bench .unit .art.sculptor{
+ position:absolute;bottom:max(7%,calc(100cqh - 104cqw));width:min(153cqw,180cqh);height:auto;
+ max-width:none;aspect-ratio:1;pointer-events:none
+}
+#stage #bench .unit:has(.sculptor) em{
+ width:100%;padding:0;white-space:nowrap;line-height:1.18;
+ font-size:min(15.4cqw,27cqh);text-align:center;pointer-events:none
+}
