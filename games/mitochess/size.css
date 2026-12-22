@@ -1258,3 +1258,32 @@ body.mobileArena #scene{display:none}
 #book .museDraft [data-draft-clock]{font-variant-numeric:tabular-nums;color:#77f5d5;white-space:nowrap}
 #book .museDraft [data-draft-clock].urgent{color:#ff9482}
 @media(prefers-reduced-motion:reduce){#stage #prepClock i{transition:none}}
+
+/* Small portrait in inventory. Only deployed units use the three-frame sheet. */
+#rules .motionChoice{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer}
+#rules #simpleEffects{width:20px;height:20px;accent-color:#ab4544;flex:none}
+#stage .art.sculptor,#book .art.sculptor{
+ background:transparent url(sprites/michelangelo-small-v1.webp) center/contain no-repeat;
+ border:0;border-radius:0;box-shadow:none
+}
+#stage #field button .unit .art.sculptor{
+ background:transparent url(sprites/michelangelo-v1.webp) 0 0/300% 100% no-repeat;
+ width:min(130cqh,100cqw);height:min(130cqh,100cqw);translate:0 -8cqh;
+ max-height:none;border:0;border-radius:0;transform-origin:50% 90%;pointer-events:none
+}
+#stage #field .enemy .sculptor{scale:-1 1}
+#stage #field button .unit:has(.sculptor){animation:none}
+#stage #field button .unit:has(.sculptor) em{bottom:-6%;font-size:min(17cqh,13cqw)}
+@keyframes sculptorBreathe{to{transform:scaleY(1.035)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.simpleEffects) #stage #field .sculptor{animation:sculptorBreathe 1.45s ease-in-out infinite alternate}
+}
+#stage #field .hammerRing{
+ position:absolute;pointer-events:none;z-index:5;left:8%;bottom:8%;width:84%;height:38%;
+ border:2px solid #fff2ab;border-radius:50%;box-shadow:0 0 6px 2px #ff8743,inset 0 0 7px #ff8743;
+ animation:hammerImpact 260ms ease-out 140ms both
+}
+#stage #field .guardRing{border-color:#e6ffff;box-shadow:0 0 7px 3px #5ef3ff,inset 0 0 10px #44d9ff}
+@keyframes hammerImpact{from{transform:scale(.22);opacity:1}to{transform:scale(1.5);opacity:0}}
+html.simpleEffects #stage #field button .unit{animation:none;filter:none}
+html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url(sprites/michelangelo-small-v1.webp);background-size:contain;background-position:center}
