@@ -1312,3 +1312,15 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 #stage:not(.playing) #field button[data-slot]:has(.sculptor),
 #stage:not(.playing) #field button[data-slot]:has(.sculptor) *{pointer-events:none}
 #stage:not(.playing) #field button[data-slot]:has(.sculptor):enabled::before{pointer-events:auto}
+
+/* Combat only: replace the nameplate with stacked health and mana tracks. */
+#stage.playing #field .fighter{--mana-height:max(2px,5cqh)}
+#stage.playing #field .fighter .unit>em{display:none}
+#stage.playing #field .fighter>.hp{
+ top:auto;bottom:calc(var(--mana-height) + 1px);height:max(3px,8cqh);pointer-events:none
+}
+#stage.playing #field .fighter>.hp::after{
+ content:"";position:absolute;left:0;top:calc(100% + 1px);width:100%;
+ height:var(--mana-height);background:#14203b;box-shadow:0 0 0 1px #160e22
+}
+#stage.playing #field .fighter>.mana{top:auto;bottom:0;height:var(--mana-height);pointer-events:none;z-index:3}
