@@ -71,13 +71,26 @@ form.onsubmit=async e=>{
  }catch(err){loginError(err.status?err.message:'수업 서버에 연결할 수 없어요. 선생님이 준 주소를 확인하세요.')}
  finally{button.disabled=false}
 };
+const pigmentTiers=[
+ ['번트 시에나','#97452c'],['옐로 오커','#cd921b'],['샙그린','#49762b'],['코발트 블루','#215db9'],
+ ['울트라마린','#3628ac'],['미네랄 바이올렛','#803d98'],['카민','#bd1640'],['골드','#efb827']
+];
+function accountBadge(level){
+ const step=Math.min(level-1,pigmentTiers.length*3-1);
+ const [name,color]=pigmentTiers[Math.floor(step/3)];
+ return {label:name+' '+['Ⅲ','Ⅱ','Ⅰ'][step%3],color}
+}
 async function loadRanks(open=false){
  try{
   const {month,rows,accountLevel,xp}=await classroom('ranks');
   if(hall.hidden)return;
-  const mine=rows.find(r=>r.mine);
-  $('#record').textContent=mine?.place?'이번 달 '+mine.place+'위 · 최고 '+mine.best+'승':mine?'첫 승에 도전해요':'랭크게임에 도전해요';
-  $('#tier').textContent=mine?.place?mine.place+'위':mine?'도전 중':'도전 전';
+  const {label,color}=accountBadge(accountLevel);
+  const remaining=10-xp%100/10;
+  const tier=$('#tier'),record=$('#record'),badge=document.createElement('strong');
+  tier.textContent='Lv. '+accountLevel;
+  badge.textContent=label;
+  badge.style.setProperty('--pigment',color);
+  record.replaceChildren(badge,'다음 레벨까지 '+remaining+'승');
   const top=rows.filter(r=>r.place).slice(0,4);
   $('#podium').replaceChildren(...top.map(row=>{
    const place=document.createElement('em');
@@ -86,7 +99,7 @@ async function loadRanks(open=false){
   }));
   if(!open)return;
   $('#monthTitle').textContent=month+' 우리 반 랭크';
-  const progress=document.createElement('p');progress.textContent='내 계정 레벨 '+accountLevel+' · 누적 '+xp+' XP · 다음 레벨까지 '+(10-xp%100/10)+'승';
+  const progress=document.createElement('p');progress.textContent='내 계정 레벨 '+accountLevel+' · '+label+' · 누적 '+xp+' XP · 다음 레벨까지 '+remaining+'승';
   const list=$('#leaderList');list.replaceChildren();
   list.append(progress);
   if(!rows.length)list.append('이번 달 첫 도전을 기다려요.');
@@ -116,6 +129,8 @@ function openHall(){
  showCurator($('#animal'),chosen);
  $('#user').textContent=nickname;
  $('#user').title=nickname;
+ $('#tier').textContent='Lv. …';
+ $('#record').textContent='레벨 확인 중';
  hall.hidden=false;loadRanks();
  $('#avatar').focus({preventScroll:true});
 }
