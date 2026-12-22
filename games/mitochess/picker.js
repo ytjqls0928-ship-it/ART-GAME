@@ -47,10 +47,22 @@ function displayPicker(done){
 }
 
 async function classroom(action,data={}){
- const res=await fetch('/api/mitochess/student/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
- const out=await res.json().catch(()=>({}));
- if(!res.ok)throw Object.assign(Error(out.error||'수업 서버에 연결할 수 없어요.'),{status:res.status});
- return out
+ // Older Samsung Internet releases support AbortController but lack AbortSignal.timeout.
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  const res=await fetch('/api/mitochess/student/'+action,{
+   method:'POST',headers:{'Content-Type':'application/json','X-Mito-Class':'1'},
+   body:JSON.stringify(data),signal:controller.signal
+  });
+  const out=await res.json().catch(()=>null);
+  if(!res.ok)throw Object.assign(Error(out?.error||'수업 서버 응답 오류 ('+res.status+'). 잠시 후 다시 시도해 주세요.'),{status:res.status});
+  if(!out||action==='login'&&!out.nick)throw Object.assign(Error('수업 서버의 응답을 확인할 수 없어요. 브라우저에서 수업 링크를 다시 열어 주세요.'),{status:res.status});
+  return out
+ }catch(err){
+  if(controller.signal.aborted)throw Object.assign(Error('수업 서버 응답이 12초 이상 걸렸어요. 잠시 후 다시 시도해 주세요.'),{status:408});
+  throw err
+ }finally{clearTimeout(timer)}
 }
 function loginError(text){
  $('#authError').hidden=!text;$('#authError').textContent=text
@@ -68,7 +80,7 @@ form.onsubmit=async e=>{
   const reply=await classroom('login',{number,name,nick,code});
   if($('#panel').hidden)return;
   nickname=reply.nick;form.reset();$('#panel').hidden=true;picker.hidden=false;displayPicker(false)
- }catch(err){loginError(err.status?err.message:'수업 서버에 연결할 수 없어요. 선생님이 준 주소를 확인하세요.')}
+ }catch(err){loginError(err.status?err.message:!navigator.onLine?'인터넷 연결이 끊겼어요. Wi-Fi를 확인해 주세요.':'연결에 실패했어요. Wi-Fi를 확인하고 계속되면 최신 Chrome에서 열어 주세요.')}
  finally{button.disabled=false}
 };
 const pigmentTiers=[

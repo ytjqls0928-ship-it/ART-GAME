@@ -38,6 +38,8 @@ const art=id=>id===sculptor?'<span class="art sculptor"></span>':id>=9?'<span cl
 const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
 board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
+// Only plain, JSON-compatible game state is sent to the classroom server.
+const snapshotState=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
 function players(){
  const humans=[me,...peers];
  const bots=channel.ranked?[]:botRoster(humans);
@@ -1534,7 +1536,7 @@ async function startBattle(automatic){
   if(!current.connected||current!==channel||board.hidden||me.ended)return;
   if(book.open&&!book.querySelector('.workshop'))return;
   if(current.ranked){
-   const packet={key,state:structuredClone({...me,paint,round})};
+   const packet={key,state:snapshotState({...me,paint,round})};
    do{
     verdict=await classroom('fight',packet);
     if(current!==channel||board.hidden)return;
@@ -1584,7 +1586,7 @@ async function startBattle(automatic){
    return {el,side,pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
- const state=battle={verdict,fighters:teams.flat(),hits:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:structuredClone(groupNow())};
+ const state=battle={verdict,fighters:teams.flat(),hits:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  const tick=Combat.create(teams,{
  phantom(u,source){
