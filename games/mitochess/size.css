@@ -1263,7 +1263,7 @@ body.mobileArena #scene{display:none}
 #rules .motionChoice{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer}
 #rules #simpleEffects{width:20px;height:20px;accent-color:#ab4544;flex:none}
 #stage .art.sculptor,#book .art.sculptor{
- background:transparent url(sprites/michelangelo-small-v1.webp) center/contain no-repeat;
+ background:transparent url(sprites/michelangelo-small-v2.webp) center/contain no-repeat;
  border:0;border-radius:0;box-shadow:none
 }
 #stage #field button .unit .art.sculptor{
@@ -1286,4 +1286,12 @@ body.mobileArena #scene{display:none}
 #stage #field .guardRing{border-color:#e6ffff;box-shadow:0 0 7px 3px #5ef3ff,inset 0 0 10px #44d9ff}
 @keyframes hammerImpact{from{transform:scale(.22);opacity:1}to{transform:scale(1.5);opacity:0}}
 html.simpleEffects #stage #field button .unit{animation:none;filter:none}
-html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url(sprites/michelangelo-small-v1.webp);background-size:contain;background-position:center}
+html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url(sprites/michelangelo-small-v2.webp);background-size:contain;background-position:center}
+
+/* Frame the beret, face and hammer without loading a second thumbnail. */
+#stage #dock .offer .picture .art.sculptor,
+#book .art.sculptor{
+ background-size:210% auto;
+ background-position:42% 39%;
+ border-radius:50%;
+}
