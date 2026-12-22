@@ -1567,9 +1567,10 @@ async function startBattle(automatic){
 
  const field=$('#field'),cells=[...field.querySelectorAll('button')];
  const rect=field.getBoundingClientRect();
- const layout=cells.map(cell=>{
+ // Sort by screen row before reversing team coordinates, including moves and phantoms.
+ const layout=cells.map((cell,index)=>{
   const r=cell.getBoundingClientRect();
-  return {left:100*(r.left-rect.left)/rect.width+'%',top:100*(r.top-rect.top)/rect.height+'%',width:100*r.width/rect.width+'%',height:100*r.height/rect.height+'%'}
+  return {zIndex:3+Math.floor(index/7),left:100*(r.left-rect.left)/rect.width+'%',top:100*(r.top-rect.top)/rect.height+'%',width:100*r.width/rect.width+'%',height:100*r.height/rect.height+'%'}
  });
  const mine=verdict?.reverse?1:0;
  if(mine){cells.reverse();layout.reverse()}

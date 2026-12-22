@@ -173,7 +173,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage.playing #field button:before,#stage.playing #field button:after{opacity:0}
 #stage.playing #field .unit{animation:floatUnit 1.6s ease-in-out infinite alternate}
 @keyframes floatUnit{to{translate:0 -3px}}
-#stage .hp{position:absolute;top:0;left:21%;width:58%;height:9%;background:#171427;box-shadow:0 0 0 1px #160e22;z-index:2}
+#stage .hp{position:absolute;bottom:7%;left:21%;width:58%;height:9%;background:#171427;box-shadow:0 0 0 1px #160e22;z-index:2}
 .hp span{display:block;height:100%;background:#4cf5ca;transition:width .2s}
 .enemy .hp span{background:#ff6986}
 .spark{position:absolute;width:1.1cqw;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 0 6px 4px,0 0 20px 7px;pointer-events:none;z-index:6}
@@ -439,7 +439,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage.playing #field button.fighter{position:absolute;z-index:3;margin:0}
 #stage.playing #field .row{pointer-events:none}
 #stage .hp i{position:absolute;right:0;top:0;height:100%;background:white;width:0}
-#stage .mana{position:absolute;top:10%;left:21%;height:5%;background:#48adff;z-index:2;width:0}
+#stage .mana{position:absolute;bottom:0;left:21%;height:5%;background:#48adff;z-index:2;width:0}
 #stage:not(.playing) #field button.balanced:before{
  opacity:1;background:linear-gradient(115deg,#ffae25,#ffffd8 42%,#ffcb50 64%,#fff6b9);
 }
@@ -1324,3 +1324,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
  height:var(--mana-height);background:#14203b;box-shadow:0 0 0 1px #160e22
 }
 #stage.playing #field .fighter>.mana{top:auto;bottom:0;height:var(--mana-height);pointer-events:none;z-index:3}
+
+/* Keep faces clear of the preceding row's meters during combat. */
+#stage.playing #field button.fighter .unit .art.sculptor{
+ width:min(155cqh,145cqw);height:min(155cqh,145cqw);bottom:1%
+}
