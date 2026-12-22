@@ -1268,11 +1268,11 @@ body.mobileArena #scene{display:none}
 }
 #stage #field button .unit .art.sculptor{
  background:transparent url(sprites/michelangelo-v1.webp) 0 0/300% 100% no-repeat;
- width:min(130cqh,100cqw);height:min(130cqh,100cqw);translate:0 -8cqh;
+ position:absolute;bottom:4%;width:min(176cqh,145cqw);height:min(176cqh,145cqw);max-width:none;
  max-height:none;border:0;border-radius:0;transform-origin:50% 90%;pointer-events:none
 }
 #stage #field .enemy .sculptor{scale:-1 1}
-#stage #field button .unit:has(.sculptor){animation:none}
+#stage #field button .unit:has(.sculptor){animation:none;pointer-events:none}
 #stage #field button .unit:has(.sculptor) em{bottom:-6%;font-size:min(17cqh,13cqw)}
 @keyframes sculptorBreathe{to{transform:scaleY(1.035)}}
 @media(prefers-reduced-motion:no-preference){
@@ -1307,3 +1307,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
  width:100%;padding:0;white-space:nowrap;line-height:1.18;
  font-size:min(15.4cqw,27cqh);text-align:center;pointer-events:none
 }
+
+/* Only the painted hexagon accepts input, even when the hammer overhangs it. */
+#stage:not(.playing) #field button[data-slot]:has(.sculptor),
+#stage:not(.playing) #field button[data-slot]:has(.sculptor) *{pointer-events:none}
+#stage:not(.playing) #field button[data-slot]:has(.sculptor):enabled::before{pointer-events:auto}
