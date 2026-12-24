@@ -419,9 +419,10 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 
 #stage [data-peek]{touch-action:manipulation}
 #stage #field [data-peek],#stage #rival [data-peek]{pointer-events:auto}
-#stage #traitPeek{position:absolute;z-index:30;pointer-events:none;width:max-content;max-width:94%;padding:.7em 1em;background:linear-gradient(140deg,#382941fa,#151225fa);color:#fff3d9;border:3px solid var(--rim,#edc783);border-radius:.8em;box-shadow:0 5px 20px #130b2499;font:clamp(11px,1cqw,18px)/1.6 sans-serif}
+#stage #traitPeek{position:absolute;z-index:30;pointer-events:none;width:max-content;max-width:94%;padding:0 0 .7em;overflow:hidden;background:linear-gradient(140deg,#382941fa,#151225fa);color:#fff3d9;border:3px solid var(--rim,#edc783);border-radius:.8em;box-shadow:0 5px 20px #130b2499;font:clamp(11px,1cqw,18px)/1.6 sans-serif}
 #traitPeek header,#traitPeek div{display:flex;align-items:center;justify-content:space-between;gap:1.4em}
-#traitPeek header{font-weight:bold;color:#ffda88;border-bottom:1px solid #98784e;padding-bottom:.25em;margin-bottom:.25em}
+#traitPeek header{font-weight:bold;color:var(--ink,white);background:linear-gradient(100deg,var(--edge),var(--band) 42% 58%,var(--edge));border-bottom:1px solid var(--rim);padding:.5em 1em;margin-bottom:.35em}
+#traitPeek>div{margin-inline:1em}
 #traitPeek small,#traitPeek strong{font-size:.88em;font-weight:normal;color:#ccc3d6}
 #traitPeek strong.active{color:#77f5d5}
 #traitPeek .tankSkill{border-top:1px solid #eac07e55;margin-top:.25em;padding-top:.25em;gap:1em}
@@ -434,8 +435,8 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
  color:#fff5d9;text-shadow:0 2px 5px #1c122c,0 0 12px #281938;opacity:.62;
 }
 #traitPeek header{gap:.65em;white-space:nowrap}
-#traitPeek .peekRole{font-size:.93em;color:#fff2cf;background:#ffd27b1a;border:1px solid #f1c27766;border-radius:.45em;padding:0 .45em}
-#traitPeek header small{margin-left:auto}
+#traitPeek .peekRole{font-size:.93em;color:inherit;background:#ffffff18;border:1px solid currentColor;border-radius:.45em;padding:0 .45em}
+#traitPeek header small{margin-left:auto;color:inherit}
 #stage.playing #field button.fighter{position:absolute;z-index:3;margin:0}
 #stage.playing #field .row{pointer-events:none}
 #stage .hp i{position:absolute;right:0;top:0;height:100%;background:white;width:0}
