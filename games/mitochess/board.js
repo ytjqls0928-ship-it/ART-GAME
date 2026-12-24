@@ -342,7 +342,7 @@ function badge(t,g){
  const amount=view?players()[view].paint:(battle?.paint??paint);
  return header+'<span>10물감당 치명타 확률　1명 +2%p / 2명 +5%p / 3명 +8%p</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
  }
- return header+'<em>'+effectAmount(t,value(t,n))+'</em><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':'')+'</span></button>'
+ return header+'<em>'+effectAmount(t,value(t,n))+'</em><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':t==='사실주의'&&n>=4?' · 최대 체력 +15%':'')+'</span></button>'
 }
 function cards(ids,formation,showRoles=false,showMovement=false){
  const fielded=formation && new Set(formation.map(u=>u.id));
@@ -372,7 +372,7 @@ function mainSummary(t,g){
  const rate=mainRate(t,g);
  const list=thresholds(t).flatMap(n=>{
   const grade=t==='신인상주의'?'금':synergyGrade(t,g,n);
-  const bonus=Atelier.mainRates[grade];
+  const bonus=Atelier.gradeRate(t,grade,n);
   return [measure(t,n)+' '+(t==='신인상주의'?grade:displayGrade(t,g,n))+(bonus?' +'+bonus+'%':' 고유 효과')]
  });
  return '<p class="mainBonus"><b>메인 · 공격력과 최대 체력 '+(rate?'+'+rate+'%':displayGrade(t,g)?'추가 없음':'대기')+'</b><br>'+list.join('　')+'</p>'
@@ -1839,6 +1839,7 @@ board.addEventListener('click',e=>{
   if(t==='공간구성'&&stack.overlap)effect='조각가 포함 피해 감소 '+stack.reduction+'%';
   if(t==='신인상주의')effect=neoEffect(g);
   if(t==='낭만주의'&&n===4)effect+=' · 피해 감소 20%';
+  if(t==='사실주의'&&n===4)effect+=' · 최대 체력 +15%';
   if(t==='예술후원가')effect='선물 지급';
   if(Dada.traits.includes(t))effect=effects[t][0];
   if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:view?players()[view].paint:battle?.paint??paint,true)+'%p';

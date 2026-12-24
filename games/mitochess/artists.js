@@ -127,7 +127,7 @@ const effects={
  형태력:['체력',[10,20,30],healthNote],해부학:['약한 적에게 추가 피해',[20,40],'체력이 30% 이하인 적에게 적용'],명암대조:['치명타 확률',[15,30],'치명타는 피해 2배'],
  빛의표현:['추가 타격 확률',[12]],색채감각:['공격력',[12,22]],선의표현:['치명타 확률',[12]],공간구성:['피해 감소',[10],guardNote],원근법:['첫 공격 피해',[35]],
  로코코:['물감 10개당 치명타 확률',[2,5,8],'전투 시작 시 최대 50물감까지만 계산해요. 3명이면 다른 아군도 10물감당 치명타 확률이 2%p 올라요. 치명타는 피해 2배예요.'],
- 역동성:['추가 타격 확률',[12,20]],사실성:['첫 공격 피해',[30]],질감:['공격력',[15]],장식성:['체력',[15]],사실주의:['피해 감소 무시',[20,40,60],`적의 피해 감소율 중 일부를 무시해요. 3명부터 각자 세 번째 기본 공격마다 공격력의 30%, 4명이면 50%를 추가해요. 이 추가 타격을 ${impressionRules.manetRealism}회 쌓으면 마네가 열려요.`],예술후원가:['선물',[1],'출전 1~2라운드마다 선물 1회 · 3성 강화'],
+ 역동성:['추가 타격 확률',[12,20]],사실성:['첫 공격 피해',[30]],질감:['공격력',[15]],장식성:['체력',[15]],사실주의:['피해 감소 무시',[20,40,60],`적의 피해 감소율 중 일부를 무시해요. 3명부터 각자 세 번째 기본 공격마다 공격력의 30%, 4명이면 50%를 추가해요. 4명이 모이면 사실주의 화가의 최대 체력도 15% 늘어요. 이 추가 타격을 ${impressionRules.manetRealism}회 쌓으면 마네가 열려요.`],예술후원가:['선물',[1],'출전 1~2라운드마다 선물 1회 · 3성 강화'],
  낭만주의:['최대 피해 증가',[25,55],'체력을 잃을수록 피해가 커지고 절반 이하에서 최대가 돼요. 4명이 모이면 낭만주의 화가가 받는 피해도 20% 줄어요.'],
  야수주의:['최대 체력 비례 피해',[6,15,20],'야수주의 화가들이 같은 적에게 기본 공격을 합쳐 3번 맞히면 적 최대 체력의 일부를 추가 피해로 주는 원색 폭발이 일어나요. 점 두 개가 보이면 다음 기본 공격에 터져요. 기술과 추가 타격은 횟수에서 빼고, 피해 감소와 보호막은 적용해요.'],
  점묘법:['시작 마나',[10,20],'작은 색점을 모으듯 마나를 미리 채워 첫 기술을 앞당겨요.'],
@@ -365,11 +365,16 @@ function synergyGrade(t,g,n=count(g,t)){
 
 // Only the strongest qualifying main movement applies to a multi-school artist.
 const mainRates={'동':12,'은':22,'금':45,'프리즘':50};
+// Realism cannot field a fourth artist before Manet, so three already earn the silver rate.
+const realism={at:3,rate:mainRates['은'],full:4,life:15};
+function gradeRate(t,grade,n){
+ return t==='사실주의'&&n===realism.at?realism.rate:mainRates[grade]||0
+}
 function mainRate(t,g){
  if(!schools.has(t))return 0;
  const grade=synergyGrade(t,g);
  if(!grade)return 0;
- return mainRates[grade]||0
+ return gradeRate(t,grade,count(g,t))
 }
 function mainBonus(id,g){
  return Math.max(0,...painters[id].tags.map(t=>mainRate(t,g)))
@@ -393,7 +398,8 @@ function stats(u,g,owner,slot,amount=owner.paint){
  const factor=1+mainBonus(u.id,g)/100;
  const scale=u.star===3?threeStarScale[p.c]:u.star;
  const baseAtk=Math.round(p.baseAtk+(scale-1)*(u.id===6?workshop.growth:p.baseAtk));
- const max=Math.round(factor*(p.baseHp*scale+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
+ const vigor=p.tags.includes('사실주의')&&count(g,'사실주의')>=realism.full?1+realism.life/100:1;
+ const max=Math.round(vigor*factor*(p.baseHp*scale+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
  return {
   pinnacle:p.c===5&&u.star===3,prints,printRatio:pop.power[prints]/100,
   dream:buff('초현실주의'),flow:u.id===surreal.masson,markDream:u.id===surreal.magritte,melting:u.id===surreal.dali,
@@ -517,7 +523,7 @@ plans.팝아트={
  counter:'상대가 흩어져 있으면 인쇄할 대상이 줄어요. 팝아트를 상대할 때는 주력 공격수를 전열에서 세 칸 이상 떨어뜨리세요.'
 };
 for(const [name,plan] of Object.entries(plans))builds.push([name,plan.spots.map(([,id])=>id),plan.core]);
-return {synergyGrade,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
+return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
 })();
 
 // Counts in the workshop are loose copies. A worn copy lives only on its artist.
