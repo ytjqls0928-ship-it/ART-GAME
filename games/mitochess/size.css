@@ -240,11 +240,11 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage #library:where([inert]){opacity:.55}
 @media(max-aspect-ratio:13/10){#stage #tools{max-height:29%}}
 #stage #synergy{font-size:max(10px,1.02cqw);padding:.24em .12em;background:linear-gradient(#634966,#392a48);white-space:nowrap}
-#dock :is(.offer,.rollRate)[data-cost="1"]{--rim:#e4e8ef;--band:#d9dfe8;--edge:#a1acbb;--ink:#1b2332}
-#dock :is(.offer,.rollRate)[data-cost="2"]{--rim:#6df0a3;--band:#087642;--edge:#06422d}
-#dock :is(.offer,.rollRate)[data-cost="3"]{--rim:#81caff;--band:#185dc4;--edge:#12387b}
-#dock :is(.offer,.rollRate)[data-cost="4"]{--rim:#ff88ce;--band:#c31874;--edge:#771053}
-#dock :is(.offer,.rollRate)[data-cost="5"]{--rim:#ffe47a;--band:#ffdf69;--edge:#de941a;--ink:#392005}
+:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="1"]{--rim:#e4e8ef;--band:#d9dfe8;--edge:#a1acbb;--ink:#1b2332}
+:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="2"]{--rim:#6df0a3;--band:#087642;--edge:#06422d}
+:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="3"]{--rim:#81caff;--band:#185dc4;--edge:#12387b}
+:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="4"]{--rim:#ff88ce;--band:#c31874;--edge:#771053}
+:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="5"]{--rim:#ffe47a;--band:#ffdf69;--edge:#de941a;--ink:#392005}
 #stage #dock .offer{display:grid;position:relative;grid-template-columns:46% 54%;grid-template-rows:76% 24%;min-width:0;min-height:0;background:linear-gradient(135deg,#583951,#21192f 70%);border:1px solid var(--rim);padding:0;container-type:size}
 #stage .offer .picture{display:grid;align-items:center;overflow:hidden}
 #stage .offer .picture>*{width:96%;height:auto;aspect-ratio:1;border-radius:50% 50% 12% 12%;justify-self:center;display:grid;place-items:center;font-size:18cqw;box-shadow:0 0 0 1px #edca84}
@@ -419,7 +419,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 
 #stage [data-peek]{touch-action:manipulation}
 #stage #field [data-peek],#stage #rival [data-peek]{pointer-events:auto}
-#stage #traitPeek{position:absolute;z-index:30;pointer-events:none;width:max-content;max-width:94%;padding:.7em 1em;background:linear-gradient(140deg,#382941fa,#151225fa);color:#fff3d9;border:1px solid #edc783;border-radius:.8em;box-shadow:0 5px 20px #130b2499;font:clamp(11px,1cqw,18px)/1.6 sans-serif}
+#stage #traitPeek{position:absolute;z-index:30;pointer-events:none;width:max-content;max-width:94%;padding:.7em 1em;background:linear-gradient(140deg,#382941fa,#151225fa);color:#fff3d9;border:3px solid var(--rim,#edc783);border-radius:.8em;box-shadow:0 5px 20px #130b2499;font:clamp(11px,1cqw,18px)/1.6 sans-serif}
 #traitPeek header,#traitPeek div{display:flex;align-items:center;justify-content:space-between;gap:1.4em}
 #traitPeek header{font-weight:bold;color:#ffda88;border-bottom:1px solid #98784e;padding-bottom:.25em;margin-bottom:.25em}
 #traitPeek small,#traitPeek strong{font-size:.88em;font-weight:normal;color:#ccc3d6}

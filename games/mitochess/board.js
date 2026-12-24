@@ -1763,6 +1763,7 @@ board.addEventListener('click',e=>{
  const reserve=!!b.closest('.rack');
  const p=painters[id],s=pact(g),stack=Atelier.defense(id,g);
  const role=p.role==='명사수'?'명사수 · 물리 딜러':p.role;
+ peek.dataset.cost=p.c;
  peek.innerHTML='<header><span>'+p.name+'</span><b class="peekRole">'+role+'</b><small>'+(reserve?'대기석':'출전')+'</small></header>'+p.tags.map(t=>{
   const n=count(g,t),v=t==='후기인상주의'?s.attack:value(t,n),next=thresholds(t).find(k=>k>n);
   let effect=effects[t][0]+' '+effectAmount(t,v);
