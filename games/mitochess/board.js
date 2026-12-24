@@ -1,5 +1,5 @@
 (()=>{
-const {modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
+const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
@@ -359,12 +359,22 @@ function signatureInfo(i){
 }
 // The live synergy panel and sample formations share the combat thresholds.
 const effectAmount=(t,v)=>t==='팝아트'?'+'+v+'장 · '+Atelier.pop.power[v]+'%':t==='즉흥'||t==='차가움'?'피해 '+v.toLocaleString('ko-KR')+'마다':'+'+v+(['점묘법','추상'].includes(t)?'':'%');
+function mainSummary(t,g){
+ if(!schools.has(t)||thresholds(t).length===1&&thresholds(t)[0]===1)return '';
+ const rate=mainRate(t,g);
+ const list=thresholds(t).flatMap(n=>{
+  const grade=t==='신인상주의'?'금':synergyGrade(t,g,n);
+  const bonus=Atelier.mainRates[grade];
+  return bonus?[measure(t,n)+' '+grade+' +'+bonus+'%']:[]
+ });
+ return '<p class="mainBonus"><b>메인 · 공격력과 최대 체력 '+(rate?'+'+rate+'%':'추가 효과 대기')+'</b><br>'+list.join('　')+'</p>'
+}
 function progress(t,g){
  const n=count(g,t),[label,rates]=effects[t],steps=thresholds(t);
  const rank=steps.filter(k=>n>=k).length-1;
  const meter=steps.map((k,i)=>'<span class="'+(rank===i?'current':rank>i?'met':'')+'"><b>'+measure(t,k)+'</b>'+effectAmount(t,rates[i])+'</span>').join('');
  const actual=t==='후기인상주의'?pact(g).attack:value(t,n);
- return '<div class="progress"><div><b>'+label+(t==='후기인상주의'&&actual>20?' 합계':'')+'</b><strong>'+measure(t,n)+' · '+(rank<0?'대기':effectAmount(t,actual))+'</strong></div><div class="steps">'+meter+'</div></div>'
+ return '<div class="progress"><div><b>'+label+(t==='후기인상주의'&&actual>20?' 합계':'')+'</b><strong>'+measure(t,n)+' · '+(rank<0?'대기':effectAmount(t,actual))+'</strong></div><div class="steps">'+meter+'</div></div>'+mainSummary(t,g)
 }
 function deckLinks(){
  const recent=builds.map(([t],i)=>plans[t]?'<button class="deckLink" data-build="'+i+'" data-style="'+t+'"><b>'+t+'</b><span>'+plans[t].title+'</span></button>':'').join('');
@@ -505,7 +515,7 @@ function tagPage(t,sample=null){
    partners(t)+'<footer><button data-list>덱 도감</button><button id="prev">돌아가기</button></footer></article>');
   return
  }
- page('<small>'+context+'　/　공유 특성</small><h2>'+t+'</h2>'+badge(t,formation)+'<p>해당 특성을 가진 출전 미술가에게 적용돼요. 같은 미술가는 한 명만 계산해요.</p><p>'+(effects[t][2]||'')+(ids.length<thresholds(t)[0]?'현재 한 명뿐이라 추가 카드가 필요해요.':'')+'</p>'+(t==='즉흥'||t==='차가움'?artMeters(t==='즉흥'?'note':'grid'):'')+cards(ids,formation,false,!schools.has(t))+partners(t)+'<footer><button data-list>전체 도감</button><button id="prev">돌아가기</button></footer>')
+ page('<small>'+context+'　/　공유 특성</small><h2>'+t+'</h2>'+badge(t,formation)+mainSummary(t,formation)+'<p>해당 특성을 가진 출전 미술가에게 적용돼요. 같은 미술가는 한 명만 계산해요.</p><p>'+(effects[t][2]||'')+(ids.length<thresholds(t)[0]?'현재 한 명뿐이라 추가 카드가 필요해요.':'')+'</p>'+(t==='즉흥'||t==='차가움'?artMeters(t==='즉흥'?'note':'grid'):'')+cards(ids,formation,false,!schools.has(t))+partners(t)+'<footer><button data-list>전체 도감</button><button id="prev">돌아가기</button></footer>')
 }
 // The quiz uses the five offer columns. The shop, reservations and free rerolls stay intact.
 const fieldNow=()=>battle?.formation??me.units.slice(0,28);
@@ -816,7 +826,7 @@ const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,
 const {starter,drawArtist,stockRules,odds,shopWeights,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
 const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
 const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
-const req=[0,2,2,4,6,20,24,40,56,84,0];
+const req=[0,2,2,4,6,20,30,46,62,90,0];
 const maxLife=100;
 function defeatDamage(r,survivors){
  const stage=Math.ceil(r/perStage);
@@ -1431,15 +1441,6 @@ function workAction(d){
  gear=id;book.close();draw(Studio.all[id].name+' · 장착할 화가를 누르세요')
 }
 
-function synergyGrade(t,g,n){
- if(t==='신인상주의'&&!pact(g).pair)return '';
- const steps=thresholds(t),tier=steps.filter(k=>n>=k).length;
- if(!tier||!value(t,n))return '';
- if(steps.length===1)return steps[0]===1?'활성':'금';
- if(tier===steps.length)return steps.length>=4?'프리즘':'금';
- if(steps[0]===1&&tier===1)return '활성';
- return ['동','은','금'][Math.min(2,tier-1-Number(steps[0]===1))];
-}
 function tools(active,a){
  const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣'];
  const keys=Object.keys(effects);
@@ -1775,6 +1776,8 @@ board.addEventListener('click',e=>{
   if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:view?players()[view].paint:battle?.paint??paint,true)+'%p';
   return '<div><span>'+t+'</span><strong class="'+(v?'active':'')+'">'+(v?effect:'대기 · '+n+'/'+next)+'</strong></div>'
  }).join('');
+ const bonus=reserve?0:mainBonus(id,g);
+ if(bonus)peek.insertAdjacentHTML('beforeend','<div><span>메인</span><strong class="active">공격력·최대 체력 +'+bonus+'%</strong></div>');
  if(b.querySelector('.pactSeal'))peek.insertAdjacentHTML('beforeend','<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>');
  const line=b.querySelector('.wornLine');
  if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">장착 · '+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
