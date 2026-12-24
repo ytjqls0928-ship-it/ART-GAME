@@ -1333,10 +1333,14 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 #stage #tools .traitRow:not(.lit){
  background:#292932;border-color:#53535c;color:#b7b7be;filter:grayscale(1)
 }
-#stage #tools .traitRow[data-rank="동"]{background:linear-gradient(110deg,#854627,#422719);border-color:#de9863;color:#ffdbc0}
-#stage #tools .traitRow[data-rank="은"]{background:linear-gradient(110deg,#586b83,#283347);border-color:#d3dfeb;color:#f3f7ff}
-#stage #tools .traitRow[data-rank="금"]{background:linear-gradient(110deg,#866013,#432b08);border-color:#ffda55;color:#fff0a5}
-#stage #tools .traitRow[data-rank="프리즘"]{
+#stage #tools .traitRow[data-rank="동"],
+#book :is(.tagline,.progress)[data-rank="동"]{background:linear-gradient(110deg,#854627,#422719);border-color:#de9863;color:#ffdbc0}
+#stage #tools .traitRow[data-rank="은"],
+#book :is(.tagline,.progress)[data-rank="은"]{background:linear-gradient(110deg,#586b83,#283347);border-color:#d3dfeb;color:#f3f7ff}
+#stage #tools .traitRow[data-rank="금"],
+#book :is(.tagline,.progress)[data-rank="금"]{background:linear-gradient(110deg,#866013,#432b08);border-color:#ffda55;color:#fff0a5}
+#stage #tools .traitRow[data-rank="프리즘"],
+#book :is(.tagline,.progress)[data-rank="프리즘"]{
  background:linear-gradient(115deg,#9df4ff,#f2beff,#fff0a9,#98ffdc);
  color:#241737;border-color:white;box-shadow:inset 0 0 6px white;text-shadow:none
 }
@@ -1344,3 +1348,9 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 #book .answerReview{text-align:center;padding:clamp(10px,4vh,30px) 0}
 #book .answerReview strong{display:block;color:#fff3af;background:#154849;border:2px solid #74e8cc;border-radius:14px;font-size:clamp(23px,4vw,42px);padding:.5em;word-break:keep-all}
 #book .answerReview p{color:#f6e6d3}
+
+#book :is(.tagline,.progress)[data-rank=""]{background:#292932;border-color:#53535c;color:#b7b7be}
+#book :is(.tagline,.progress)[data-rank="활성"]{background:linear-gradient(110deg,#195754,#192936);border-color:#5ed5bd;color:#9fffea}
+#book .tagline[data-rank] :is(b,em,span),#book .progress[data-rank] :is(b,strong){color:inherit;text-shadow:none}
+#book .progress[data-rank] .steps span{background:#201b2c;color:#d9d5e2}
+#book .progress[data-rank] .steps .current{color:inherit;border-color:currentColor;background:transparent}

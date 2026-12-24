@@ -321,20 +321,28 @@ function neoEffect(g){
  const s=pact(g);
  return s.pair?'화해 +5%p':'점묘법 +'+value('점묘법',count(g,'점묘법'))
 }
+// Three-step main traits use the same palette regardless of their first threshold.
+// Combat rates still use Atelier.synergyGrade and the original thresholds.
+function displayGrade(t,g,n=count(g,t)){
+ const steps=thresholds(t);
+ if(schools.has(t)&&steps.length===3)return ['','동','은','금'][steps.filter(k=>n>=k).length];
+ return synergyGrade(t,g,n)
+}
 function badge(t,g){
- const n=count(g,t),[label,rates,note]=effects[t];
- if(Dada.traits.includes(t))return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+measure(t,n)+'</b><em>'+(n?'활성':'대기')+'</em><span>'+label+'</span></button>';
+ const n=count(g,t),[label,rates]=effects[t],rank=displayGrade(t,g,n);
+ const header='<button class="tagline" data-rank="'+rank+'" data-tag="'+t+'"><b>'+t+' · '+measure(t,n)+' · '+(rank||'대기')+'</b>';
+ if(Dada.traits.includes(t))return header+'<span>'+label+'</span></button>';
  if(t==='후기인상주의'){
   const s=pact(g);
-  return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+n+'명</b><em>'+(s.attack?'공격력 +'+s.attack+'%':'대기')+'</em><span>세잔 · 고갱 · 고흐　|　'+(s.harmony?'대화합':'징표 '+s.marked.size+'/4')+'</span></button>'
+  return header+'<em>'+(s.attack?'공격력 +'+s.attack+'%':'대기')+'</em><span>세잔 · 고갱 · 고흐　|　'+(s.harmony?'대화합':'징표 '+s.marked.size+'/4')+'</span></button>'
  }
- if(t==='신인상주의')return '<button class="tagline" data-tag="'+t+'"><b>'+t+' · '+n+'명</b><em>'+(n===2?neoEffect(g):'대기')+'</em><span>쇠라와 시냐크 모두 징표 장착 시 화해 공격력 +5%p</span></button>';
- if(t==='예술후원가')return '<button class="tagline" data-tag="예술후원가"><b>예술후원가</b><span>1명 · 출전 1~2라운드마다 선물</span></button>';
+ if(t==='신인상주의')return header+'<em>'+(n===2?neoEffect(g):'대기')+'</em><span>쇠라와 시냐크 모두 징표 장착 시 화해 공격력 +5%p</span></button>';
+ if(t==='예술후원가')return header+'<span>1명 · 출전 1~2라운드마다 선물</span></button>';
  if(t==='로코코'){
  const amount=view?players()[view].paint:(battle?.paint??paint);
- return '<button class="tagline" data-tag="로코코"><b>로코코 · '+n+'명</b><span>10물감당 치명타 확률　1명 +2%p / 2명 +5%p / 3명 +8%p</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
+ return header+'<span>10물감당 치명타 확률　1명 +2%p / 2명 +5%p / 3명 +8%p</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
  }
- return '<button class="tagline" data-tag="'+t+'"><b>'+t+'　'+measure(t,n)+'</b><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':'')+'</span><em>'+(value(t,n)?'활성 '+effectAmount(t,value(t,n)):'대기')+'</em></button>'
+ return header+'<em>'+effectAmount(t,value(t,n))+'</em><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':'')+'</span></button>'
 }
 function cards(ids,formation,showRoles=false,showMovement=false){
  const fielded=formation && new Set(formation.map(u=>u.id));
@@ -365,16 +373,17 @@ function mainSummary(t,g){
  const list=thresholds(t).flatMap(n=>{
   const grade=t==='신인상주의'?'금':synergyGrade(t,g,n);
   const bonus=Atelier.mainRates[grade];
-  return bonus?[measure(t,n)+' '+grade+' +'+bonus+'%']:[]
+  return [measure(t,n)+' '+(t==='신인상주의'?grade:displayGrade(t,g,n))+(bonus?' +'+bonus+'%':' 고유 효과')]
  });
- return '<p class="mainBonus"><b>메인 · 공격력과 최대 체력 '+(rate?'+'+rate+'%':'추가 효과 대기')+'</b><br>'+list.join('　')+'</p>'
+ return '<p class="mainBonus"><b>메인 · 공격력과 최대 체력 '+(rate?'+'+rate+'%':displayGrade(t,g)?'추가 없음':'대기')+'</b><br>'+list.join('　')+'</p>'
 }
 function progress(t,g){
  const n=count(g,t),[label,rates]=effects[t],steps=thresholds(t);
  const rank=steps.filter(k=>n>=k).length-1;
  const meter=steps.map((k,i)=>'<span class="'+(rank===i?'current':rank>i?'met':'')+'"><b>'+measure(t,k)+'</b>'+effectAmount(t,rates[i])+'</span>').join('');
  const actual=t==='후기인상주의'?pact(g).attack:value(t,n);
- return '<div class="progress"><div><b>'+label+(t==='후기인상주의'&&actual>20?' 합계':'')+'</b><strong>'+measure(t,n)+' · '+(rank<0?'대기':effectAmount(t,actual))+'</strong></div><div class="steps">'+meter+'</div></div>'+mainSummary(t,g)
+ const grade=displayGrade(t,g,n);
+ return '<div class="progress" data-rank="'+grade+'"><div><b>'+label+(t==='후기인상주의'&&actual>20?' 합계':'')+'</b><strong>'+(grade?grade+' · ':'')+measure(t,n)+' · '+(rank<0?'대기':effectAmount(t,actual))+'</strong></div><div class="steps">'+meter+'</div></div>'+mainSummary(t,g)
 }
 function deckLinks(){
  const recent=builds.map(([t],i)=>plans[t]?'<button class="deckLink" data-build="'+i+'" data-style="'+t+'"><b>'+t+'</b><span>'+plans[t].title+'</span></button>':'').join('');
@@ -1445,7 +1454,7 @@ function tools(active,a){
  const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣'];
  const keys=Object.keys(effects);
  const row=t=>{
-  const i=keys.indexOf(t),n=count(active,t),grade=synergyGrade(t,active,n),lit=!!grade;
+  const i=keys.indexOf(t),n=count(active,t),grade=displayGrade(t,active,n),lit=!!grade;
   return '<button class="traitRow '+(lit?'lit':'')+'" data-rank="'+grade+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(grade||'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
  };
  const available=keys.filter(t=>count(active,t)).sort((x,y)=>count(active,y)-count(active,x));
