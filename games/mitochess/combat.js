@@ -39,6 +39,9 @@ const Combat=(()=>{
    hooks.phantom?.(image,source);
    return [...group,image]
   });
+  // Only fielded originals qualify. When both sides qualify, use normal combat.
+  const crowns=rosters.map(group=>group.some(u=>u.pinnacle));
+  const guaranteed=crowns[0]===crowns[1]?-1:crowns.indexOf(true);
   const units=teams.flat();
   let time=0,reverse=false;
   for(const u of units){
@@ -67,7 +70,7 @@ const Combat=(()=>{
    const boost=(a.equip.giant&&b.role==='탱커'?1.2:1)*(a.casting?a.skillCrit:1);
    const hit=Math.max(0,Math.round(((amount-piercing)*(1-res)*(1-block)+piercing)*(guard ? .6 : 1)*boost));
    const before=b.hp;
-   b.hp=Math.max(0,b.hp-Math.max(0,hit-b.shield));
+   b.hp=Math.max(b.pinnacle&&b.side===guaranteed?1:0,b.hp-Math.max(0,hit-b.shield));
    b.shield=Math.max(0,b.shield-hit);
    if(!b.illusion&&before>b.hp){
     hooks.damage?.(a,b,before-b.hp);
@@ -199,27 +202,35 @@ const Combat=(()=>{
    reverse=!reverse;
    const attacks=[];
    for(const u of reverse?live:live.reverse()){
-    if(u.move||u.illusion)continue;
+    if(u.illusion)continue;
     const foes=teams[1-u.side].filter(alive);
     const dist=t=>distance(u.pos,t.pos);
+    // A step reserves both endpoints. Strike as soon as either enters range,
+    // without resetting the attack timer or waiting for the movement to finish.
+    const inReach=t=>dist(t)<=u.range||
+     (u.move&&distance(u.move.dest,t.pos)<=u.range)||
+     (t.move&&distance(u.pos,t.move.dest)<=u.range)||
+     (u.move&&t.move&&distance(u.move.dest,t.move.dest)<=u.range);
     const lure=t=>t.illusion&&dist(t)<=2;
-    foes.sort((a,b)=>lure(b)-lure(a)||(b===u.target)-(a===u.target)||dist(a)-dist(b));
+    foes.sort((a,b)=>Number(!!inReach(b))-Number(!!inReach(a))||lure(b)-lure(a)||(b===u.target)-(a===u.target)||dist(a)-dist(b));
     for(const t of foes){
-     if(dist(t)<=u.range){
+     if(inReach(t)){
       u.target=t;
       if(time>=u.ready||u.cap&&u.mana>=u.cap)attacks.push(u);
       break
      }
+     if(u.move)break;
      const dest=route(u,t,occupied);
      if(dest===undefined)continue;
      u.target=t;occupied.add(dest);
      u.move={dest,end:time+u.step};hooks.move(u,dest);
+     if(inReach(t)&&(time>=u.ready||u.cap&&u.mana>=u.cap))attacks.push(u);
      break
     }
    }
    for(const a of attacks){
     const b=a.target;
-    if(a.move||!alive(a)||!alive(b))continue;
+    if(!alive(a)||!alive(b))continue;
     const friends=rosters[a.side].filter(alive),foes=teams[1-a.side].filter(alive);
     if(a.cap&&a.mana>=a.cap){
      a.casting=true;
@@ -249,6 +260,7 @@ const Combat=(()=>{
    if(!rosters[1].some(alive))return '승리';
    if(!rosters[0].some(alive))return '패배';
    if(time>=60000){
+    if(guaranteed!==-1)return guaranteed===0?'승리':'패배';
     const score=g=>g.reduce((s,u)=>s+u.hp/u.max,0);
     return score(rosters[0])>score(rosters[1])?'승리':'패배'
    }

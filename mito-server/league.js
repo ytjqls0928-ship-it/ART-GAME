@@ -212,6 +212,11 @@ function exhibition(room, g, s, left, claim) {
       t.rank = [...t.seats].sort(
         (a, b) => t.answers[a][0] - t.answers[b][0] || t.answers[a][1] - t.answers[b][1],
       );
+      t.reviewUntil = now + Dream.reviewMs;
+    }
+    if (now < t.reviewUntil) {
+      pending = true;
+      continue;
     }
     if (pending) continue;
     for (const k of t.rank) {
@@ -260,6 +265,10 @@ function exhibition(room, g, s, left, claim) {
   if (!group) return phase('entry');
   const { start, join, seats, rank, answers, question, order, turn, until } = group;
   if (!start) return phase('join', join, { count: seats.length });
+  if (now < group.reviewUntil)
+    return phase('review', group.reviewUntil, {
+      result: ['correct', 'wrong', 'timeout'][answers[key][0]], question,
+    });
   if (rank.length)
     return phase(turn === key ? 'turn' : 'queue', until, {
       rank: rank.indexOf(key) + 1,

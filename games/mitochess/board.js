@@ -637,6 +637,7 @@ function submitQuiz(answer){
  if(!show||!needsExhibition()||show.phase!=='question'||quest.answering||me.ended)return;
  if(channel.solo){
   Dream.soloAnswer(show,answer,performance.now(),players().filter(q=>q.bot&&living(q)).length);
+  show.phase='review';show.until=performance.now()+Dream.reviewMs;
   exhibitPopup();return
  }
  const current=quest;
@@ -663,6 +664,7 @@ function setClock(){
  const s=quest.exhibition;
  if(!s||s.round!==round)return;
  const ms=s.until-performance.now(),start=s.phase==='start';
+ if(s.phase==='review'&&ms<=0&&channel.solo){s.phase='turn';s.until=Infinity;exhibitPopup();return}
  if(start&&ms<=15000){s.phase='question';quizPanel(s);return}
  if(channel.solo&&s.phase==='question'&&ms<=0){submitQuiz(-1);return}
  const remaining=start?ms-15000:ms;
@@ -676,6 +678,13 @@ function exhibitPopup(note=''){
  if(!show||show.round!==round)return;
  quest.shown=round;
  if(!show.phase||show.phase==='entry')enterQuiz();
+ if(show.phase==='review'){
+  const [prompt,answer]=Dream.questions[show.question];
+  const label=show.result==='correct'?'맞았어요!':show.result==='wrong'?'오답이에요':'시간이 끝났어요';
+  page('<article class="exhibitPage answerReview" role="status"><small>'+label+'</small><h3>'+prompt+'</h3>'+
+   '<strong>정답 · '+answer+'</strong><p>잠시 후 미술가를 선택해요 · <b data-clock></b></p></article>');
+  setClock();return
+ }
  if(!['turn','queue'].includes(show.phase))return quizPanel(show);
  const turn=canPick(show);
  const copy=me.technique==='copy'&&Dream.status(me.units).active;
@@ -807,7 +816,7 @@ const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,
 const {starter,drawArtist,stockRules,odds,shopWeights,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
 const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
 const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
-const req=[0,2,2,4,6,10,24,40,56,84,0];
+const req=[0,2,2,4,6,16,24,40,56,84,0];
 const maxLife=100;
 function defeatDamage(r,survivors){
  const stage=Math.ceil(r/perStage);
@@ -819,7 +828,7 @@ const income=n=>7+[10,30,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;
 const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
 function resetQuest(){
- quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],stars:new Set(),heal:0,hits:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
+ quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
 }
 function logEvent(text){quest.log.unshift(label(round)+' · '+text);quest.log.length=Math.min(12,quest.log.length)}
 function goals(){
@@ -847,13 +856,14 @@ function unlock(){
  return [gain?'화해의 징표 +'+gain+'개 · 왼쪽 화해 버튼을 눌러요':'',news.length?news.join(' · ')+' 해금 · 조건 충족 시 다음 라운드 보장':''].filter(Boolean).join('　')
 }
 const availableCard=i=>!locks.includes(i)||quest.open.has(i);
+const shopEligible=id=>availableCard(id)&&!quest.completed.has(id);
 function inventoryPage(){
  const left=stock(),row=weights(left);
  const groups=pools.map((ids,t)=>{
-  const total=ids.reduce((s,id)=>s+(availableCard(id)?left[id]:0),0);
+  const total=ids.reduce((s,id)=>s+(shopEligible(id)?left[id]:0),0);
   return '<h4>'+ (t+1)+'포인트 · 미술가당 '+stockRules.limits[t]+'장</h4>'+ids.map(id=>{
    const chance=total?row[t]*left[id]/total:0;
-   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(availableCard(id)?chance.toFixed(2)+'%':'잠김')+'</em></button>'
+   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)?chance.toFixed(2)+'%':'잠김')+'</em></button>'
   }).join('')
  }).join('');
  page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / 4</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 반환돼요. 확률은 현재 일반 추첨 첫 칸 기준이에요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
@@ -897,7 +907,7 @@ function patron(g){
 }
 
 function weights(left=stock()){
- const available=pools.map(ids=>ids.some(id=>availableCard(id)&&left[id]>0));
+ const available=pools.map(ids=>ids.some(id=>shopEligible(id)&&left[id]>0));
  return shopWeights(me.level,available)
 }
 const oddsPercent=w=>Number(w.toFixed(1))+'%';
@@ -928,14 +938,14 @@ function roll(nextRound=false){
   let id;
   if(nextRound){
    // Keep a guaranteed unlock queued if this level cannot roll its cost yet.
-   const index=quest.queue.findIndex(k=>me.level>=minLevel(k)&&left[k]>0);
+   const index=quest.queue.findIndex(k=>shopEligible(k)&&me.level>=minLevel(k)&&left[k]>0);
    if(index>=0)id=quest.queue.splice(index,1)[0]
   }
   if(id==null){
    let n=Math.random()*100;
    const row=weights(left),tier=row.findIndex(w=>(n-=w)<0);
    if(tier<0)return null;
-   id=drawArtist(pools[tier].filter(availableCard),left,me.level)
+   id=drawArtist(pools[tier].filter(shopEligible),left,me.level)
   }
   left[id]--;return id
  })
@@ -1421,12 +1431,21 @@ function workAction(d){
  gear=id;book.close();draw(Studio.all[id].name+' · 장착할 화가를 누르세요')
 }
 
+function synergyGrade(t,g,n){
+ if(t==='신인상주의'&&!pact(g).pair)return '';
+ const steps=thresholds(t),tier=steps.filter(k=>n>=k).length;
+ if(!tier||!value(t,n))return '';
+ if(steps.length===1)return steps[0]===1?'활성':'금';
+ if(tier===steps.length)return steps.length>=4?'프리즘':'금';
+ if(steps[0]===1&&tier===1)return '활성';
+ return ['동','은','금'][Math.min(2,tier-1-Number(steps[0]===1))];
+}
 function tools(active,a){
  const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣'];
  const keys=Object.keys(effects);
  const row=t=>{
-  const i=keys.indexOf(t),n=count(active,t),lit=value(t,n)>0;
-  return '<button class="traitRow '+(lit?'lit':'')+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(lit?'활성':'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
+  const i=keys.indexOf(t),n=count(active,t),grade=synergyGrade(t,active,n),lit=!!grade;
+  return '<button class="traitRow '+(lit?'lit':'')+'" data-rank="'+grade+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(grade||'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
  };
  const available=keys.filter(t=>count(active,t)).sort((x,y)=>count(active,y)-count(active,x));
  const main=available.filter(t=>schools.has(t)),sub=available.filter(t=>!schools.has(t));
@@ -1807,14 +1826,14 @@ function replaceSold(i){
  const left=stock(),id=shop[i];
  if(id==null)return;
  left[id]=0;
- const alt=drawArtist(pools[cost(id)-1].filter(availableCard),left,me.level);
+ const alt=drawArtist(pools[cost(id)-1].filter(shopEligible),left,me.level);
  if(alt==null)return say('이 등급의 카드가 모두 소진됐어요. 물감은 그대로예요.');
  shop[i]=alt;
  draw('마지막 장이 팔려 같은 등급 카드로 교체했어요. 물감은 그대로예요.')
 }
 async function buy(i){
  const id=shop[i],link=channel;
- if(id==null||orderPending(i)||me.ended)return;
+ if(id==null||quest.completed.has(id)||orderPending(i)||me.ended)return;
  if(stock()[id]<=0)return replaceSold(i);
  if(spendable()<cost(id))return say('물감이 부족해요');
  const order={shop,i,id};
@@ -1823,8 +1842,9 @@ async function buy(i){
   await sync(false,id,ok=>{
    if(me.ended)return;
    if(!ok)return order.shop===shop?replaceSold(i):say('마지막 장을 다른 참가자가 구입했어요.');
+   if(quest.completed.has(id))return;
    if(paint<cost(id))return say('물감이 부족해요');
-   const msg=receive(id);
+   const msg=receive(id,order);
    if(!msg)return say('대기석이 가득 찼어요');
    // A reroll or the next round can replace the shop while the claim is in flight.
    paint-=cost(id);order.shop[i]=null;clear();draw(msg)
@@ -1837,7 +1857,7 @@ async function buy(i){
   }
  }
 }
-function receive(id){
+function receive(id,purchase=null){
  const a=me.units,slot=a.indexOf(null,28);
  if(slot<0&&a.filter(u=>u?.id===id&&u.star===1).length<2)return '';
  a[slot<0?37:slot]=unit(id);
@@ -1849,6 +1869,18 @@ function receive(id){
  msg=names[id]+' ★'.repeat(1)+' '+first.star+'레벨 합성 완료'+(battle?' · 다음 전투부터 적용':'')
  }
  a.length=37;
+ if(a.some(u=>u?.id===id&&u.star===3)&&!quest.completed.has(id)){
+  quest.completed.add(id);
+  quest.queue=quest.queue.filter(k=>k!==id);
+  // Replace remaining copies immediately, including a roll made during a purchase.
+  const left=stock(),pool=pools[cost(id)-1].filter(shopEligible);
+  shop.forEach((k,i)=>{
+   if(k!==id||purchase?.shop===shop&&purchase.i===i)return;
+   const next=drawArtist(pool,left,me.level);
+   shop[i]=next??null;
+   if(next!=null)left[next]--;
+  })
+ }
  if(selected>=0&&!a[selected])clear();
  return msg
 }

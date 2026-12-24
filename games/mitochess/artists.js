@@ -348,6 +348,8 @@ function balanced(units,i){
  const start=i-i%7;
  return i<28&&neo(units[i])&&units.slice(start,start+7).some(v=>neo(v)&&v.id!==units[i].id)
 }
+// Three-star base growth by cost. Flat equipment bonuses are applied afterwards.
+const threeStarScale=[0,2.35,3,3.4,5.5,8];
 function stats(u,g,owner,slot,amount=owner.paint){
  if(u.monster)return {hp:48,max:48,atk:11,crit:0,first:0,extra:0,res:0,heal:0,execute:0};
  const p=painters[u.id],bonus=t=>p.tags.includes(t)?value(t,count(g,t)):0,buff=t=>bonus(t)/100;
@@ -364,16 +366,17 @@ function stats(u,g,owner,slot,amount=owner.paint){
  const {excess,overlap}=defense(u.id,g);
  const equip=Studio.bonuses(u);
  equip.speed+=muse.speed/100;
- const baseAtk=p.baseAtk+(u.star-1)*(u.id===6?workshop.growth:p.baseAtk);
- const max=Math.round((p.baseHp*u.star+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
+ const scale=u.star===3?threeStarScale[p.c]:u.star;
+ const baseAtk=Math.round(p.baseAtk+(scale-1)*(u.id===6?workshop.growth:p.baseAtk));
+ const max=Math.round((p.baseHp*scale+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
  return {
-  prints,printRatio:pop.power[prints]/100,
+  pinnacle:p.c===5&&u.star===3,prints,printRatio:pop.power[prints]/100,
   dream:buff('초현실주의'),flow:u.id===surreal.masson,markDream:u.id===surreal.magritte,melting:u.id===surreal.dali,
   phantom:owner.technique==='auto'&&p.tags.includes('초현실주의')&&count(g,'초현실주의')>=3,
   equip,max,hp:max,atk:(baseAtk+equip.atk+(u.gear===0?10:u.gear===2?5:0))*(1+sum('공격력')+shared/100+muse.atk/100),
   first:sum('첫 공격 피해')+(equip.opening||0),crit:Math.min(1,equip.crit+sum('치명타 확률')+rococo(g,amount,p.tags[0]==='로코코')/100),
   extra:extraChance(u.id,g),
-  echoPower:impression?p.baseAtk*u.star*impressionRules.power/100:undefined,
+  echoPower:impression?p.baseAtk*scale*impressionRules.power/100:undefined,
   tank,res:sum('피해 감소')-overlap/100+(paired ? .06 : 0)+(buff('낭만주의')&&count(g,'낭만주의')>=4 ? .2 : 0)+(tank?.res||0),
   passion:buff('낭만주의'),pierce,third:u.id===42 ? .4 : pierce>=.6 ? .5 : pierce>=.4 ? .3 : 0,
   execute:buff('해부학'),heal:buff('르네상스')?recovery(g):0,

@@ -104,5 +104,5 @@ const Dream=(()=>{
    left[Math.floor(random()*left.length)].taken=true
   }
  }
- return {questions,quizOrder,soloStart,soloAnswer,styles,gearNames,gearEffects,status,change,exhibition,exclusions}
+ return {reviewMs:3500,questions,quizOrder,soloStart,soloAnswer,styles,gearNames,gearEffects,status,change,exhibition,exclusions}
 })();
