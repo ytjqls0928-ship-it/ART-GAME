@@ -461,10 +461,10 @@ function partners(t){
  return '<h4>다른 사조와 공유하는 서브 시너지</h4>'+links.join('')
 }
 function example(i){
- const [name,ids,desc]=builds[i],g=ids.map(unit);
+ const [name,ids,desc,story]=builds[i],g=ids.map(unit);
  if(plans[name])return combatPlan(name);
  const tags=Object.keys(effects).filter(t=>value(t,count(g,t)));
- page('<small>8인 편성 예시 · 모두 1성 기준</small><h2>'+name+'</h2><p>'+desc+'</p>'+(i>=3?badge(name,g)+'<p>'+effects[name][2]+'</p>'+partners(name):'')+'<h4>활성 조합</h4>'+tags.map(t=>t+' '+measure(t,count(g,t))).join('　')+'<h4>추천 미술가</h4>'+cards(ids)+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
+ page('<small>8인 편성 예시 · 모두 1성 기준</small><h2>'+name+'</h2><h4>미술사 이야기</h4><p>'+story.learn+'</p><p>🔍 '+story.look+'</p><h4>운영 방법</h4><p>'+desc+'</p>'+(i>=3?badge(name,g)+'<p>'+effects[name][2]+'</p>'+partners(name):'')+'<h4>활성 조합</h4>'+tags.map(t=>t+' '+measure(t,count(g,t))).join('　')+'<h4>추천 미술가</h4>'+cards(ids)+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
 }
 function library(){
  const g=groupNow();
