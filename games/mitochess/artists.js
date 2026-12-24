@@ -361,7 +361,7 @@ function synergyGrade(t,g,n=count(g,t)){
 }
 
 // Only the strongest qualifying main movement applies to a multi-school artist.
-const mainRates={'동':12,'은':22,'금':45,'프리즘':80};
+const mainRates={'동':12,'은':22,'금':45,'프리즘':50};
 function mainRate(t,g){
  if(!schools.has(t))return 0;
  const grade=synergyGrade(t,g);
