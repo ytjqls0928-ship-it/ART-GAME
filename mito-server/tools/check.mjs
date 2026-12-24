@@ -21,6 +21,7 @@ console.log('인상1',JSON.stringify(A.synergyGrade('인상주의',[{id:0,star:1
 M.duel({units:G([40,39,37]),gifts:[],paint:0,level:3},{units:G([8,9]),gifts:[],paint:0,level:3},M.rng(1));
 for(const [n,ids] of A.builds){assert(!ids.includes(40));const g=ids.map(id=>({id,star:1,gear:-1}));console.log(n,[...new Set(g.flatMap(u=>sub(P[u.id])))].filter(t=>A.value(t,A.count(g,t))).map(t=>t+A.count(g,t)).join(' '))}
 assert.deepEqual([2,3,5].map(n=>A.value('야수주의',n)),[10,20,28]);
+assert.deepEqual([1,3,5,7,9].map(n=>A.value('르네상스',n)),[5,7,10,15,25]);
 for(const b of A.builds)if(!A.plans[b[0]])assert(b[3]?.learn&&b[3]?.look,b[0]+' 미술사 이야기');
 import fs from 'node:fs';import vm from 'node:vm';
 const B=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/bonds.js',import.meta.url),'utf8')+';Bonds',{Atelier:A});
