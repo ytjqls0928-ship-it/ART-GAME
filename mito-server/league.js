@@ -117,7 +117,7 @@ export function makeRoom(players, month) {
       },
     };
   });
-  const room = { games, season: month, ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
+  const room = { games, season: month, draftSeed: token(), ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
   if (ranked && games[3].uid === null) {
     const ai = games[3];
     ai.ai = true;
@@ -140,7 +140,7 @@ function growAI(room, ai, r) {
     if (star) units[pos] = {...unit(id),star};
   }
   if (!units.some(Boolean)) units[3] = unit(left.findIndex(n => n > 0));
-  const gifts = Match.giftsFor({botId:0},r,Match.monthlyDraft(room.season,ai.state.seat));
+  const gifts = Match.giftsFor({botId:0},r,Match.monthlyDraft(room.draftSeed ?? room.season,ai.state.seat,!room.draftSeed));
   ai.state = {...ai.state, level, units, gifts, round:r, life:ai.life, pic:8, season:room.season};
 }
 
@@ -362,7 +362,7 @@ function fight(room, g, s, score) {
   );
   requireOk(r % 6 || g.collected.includes(r), '특별전 보상을 먼저 선택하세요.');
   s.season = room.season;
-  requireOk(Match.validDraft(s), '선택한 영감을 확인하세요.');
+  requireOk(Match.validDraft(s, room.draftSeed, !room.draftSeed), '선택한 영감을 확인하세요.');
   const ai = room.games.find(q => q.ai && live(q));
   if (ai) {
     while (ai.state.round <= Math.min(r, 2)) {

@@ -36,10 +36,10 @@ const Match=(()=>{
   }
   throw Error('simulation timeout')
  }
- // Monthly opponents and grade order are fixed. Keep individual card draws random.
- function monthlyDraft(month,seat){
-  const common=Muse.deal([month]);
-  const individual=Muse.deal([seat]);
+ // Share grades across the room while keeping individual draws stable.
+ function monthlyDraft(roomSeed,seat,legacy=false){
+  const common=Muse.deal([roomSeed],legacy);
+  const individual=Muse.deal([seat],legacy);
   return common.map((table,turn)=>{
    const cards=individual[turn][0].map((pair,j)=>{
     const tier=Math.floor(table[0][j][0]/24);
@@ -48,8 +48,8 @@ const Match=(()=>{
    return [cards,...table.slice(1)]
   })
  }
- function validDraft(p){
-  const plan=monthlyDraft(p.season,p.seat);
+ function validDraft(p,roomSeed=p.season,legacy=false){
+  const plan=monthlyDraft(roomSeed,p.seat,legacy);
   return p.gifts.length===[7,14,20].filter(x=>p.round>=x).length &&
     p.gifts.every((id,i)=>plan[i][0].flat().includes(id))
  }

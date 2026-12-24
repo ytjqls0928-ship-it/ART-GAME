@@ -716,7 +716,7 @@ const Muse=(()=>{
  }
  // All clients have the same sorted roster by 2-1. Shuffling once from the
  // match seats keeps grades and hands stable when peers redraw the board.
- function deal(seats){
+ function deal(seats,legacy=false){
   let seed=17;
   for(const c of seats.slice().sort().join('/'))seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0;
   function rand(){
@@ -737,7 +737,9 @@ const Muse=(()=>{
   const pools=types.map((_,k)=>shuffle(themes.flatMap((a,i)=>a[1]===k?[i]:[])));
   const rotation=types.map(()=>shuffle([0,1,2,3]));
   return [0,1,2].map(turn=>{
-   const tiers=turn===0?[0,0,0]:rand()<.5?[0,1,2]:[1,1,2];
+   // Preserve the original random sequence only for rooms open before the update.
+   const tiers=legacy?(turn===0?[0,0,0]:rand()<.5?[0,1,2]:[1,1,2])
+    :Array(3).fill(Math.floor(rand()*grades.length));
    const order=shuffle([0,1,2]);
    return [0,1,2,3].map(seat=>order.map((kind,j)=>{
     const at=2*((rotation[kind][turn]+seat)%4);

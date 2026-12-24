@@ -541,7 +541,7 @@ export class MitoSchool extends DurableObject {
         game.entering = false;
         game.seen = now;
         this.saveRoom(s.room, current);
-        return { key: game.key, first: game.first, season: current.season, ghostAI: current.games.some(q => q.ai) };
+        return { key: game.key, first: game.first, season: current.season, draftSeed: current.draftSeed, ghostAI: current.games.some(q => q.ai) };
       }
       this.leave(s);
     }

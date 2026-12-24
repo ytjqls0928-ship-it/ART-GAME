@@ -118,7 +118,7 @@ function seatPlan(){
  const token=seats.join('/');
  if(quest.seats!==token){
   quest.seats=token;
-  quest.deal=channel.ranked?Match.monthlyDraft(channel.season,mine):Muse.deal(seats);
+  quest.deal=channel.ranked?Match.monthlyDraft(channel.draftSeed??channel.season,mine,!channel.draftSeed):Muse.deal(seats);
   quest.seat=channel.ranked?0:seats.indexOf(mine)
  }
  return quest.deal
@@ -256,7 +256,7 @@ function showDraft(){
    '<button class="museSwap" data-swap="'+i+'" data-old="'+id+'" data-turn="'+stage+'" aria-label="'+c.name+(used?' 교체 완료':' 무료 교체')+'" '+(used?'disabled':'')+'>'+(used?'✓ 교체 완료':'↻　무료 교체')+'</button></div>'
  }).join('');
  book.innerHTML='<article class="museDraft" aria-labelledby="museTitle"><header><span>'+label(round)+' 라운드</span><h2 id="museTitle">예술적 영감</h2><span data-draft-clock role="timer"></span></header>'+
-  '<p>각 칸은 한 번만 교체할 수 있어요. 시간이 끝나면 첫 번째 카드를 선택해요.</p>'+
+  '<p>각 칸은 같은 등급으로 한 번만 교체할 수 있어요. 시간이 끝나면 첫 번째 카드를 선택해요.</p>'+
   '<div class="museGrid">'+cards+'</div><div class="museFoot" role="status">교체 전 카드는 다시 고를 수 없어요.　·　확인한 영감 '+(3+slots.filter(s=>s.next==null).length)+'/6</div></article>';
  if(!book.open)book.showModal();
  tickCountdown();book.scrollTop=0
@@ -288,7 +288,7 @@ function museGuide(t=0){
  const sections=Muse.types.map((type,k)=>'<h4>'+type+'</h4>'+Muse.cards.filter(c=>c.t===t&&c.kind===k).map(c=>
   '<div class="museEntry">'+museIcon(c)+'<div><b>'+c.name+'</b><br>'+c.text+'<small>'+c.learn+'</small></div></div>').join('')).join('');
  page('<article class="museGuide tier'+t+'"><small>MITOCHESS　 /　 영감 24종</small><h2>예술적 영감 도감</h2>'+
-  '<p>2-1은 모두 실버예요. 3-2와 4-2에는 같은 방의 모든 참가자가 같은 등급 구성으로 서로 다른 영감을 받아요. 경험치 보상은 이미 최고 레벨이면 같은 수의 물감으로 받아요.</p>'+
+  '<p>2-1, 3-2, 4-2마다 실버·골드·프리즘 중 한 등급을 무작위로 뽑아요. 같은 방은 모두 같은 등급을 받고 교체해도 등급이 유지돼요. 경험치 보상은 이미 최고 레벨이면 같은 수의 물감으로 받아요.</p>'+
   '<div class="museTabs">'+Muse.grades.map((s,i)=>'<button class="tier'+i+'" data-grade="'+i+'" aria-pressed="'+(i===t)+'">'+s+'</button>').join('')+'</div>'+
   sections+'<footer><button data-close>닫기</button></footer></article>')
 }
@@ -983,8 +983,8 @@ function gain(n){
  while(me.level<10&&xp>=req[me.level]){xp-=req[me.level];me.level++}
  if(me.level===10)xp=0;
 }
-function startRun(ranked,first,season){
- channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,orders:new Set()};
+function startRun(ranked,first,season,draftSeed){
+ channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,draftSeed,orders:new Set()};
  resetQuest();
  me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
  me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw();startPreparation()
@@ -1164,7 +1164,7 @@ async function begin(ranked){
   if(!ranked)info=await classroom('start',{ranked:false});
   clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
   $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'4인 랭크게임'):'AI 연습게임';
-  startRun(ranked,info.first,info.season);sync();
+  startRun(ranked,info.first,info.season,info.draftSeed);sync();
   timer=setInterval(()=>{if(!channel.waiting&&!me.ended)sync()},900)
  }catch(err){
   if(queue.open){queue.close();classroom('cancel').catch(()=>{})}
