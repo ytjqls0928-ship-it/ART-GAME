@@ -388,8 +388,9 @@ function progress(t,g){
 function deckLinks(){
  const recent=builds.map(([t],i)=>plans[t]?'<button class="deckLink" data-build="'+i+'" data-style="'+t+'"><b>'+t+'</b><span>'+plans[t].title+'</span></button>':'').join('');
  const other=builds.map(([t],i)=>plans[t]?'':'<button data-build="'+i+'">'+t+'</button>').join('');
- return '<div class="deckLinks">'+recent+other+'<button class="modernLink" data-tag="추상"><b>입체주의 · 추상</b><span>보상과 피카소 해금　›</span></button><button class="modernLink dadaLink" data-collection><b>다다이즘 · 뒤샹</b><span>퀴즈와 작품 교환　›</span></button></div>'
+ return '<div class="deckLinks">'+recent+other+'<button class="modernLink" data-tag="추상"><b>입체주의 · 추상</b><span>보상과 피카소 해금　›</span></button><button class="modernLink dadaLink" data-collection><b>다다이즘 · 뒤샹</b><span>퀴즈와 작품 교환　›</span></button>'+Bonds.link()+'</div>'
 }
+function bondAlbum(){page(Bonds.album(view?[]:groupNow(),quest))}
 function diagram(spots,g,t){
  const units=new Map(spots);
  const tiles=list(28,k=>{
@@ -801,6 +802,11 @@ book.onclick=e=>{
  if(d.tech!=null)return chooseStyle(d.tech);
  if(d.pick!=null){if(e.detail>1&&performance.now()<guardUntil)return;return takeExhibit(+d.pick)}
  if(d.collection!=null)return collectionPage();
+ if(d.bonds!=null){historyPages.length=0;return bondAlbum()}
+ if(d.bond!=null){
+  const top=book.scrollTop,html=Bonds.card(+d.bond,quest,ids=>cards(ids));
+  bondAlbum();book.scrollTop=top;rememberPage();page(html);return draw()
+ }
  if(d.trade!=null)return exchangeWorks(+d.trade);
  if(d.stock!=null)return inventoryPage();
  if(d.practice!=null&&!channel.ranked){paint+=10;book.close();draw();return}
@@ -1472,7 +1478,7 @@ function tools(active,a){
  const owner=players()[view];
  const style=styleOf(owner);
  const dreamRow=style?'<button class="traitRow dreamRow '+(Dream.status(active).active?'lit':'')+'" data-school="'+keys.indexOf('초현실주의')+'"><span>✧</span><b>'+style.name+'</b></button>':'';
- const traits=main.map(row).join('')+dreamRow+((owner.seals||pact(active).marked.size)?sealRow(active):'')+(sub.length?'<small class="divider">서브 시너지</small>'+sub.map(row).join(''):'');
+ const traits=main.map(row).join('')+dreamRow+((owner.seals||pact(active).marked.size)?sealRow(active):'')+(view?'':Bonds.row(active,quest))+(sub.length?'<small class="divider">서브 시너지</small>'+sub.map(row).join(''):'');
  const offset=$('#traitList')?.scrollTop||0;
  const items=view?'':studioRail();
  $('#tools').innerHTML='<div><button id="synergy">시너지</button><div id="traitList">'+traits+'</div></div><div class="studioRail">'+items+sealControls(active,owner)+'</div>';
@@ -1481,6 +1487,7 @@ function tools(active,a){
  if(drag?.hud&&allowDrag(drag))markChoices(drag);
 }
 $('#tools').addEventListener('click',e=>{
+ if(e.target.closest('[data-bonds]'))return bondAlbum();
  const btn=e.target.closest('[data-school],[data-accord]');
  if(!btn&&!e.target.closest('#synergy'))return;
  synergy();
