@@ -856,7 +856,7 @@ const income=n=>7+[10,30,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;
 const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
 function resetQuest(){
- quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
+ quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,realism:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
 }
 function logEvent(text){quest.log.unshift(label(round)+' · '+text);quest.log.length=Math.min(12,quest.log.length)}
 function goals(){
@@ -869,7 +869,8 @@ function goals(){
  28:[star(27),'드가 2성 달성'],
  42:[g.some(u=>u?.id===41)&&g.some(u=>u?.id===25),'시냐크와 피사로 함께 출전 · '+[41,25].filter(id=>g.some(u=>u?.id===id)).length+'/2명'],
  [fauveQuest.id]:[quest.bursts>=fauveQuest.bursts,'야수주의 '+fauveQuest.min+'명 이상 출전 시 원색 폭발 '+Math.min(quest.bursts,fauveQuest.bursts)+'/'+fauveQuest.bursts+'회'],
- 29:[quest.hits>=impressionRules.manetHits,'인상주의 추가 타격 '+Math.min(quest.hits,impressionRules.manetHits)+'/'+impressionRules.manetHits+'회'],
+ // Either movement can open Manet, but the two tallies are never added together.
+ 29:[quest.hits>=impressionRules.manetHits||quest.realism>=impressionRules.manetRealism,'인상주의 추가 타격 '+Math.min(quest.hits,impressionRules.manetHits)+'/'+impressionRules.manetHits+'회 또는 사실주의 추가 타격 '+Math.min(quest.realism,impressionRules.manetRealism)+'/'+impressionRules.manetRealism+'회 (합산 안 됨)'],
  30:[quest.rolls>=4,'Lv.4 이하 직접 새로고침 '+quest.rolls+'/4'+(me.level>4&&quest.rolls<4?' · 기회 종료':'')]
  }
 }
@@ -1068,7 +1069,7 @@ function advance(result,state){
   logEvent(note);result+=' · '+note
  }
  if(state.verdict?.ended||!me.life||round===last||!players().slice(1).some(living))return endRun(result,round);
- quest.heal+=state.heal;quest.hits+=state.hits;quest.bursts+=state.bursts||0;
+ quest.heal+=state.heal;quest.hits+=state.hits;quest.realism+=state.realism;quest.bursts+=state.bursts||0;
  const n=income(paint);paint+=n;logEvent('기본 7 · 이자 '+(n-7)+' · 총 +'+n);
  const winBonus=museEvent(result.includes('승리')?'win':result.includes('패배')?'loss':'draw');
  const ongoing=museEvent('round');
@@ -1672,7 +1673,7 @@ async function startBattle(automatic){
    return {el,side,pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
- const state=battle={verdict,fighters:teams.flat(),hits:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
+ const state=battle={verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  const tick=Combat.create(teams,{
  phantom(u,source){
@@ -1737,6 +1738,7 @@ async function startBattle(automatic){
  const tags=painters[from.id].tags;
  if(tags.includes('르네상스'))state.heal+=from.hp-hp+from.shared;
  if(from.impression&&from.double)state.hits++;
+ if(from.pierce&&from.third&&from.turns%3===0)state.realism++;
  if(from.burst&&state.fauveCount>=fauveQuest.min)state.bursts++;
  }
  }
