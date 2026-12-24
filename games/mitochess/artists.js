@@ -119,7 +119,7 @@ const surreal={
  magritte:names.indexOf('마그리트'),dali:names.indexOf('달리')
 };
 const effects={
- 르네상스:['활력',[15,20,25,27,35],'활력만큼 최대 체력이 늘어요. 기본 공격 후 3명부터 최대 체력의 1%, 5명부터 1.5%, 7명부터 2%, 9명부터 3%를 회복해요. '+healthNote],
+ 르네상스:['활력',[15,18,20,20,20],'활력만큼 최대 체력이 늘어요. 기본 공격 후 3명부터 최대 체력의 1%, 5명부터 1.5%, 7명부터 2%, 9명부터 3%를 회복해요. '+healthNote],
  인상주의:['추가 타격 확률',[15,25,35],`6명이면 최고 단계예요. 다른 특성을 합쳐 최대 ${impressionRules.cap}%, 기본 공격당 한 번만 발동해요. 추가 피해는 별 등급에 따른 기본 공격력의 ${impressionRules.power}%예요. 적의 피해 감소율을 무시하고 장비·공격력 보너스·치명타의 영향을 받지 않아요.`],
  후기인상주의:['공격력',[15,20],'세잔·고갱·고흐가 함께 있으면 징표가 켜져요. 왼쪽 화해 버튼을 누른 뒤 인상주의·신인상주의 화가를 눌러 장착하거나 회수해요. 원래 사조를 유지하며 세 화가와 같은 공격력 보너스를 받아요.'],
  바로크:['공격력',[10,20,30,45,65],'미술가마다 가장 높은 별만 더해요. 다섯 명 모두 3성이면 ★15에 도달해요.'],신고전주의:['피해 감소',[12,19],'전투 시작 때 같은 줄에 다른 신고전주의 미술가가 있으면 본인의 피해 감소가 6%p 더 올라요. 금빛 저울이 뜨면 균형이 완성된 거예요. 전투 중 이동해도 유지돼요.'],
@@ -368,6 +368,8 @@ const mainRates={'동':12,'은':22,'금':45,'프리즘':50};
 // Realism cannot field a fourth artist before Manet, so three already earn the silver rate.
 const realism={at:3,rate:mainRates['은'],full:4,life:15};
 function gradeRate(t,grade,n){
+ // Nine Renaissance artists all share the bonus, so their prism keeps the gold rate.
+ if(t==='르네상스'&&grade==='프리즘')return mainRates['금'];
  return t==='사실주의'&&n===realism.at?realism.rate:mainRates[grade]||0
 }
 function mainRate(t,g){
