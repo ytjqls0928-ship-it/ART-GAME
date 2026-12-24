@@ -718,7 +718,7 @@ function exhibitPopup(note=''){
  page('<article class="exhibitPage"><small>스테이지 '+round/perStage+'　 /　 특별전 · '+result+'</small>'+
   '<div class="quizHead"><h2>'+show.rank+'순위 · '+(turn?'지금 고르세요':'내 차례를 기다려요')+'</h2>'+(channel.solo?'':'<b data-clock></b>')+'</div>'+
   '<p>'+caption+'</p><div class="exhibitGrid">'+cards+'</div><p class="footnote" role="status">'+
-  (note||(!channel.solo&&turn?'시간이 지나면 왼쪽부터 자동 선택해요. ':'')+'재고나 자리가 부족한 카드는 물감으로 바꿔 드려요.')+'</p>'+
+  (note||(!channel.solo&&turn?'시간이 지나면 왼쪽부터 자동 선택해요. ':'')+'대기석이 꽉 차면 전장에 임시 배치해요. 재고 부족 시 물감으로 지급해요.')+'</p>'+
   (channel.solo?'<button class="postpone" data-close>먼저 배치하기</button>':'')+'</article>');
  setClock()
 }
@@ -726,7 +726,16 @@ function deliverExhibit({id,gear,count,amount}){
  if(!needsExhibition()||me.ended)return;
  me.collected=round;
  let got=0;
- for(let i=0;i<count;i++)if(receive(id))got++;
+ for(let i=0;i<count;i++){
+  if(!receive(id)){
+   // Keep normal instant merges, even with a full bench.
+   const pos=me.units.lastIndexOf(null,27);
+   if(pos<0)break;
+   const fits=me.units.slice(0,28).filter(Boolean).length<me.level;
+   me.units[pos]={...unit(id),temporary:fits?'open':'excess'}
+  }
+  got++
+ }
  const extra=(amount-got)*cost(id);
  paint+=extra;quest.gear[gear]++;
  const text='특별전 · '+names[id]+' '+got+'장 + '+Studio.all[gear].name+(extra?' · 대체 물감 +'+extra:'');
@@ -832,7 +841,7 @@ book.onclick=e=>{
 window.addEventListener('keydown',e=>{if(!board.hidden&&e.key==='Escape'){stopDrag();e.stopImmediatePropagation()}},true);
 $('#library').onclick=library;
 const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,3*perStage+2];
-const {starter,drawArtist,stockRules,odds,shopWeights,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
+const {starter,drawArtist,stockRules,odds,shopWeights,copies,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
 const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
 const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
 const req=[0,2,2,4,6,20,30,46,62,90,0];
@@ -1520,6 +1529,50 @@ function finish(result){
  if(result){if(result.includes('승리'))wins++;result=advance(result,state)}
  draw(result)
 }
+const resale=u=>cost(u.id)*copies(u);
+function sellUnit(i){
+ const sold=me.units[i];
+ Studio.transfer(quest.gear,sold);paint+=resale(sold);me.units[i]=null;
+ const lost=Dada.sold(quest.dada,me.units,sold.id);
+ if(lost){
+  quest.log=quest.log.filter(text=>!text.includes(' · 뒤샹 · '));
+  historyPages.length=0
+ }
+ return lost
+}
+function temporarySlots(){
+ const a=me.units,field=a.slice(0,28);
+ const slots=field.flatMap((u,i)=>u?.temporary==='excess'?[i]:[]);
+ const excess=Math.max(0,field.filter(Boolean).length-me.level);
+ // A sale, merge or level-up can make a temporary artist a legal starter.
+
+ for(const i of slots.slice(excess))delete a[i].temporary;
+ return slots.slice(0,excess)
+}
+function settleExhibit(automatic){
+ const a=me.units;
+ const slots=temporarySlots();
+ const bench=a.flatMap((u,i)=>i>=28&&u?[i]:[]);
+ const needed=slots.length-(9-bench.length);
+ if(needed>0&&!automatic){
+  say('대기석이나 빨간 칸의 캐릭터를 '+needed+'명 판매하세요');return false
+ }
+ for(const u of a)if(u?.temporary==='open')delete u.temporary;
+ const sold=[];
+ for(let n=0;n<needed;n++){
+  const [i]=bench.splice(Math.floor(Math.random()*bench.length),1);
+  sold.push(names[a[i].id]+' +'+resale(a[i]));sellUnit(i)
+ }
+ for(const i of slots){
+  const u=a[i];delete u.temporary;delete u.seal;
+  a[a.indexOf(null,28)]=u;a[i]=null
+ }
+ if(sold.length){
+  const text='대기석 자동 판매 · '+sold.join(', ');
+  logEvent(text);say(text)
+ }
+ return true
+}
 function fillFormation(){
  const a=me.units;
  let spaces=me.level-a.slice(0,28).filter(Boolean).length;
@@ -1548,6 +1601,9 @@ async function startBattle(automatic){
  let rival=opponent(players());
  if(!me.units.some(Boolean))return say('출전할 미술가가 없어요');
  if(!channel.ranked&&!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
+ if(book.open)return;
+ if(channel.orders.size)return say('카드 구매가 끝나면 시작하세요.');
+ if(!settleExhibit(automatic))return;
  hidePeek();clear();
  const added=fillFormation();
  if(automatic&&!me.technique&&Dream.status(me.units).ready)chooseStyle('auto');
@@ -1819,9 +1875,12 @@ function move(i){
  if(selected<0){if(!a[i])return say('먼저 미술가를 선택하세요');selected=i;return draw()}
  const copy=a.slice();[copy[i],copy[selected]]=[copy[selected],copy[i]];
  const field=copy.slice(0,28).filter(Boolean);
- if(field.length>me.level)return say('배치 한도에 도달했어요. 경험치를 구매하세요');
+ if(field.length>Math.max(me.level,a.slice(0,28).filter(Boolean).length))return say('배치 한도에 도달했어요. 경험치를 구매하세요');
 
+ if(field.length>me.level&&field.filter(u=>u.temporary==='excess').length<field.length-me.level)
+  return say('빈 대기석으로 옮겨 주세요');
  let returned=false;
+ for(const j of [selected,i])if(copy[j]&&(j>=28||copy[j].temporary==='open'))delete copy[j].temporary;
  for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
  me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
 }
@@ -1898,6 +1957,7 @@ function receive(id,purchase=null){
  return msg
 }
 function draw(msg){
+ const pending=temporarySlots();
  const news=unlock();if(news)msg=news;
  if(!battle&&!me.ended)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
@@ -1911,6 +1971,13 @@ function draw(msg){
  if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(enemy.units[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
  if(!battle){
   markBalance(field,a,enemy.units);
+  const warning=!view&&active.some(u=>u.temporary);
+  if(warning){
+   for(const [i,u] of a.entries())if(u?.temporary)field.querySelector('[data-slot="'+i+'"]').classList.add('temporary');
+   const sales=pending.length-a.slice(28).filter(u=>!u).length;
+   field.dataset.vacancy=!pending.length?'특별전 · 빈 전장 칸에 배치됨':sales>0?'빨간 칸 정리 · 시간 종료 시 대기석 무작위 '+sales+'명 자동 판매':'빨간 칸 → 대기석 이동'
+  }
+  field.classList.toggle('overLimit',!!warning);
   prepClock.lastChild.dataset.slots=field.dataset.vacancy||'';
   field.append(prepClock)
  }
@@ -1929,7 +1996,7 @@ function draw(msg){
  const loseWorks=!view&&selected>=0&&Dada.lastCopy(a,selected)&&quest.dada.records.length>0;
  const sale=$('#sell');
  sale.classList.toggle('lastDuchamp',loseWorks);
- sale.textContent=selected<0?'선택 후 판매':'판매 +'+cost(a[selected].id);
+ sale.textContent=selected<0?'선택 후 판매':'판매 +'+resale(a[selected]);
  sale.title=loseWorks?'마지막 뒤샹을 팔면 작품과 퀴즈 기록이 사라져요.':'';
  if(loseWorks){
   const warning=document.createElement('small');
@@ -1991,12 +2058,7 @@ board.addEventListener('click',e=>{
   const sold=me.units[selected];
   if(!sold||battle&&selected<28)return;
   if(me.units.filter(Boolean).length===1)return say('자동 출전을 위해 다른 화가를 먼저 구매하세요.');
-  Studio.transfer(quest.gear,sold);paint+=cost(sold.id);me.units[selected]=null;
-  const lost=Dada.sold(quest.dada,me.units,sold.id);
-  if(lost){
-   quest.log=quest.log.filter(text=>!text.includes(' · 뒤샹 · '));
-   historyPages.length=0
-  }
+  const lost=sellUnit(selected);
   clear();draw(lost?'마지막 뒤샹 판매 · 작품과 퀴즈 기록 초기화':sold.seal?'판매 완료 · 징표 회수':'');sync();return
  }
  case 'refill':return ledger();

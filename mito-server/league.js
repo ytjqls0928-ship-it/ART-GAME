@@ -8,7 +8,7 @@ const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const int = (n, max, min = 0) => Number.isInteger(n) && n >= min && n <= max;
 const card = (id) => int(id, painters.length - 1);
 const pool = poolTools(painters, unit, [7, 14, 20], () => 1);
-function validate(input, g) {
+function validate(input, g, reward) {
   const {
     round,
     life,
@@ -40,9 +40,13 @@ function validate(input, g) {
       gifts.every((id) => int(id, Muse.cards.length - 1)) &&
       new Set(gifts).size === gifts.length,
   );
-  requireOk(
-    Array.isArray(units) && units.length === 37 && units.slice(0, 28).filter(Boolean).length <= level,
-  );
+  requireOk(Array.isArray(units) && units.length === 37);
+  const field = units.slice(0, 28).filter(Boolean);
+  const excess = field.length - level;
+  if (excess > 0) {
+    requireOk(reward && collected === round && excess <= reward.count &&
+      field.filter(u => u.id === reward.id).length >= excess);
+  }
   const marked = new Set();
   const pieces = units.map((u, i) => {
     if (u === null) return null;
@@ -428,7 +432,11 @@ export function play(room, g, action, d, score) {
     return {};
   }
   if (g.left) return { closed: true };
-  const s = validate(d.state, g);
+  // Only preparation sync may carry excess pieces from this seat's actual receipt.
+  const round = d.state?.round;
+  const reward = action === 'sync' && int(round, 30, 1) && round % 6 === 0 &&
+    room.shows[round]?.cards.find(c => c.owner === g.key.slice(0, 10))?.receipt;
+  const s = validate(d.state, g, reward);
   if (action === 'fight' && s.round === g.last) return g.result;
   if (g.finished && s.round !== g.last) return { closed: true };
   requireOk(!room.ranked || s.round === g.round || s.round === g.last, '라운드가 일치하지 않아요.', 409);

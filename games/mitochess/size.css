@@ -1354,3 +1354,10 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 #book .tagline[data-rank] :is(b,em,span),#book .progress[data-rank] :is(b,strong){color:inherit;text-shadow:none}
 #book .progress[data-rank] .steps span{background:#201b2c;color:#d9d5e2}
 #book .progress[data-rank] .steps .current{color:inherit;border-color:currentColor;background:transparent}
+
+/* Overflow from the exhibition stays visible on hover and selection. */
+#stage #field.overLimit button.temporary::before{background:#ffcbc5;opacity:1}
+#stage #field.overLimit button.temporary::after{inset:3px;background:radial-gradient(#a50c2a,#ff213e);opacity:1}
+#stage #field.overLimit button.temporary{filter:drop-shadow(0 0 5px #ff142f)}
+#stage #field.overLimit button.temporary.on::before{background:#ffec61}
+#stage #field.overLimit #prepClock b::before{color:#ffada8}
