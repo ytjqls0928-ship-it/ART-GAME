@@ -30,6 +30,7 @@ function availableStock(group){
   if(p.reserved!=null)left[p.reserved]-=p.reservedCount||1;
   for(const u of p.units)if(u)left[u.id]-=copies(u)
  }
+ painters.forEach((p,id)=>{if(p.retired)left[id]=0});
  return left
 }
 function weightedArtist(ids,left){
@@ -46,7 +47,7 @@ function drawArtist(ids,left,level,random=Math.random){
  return ids.find(id=>(n-=weight(id))<0)
 }
 function starter(random=Math.random){
- const pool=painters.flatMap((p,id)=>p.c===1?[id]:[]);
+ const pool=painters.flatMap((p,id)=>p.c===1&&!p.retired?[id]:[]);
  return pool[Math.floor(random()*pool.length)]
 }
 function botRoster(humans){

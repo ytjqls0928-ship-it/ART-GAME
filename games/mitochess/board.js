@@ -468,7 +468,7 @@ function example(i){
 }
 function library(){
  const g=groupNow();
- page('<small>MITOCHESS　/　'+label(round)+'라운드 · '+wins+'승</small><h2>덱과 특성</h2>'+deckLinks()+'<p>상점 표시 · 초록 + 새 특성 활성화 / 금색 ↑ 단계 상승 / ★ 구매 시 합성. 배치 효과는 기존 미술가를 유지할 때 기준이에요.</p><h4>예술적 영감</h4><button data-grade="0">영감 도감 · 24종</button>'+(gifts.length?'<br>'+gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+'<h4>현재 배치 · '+g.length+'명</h4>'+cards(g.map(u=>u.id))+'<h4>보유 특성</h4>'+[...new Set(g.flatMap(u=>painters[u.id].tags))].map(t=>badge(t,g)).join('')+'<h4>전체 미술가</h4>'+cards(painters.map((_,i)=>i)))
+ page('<small>MITOCHESS　/　'+label(round)+'라운드 · '+wins+'승</small><h2>덱과 특성</h2>'+deckLinks()+'<p>상점 표시 · 초록 + 새 특성 활성화 / 금색 ↑ 단계 상승 / ★ 구매 시 합성. 배치 효과는 기존 미술가를 유지할 때 기준이에요.</p><h4>예술적 영감</h4><button data-grade="0">영감 도감 · 24종</button>'+(gifts.length?'<br>'+gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+'<h4>현재 배치 · '+g.length+'명</h4>'+cards(g.map(u=>u.id))+'<h4>보유 특성</h4>'+[...new Set(g.flatMap(u=>painters[u.id].tags))].map(t=>badge(t,g)).join('')+'<h4>전체 미술가</h4>'+cards(painters.flatMap((p,i)=>p.retired?[]:[i])))
 }
 function info(i,back=false){
  const p=painters[i],g=groupNow();
@@ -850,7 +850,7 @@ function defeatDamage(r,survivors){
  const stage=Math.ceil(r/perStage);
  return stage+survivors*(stage>=3?2:1)
 }
-const pools=list(5,i=>painters.flatMap((p,j)=>p.c===i+1?[j]:[]));
+const pools=list(5,i=>painters.flatMap((p,j)=>p.c===i+1&&!p.retired?[j]:[]));
 let quest;
 const income=n=>7+[10,30,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;

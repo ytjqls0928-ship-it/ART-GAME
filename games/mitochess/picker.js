@@ -163,7 +163,7 @@ onkeydown=e=>{if(e.key==='Escape'&&!rules.open&&!picker.hidden)$('#exit').click(
 
 function exhibit(){
  const wall=$('#exhibits');wall.replaceChildren();
- for(const painter of Atelier.painters.filter(p=>p.tags[0]===$('#movement').value)){
+ for(const painter of Atelier.painters.filter(p=>!p.retired&&p.tags[0]===$('#movement').value)){
   const card=document.createElement('article'),name=document.createElement('strong'),note=document.createElement('p');
   name.textContent=painter.name;note.textContent=painter.note;
   card.append(name,note);wall.append(card)
@@ -172,7 +172,7 @@ function exhibit(){
 }
 $('#visit').onclick=()=>{
  const menu=$('#movement');
- if(!menu.length)for(const tag of new Set(Atelier.painters.map(p=>p.tags[0])))menu.add(new Option(tag,tag));
+ if(!menu.length)for(const tag of new Set(Atelier.painters.filter(p=>!p.retired).map(p=>p.tags[0])))menu.add(new Option(tag,tag));
  exhibit();$('#collection').showModal()
 };
 $('#movement').onchange=exhibit;
