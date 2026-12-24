@@ -816,7 +816,7 @@ const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,
 const {starter,drawArtist,stockRules,odds,shopWeights,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
 const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
 const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
-const req=[0,2,2,4,6,16,24,40,56,84,0];
+const req=[0,2,2,4,6,20,24,40,56,84,0];
 const maxLife=100;
 function defeatDamage(r,survivors){
  const stage=Math.ceil(r/perStage);
