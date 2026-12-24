@@ -110,7 +110,7 @@ function settleArt(quest,damage,random=Math.random){
  quest.free+=grids.earned;
  return {items,free:grids.earned}
 }
-const impressionRules={cap:45,power:65,manetHits:40,manetRealism:40};
+const impressionRules={cap:45,power:65,manetHits:40,manetRealism:30};
 const workshop={share:25,guardAt:9,growth:23,healthLimit:35};
 const healthNote=`활력과 형태력의 합이 ${workshop.healthLimit}%를 넘으면 넘는 부분은 절반만 더해요.`;
 const guardNote='조각가와 공간구성을 함께 받으면 조각가로 줄인 뒤 남은 피해의 10%를 더 줄여요.';
