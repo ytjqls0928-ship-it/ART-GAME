@@ -1894,6 +1894,108 @@ function move(i){
  for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
  me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
 }
+// Dragging is a second way to call move(). Tapping a piece and then a tile still works.
+let carry=null,ignoreClick=0;
+const sameUnit=(u,d)=>!!u&&u.id===d.id&&u.star===d.star;
+const canCarry=d=>!board.hidden&&!book.open&&!view&&!me.ended&&!channel.starting&&d.round===round&&
+ !(battle&&d.from<28)&&sameUnit(me.units[d.from],d);
+function stopCarry(){
+ const d=carry;
+ if(!d)return;
+ carry=null;
+ cancelAnimationFrame(d.frame);
+ if(!d.ghost)return;
+ if(board.hasPointerCapture(d.pointer))board.releasePointerCapture(d.pointer);
+ d.ghost.remove();
+ board.classList.remove('carrying');
+ board.querySelectorAll('.lifted,.dropHere').forEach(el=>el.classList.remove('lifted','dropHere'))
+}
+function liftUnit(d){
+ hidePeek();
+ board.setPointerCapture(d.pointer);
+ if(selected>=0||gear>=0){clear();draw()}
+ board.classList.add('carrying');
+ const r=board.querySelector('[data-slot="'+d.from+'"]').getBoundingClientRect();
+ d.size=Math.max(40,Math.min(76,Math.min(r.width,r.height)));
+ const ghost=d.ghost=document.createElement('div');
+ ghost.id='unitCarry';ghost.setAttribute('aria-hidden','true');
+ ghost.innerHTML='<span class="unit">'+art(d.id)+'</span><b></b>';
+ ghost.style.width=ghost.style.height=d.size+'px';
+ $('#stage').append(ghost);
+ d.frame=requestAnimationFrame(trackCarry)
+}
+function trackCarry(){
+ if(!carry)return;
+ aimUnit();
+ if(carry)carry.frame=requestAnimationFrame(trackCarry)
+}
+// Another player's update can redraw every tile, so look the tiles up again on each frame.
+function aimUnit(){
+ const d=carry;
+ if(!canCarry(d))return stopCarry();
+ const slot=document.elementFromPoint(d.x,d.y)?.closest('#board button[data-slot]');
+ let to=slot?+slot.dataset.slot:null;
+ if(to===d.from||battle&&to<28)to=null;
+ const other=to==null?null:me.units[to];
+ const full=to!=null&&to<28&&d.from>=28&&!other&&me.units.slice(0,28).filter(Boolean).length>=me.level;
+ d.to=to;
+ const source=board.querySelector('[data-slot="'+d.from+'"]'),aim=to==null||full?null:slot;
+ for(const el of board.querySelectorAll('button.lifted,button.dropHere')){
+  if(el!==source)el.classList.remove('lifted');
+  if(el!==aim)el.classList.remove('dropHere')
+ }
+ source.classList.add('lifted');aim?.classList.add('dropHere');
+ const hint=full?'배치 한도 '+me.level+'명':other?names[other.id]+' ↔ 자리 바꾸기':to==null?'':to<28?'여기에 배치':'대기석으로';
+ const label=d.ghost.lastChild;
+ if(label.textContent!==hint)label.textContent=hint;
+ d.ghost.classList.toggle('blocked',full);
+ // Keep the piece above a fingertip. The tile under the finger is still the target.
+ const stage=$('#stage').getBoundingClientRect();
+ d.ghost.style.transform='translate('+(d.x-stage.left-d.size/2)+'px,'+(d.y-stage.top-d.size*(d.touch?1.15:.5))+'px)'
+}
+board.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button[data-slot]');
+ if(!b||carry||drag||!e.isPrimary||e.button!==0)return;
+ const from=+b.dataset.slot,u=me.units[from];
+ if(!u)return;
+ const d={pointer:e.pointerId,touch:e.pointerType==='touch',round,from,id:u.id,star:u.star,to:null,x:e.clientX,y:e.clientY};
+ if(canCarry(d))carry=d
+});
+board.addEventListener('pointermove',e=>{
+ const d=carry;
+ if(!d||d.pointer!==e.pointerId)return;
+ if(!canCarry(d))return stopCarry();
+ if(!d.ghost){
+  // A slightly shaky tap must stay a tap.
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.touch?9:5))return;
+  liftUnit(d)
+ }
+ d.x=e.clientX;d.y=e.clientY;
+ aimUnit()
+});
+window.addEventListener('pointerup',e=>{
+ const d=carry;
+ if(!d||d.pointer!==e.pointerId)return;
+ if(d.ghost){d.x=e.clientX;d.y=e.clientY;aimUnit();ignoreClick=performance.now()+80}
+ const ready=carry===d&&d.ghost&&d.to!=null;
+ stopCarry();
+ if(!ready)return;
+ const before=me.units;
+ clear();selected=d.from;move(d.to);
+ // move() explains a refusal and leaves the piece selected. A failed drop should not.
+ if(me.units===before){clear();draw()}
+});
+window.addEventListener('pointercancel',e=>{if(e.pointerId===carry?.pointer)stopCarry()});
+// A touch is first captured by the tile itself. Losing that one is part of a normal lift.
+board.addEventListener('lostpointercapture',e=>{if(e.target===board&&e.pointerId===carry?.pointer)stopCarry()});
+// Releasing a drag can also produce a click. It must not select the piece underneath.
+window.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<ignoreClick){ignoreClick=0;e.stopPropagation();e.preventDefault()}
+},true);
+board.addEventListener('contextmenu',e=>{if(carry||e.pointerType==='touch'&&e.target.closest('[data-slot][data-peek]'))e.preventDefault()});
+window.addEventListener('blur',stopCarry);
+window.addEventListener('pagehide',stopCarry);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCarry()});
 const orderPending=i=>[...channel.orders].some(o=>o.shop===shop&&o.i===i);
 const spendable=()=>paint-[...channel.orders].reduce((sum,o)=>sum+cost(o.id),0);
 function showOrders(){
