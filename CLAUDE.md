@@ -78,7 +78,8 @@ node mito-server/tools/sim.mjs 1 decks 8
 | 7dfd676 | 다음 상대 ⚔ 표시와 준비 중 상대 전투판 숨김(`board.js`의 `draw` 안 `revealed`·`foe`), 상대 이름표나 참가자 목록을 누르면 관전, 전투 시작 때 상대 말이 위에서 들어온 뒤 싸움 시작(`arrive`, 약 1초). 화면만 바뀌고 전투 계산과 서버는 그대로다. 되돌리면 `board.js`·`size.css` 버전을 새 숫자로 올린다 |
 | e6edb35 | 상대 말 입장 효과: 코스트 색 조명과 물감 튀김(`board.js`의 `landing`, `size.css`의 `.landing`). "효과 간소화"를 켜면 나오지 않는다. 되돌리면 `board.js`·`size.css` 버전을 새 숫자로 올린다 |
 | 0d69538 | 위의 조명·물감 효과(`landing`)를 불꽃 고리로 교체: `board.js`의 `ringShader`(WebGL로 계산, 그림 파일 없음)·`burnRing`·`arrive`, `size.css`의 `.fireRing`. 사용자는 여러 색이나 물감 붓질을 촌스럽다고 했고, 어두운 바닥에 한 가지 색으로 빛나는 회전 고리를 원했다. WebGL이 없으면 고리 없이 말만 나온다 |
-| 62f7751 | 영감 선택 시간 15 → 25초(`board.js`의 `timing.draft`). 전투가 최대 60초라 랭크의 배치 미전송 탈락 제한(`league.js`의 `deadlines`)도 90 → 100초로 늘렸다. 둘은 함께 바꾼다 |
+| 62f7751 | 영감 선택 시간 15 → 25초(`board.js`의 `timing.draft`). 전투가 최대 60초라 랭크의 배치 미전송 탈락 제한(`league.js`의 `deadlines`)도 90 → 100초로 늘렸다. 100초는 바로 아래 커밋이 대체했다 |
+| aebf720 | 랭크 배치 제한은 기본 90초이고, 영감 라운드(7·14·20)에만 영감 시간 25초를 따로 더한다(`league.js`의 `formationLimit`). `timing.draft`를 바꾸면 이 25초도 같이 바꾼다(`check.mjs`가 어긋남을 잡는다). 사용자 지침: 영감 시간과 이후 게임 시간은 별개로 한다 |
 
 957e40a와 187f3c4 두 커밋은 따로 되돌릴 수 있다. 되돌린 뒤에는 `index.html`에서 957e40a는 `artists.js`, 187f3c4는 `board.js` 버전을 새 숫자로 올린다.
 
