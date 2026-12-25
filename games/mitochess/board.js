@@ -1001,10 +1001,8 @@ function opponent(all,focus=all[view]){
  const r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
  if(r<=2)return Match.monster(r);
  if(channel.ranked){
-  const live=all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1);
+  const live=Match.order(all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1),r);
   if(live.length>1){
-   if(live.length===3)live.push(...live.splice(0,(r-3)%3));
-   else live.splice(1,0,live.splice(1+(r-3)%(live.length-1),1)[0]);
    const at=live.indexOf(focus);
    if(at>=0)return live[at^1]||live[0]
   }
@@ -1125,7 +1123,7 @@ function showQueue(info){
  $('#ghostReset').hidden=!voted;
  $('#ghostReset').textContent=info.vote==='no'?'거절 철회':'동의 철회';
  $('#ghostStatus').textContent=info.vote==='no'?'거절했어요. 철회하면 다시 선택할 수 있어요.':
-  info.declined?'학생 4인 대전을 기다리고 있어요.':voted?'동의했어요. 다른 학생의 선택을 기다려요.':'';
+  info.declined?'다른 학생이 더 오기를 기다리고 있어요.':voted?'동의했어요. 다른 학생의 선택을 기다려요.':'';
  for(const b of queue.querySelectorAll('#ghostOffer button'))b.disabled=false
 }
 for(const [id,vote] of [['ghostYes','yes'],['ghostNo','no'],['ghostReset','reset']]){
@@ -1170,7 +1168,7 @@ async function begin(ranked){
   }
   if(!ranked)info=await classroom('start',{ranked:false});
   clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
-  $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'4인 랭크게임'):'AI 연습게임';
+  $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'랭크게임'):'AI 연습게임';
   startRun(ranked,info.first,info.season,info.draftSeed);sync();
   // Prepare the arrival ring early, so the first fight does not stutter.
   setTimeout(()=>{if(!simpleEffects.checked)ringStage()},1200);
@@ -2201,6 +2199,7 @@ function draw(msg){
  }
  $('#bench').innerHTML=a.slice(28).map((u,i)=>slot(u,i+28)).join('');
  $('#rival').innerHTML=guests.slice(28).map(u=>slot(u,0,true)).join('');
+ $('#people').classList.toggle('crowd',all.length>4);
  $('#people').innerHTML='<h3>참가자</h3>'+all.map((q,i)=>'<button data-person="'+i+'" class="'+(i===view?'on':'')+'"><img alt=""><span></span></button>').join('')+'<small>캐릭터를 눌러 관전</small>';
  const foe=battle?.rival??channel.opponent??opponent(all,me),fighting=!!(battle||channel.opponent);
  all.forEach((q,i)=>{

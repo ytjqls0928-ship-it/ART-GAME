@@ -20,6 +20,22 @@ const Match=(()=>{
   const stage=Math.ceil(r/6);
   return stage+count*(stage>=3?2:1)
  }
+ // Neighbours in the returned list fight each other; a last odd player fights a copy of the first.
+ // The server and the "next opponent" mark both use this, so they cannot disagree.
+ function order(players,r){
+  const line=[...players],n=line.length;
+  if(n<2)return line;
+  if(n===3)line.push(...line.splice(0,(r-3)%3));
+  else if(n<=4)line.splice(1,0,line.splice(1+(r-3)%(n-1),1)[0]);
+  else{
+   // Round robin: everyone meets everyone else once before anybody meets twice.
+   if(n%2)line.push(null);
+   const [first,...rest]=line;rest.push(...rest.splice(0,(r-3)%rest.length));
+   const ring=[first,...rest],pairs=ring.slice(0,ring.length/2).map((p,i)=>[p,ring[ring.length-1-i]]);
+   return pairs.sort((a,b)=>a.includes(null)-b.includes(null)).flat().filter(Boolean)
+  }
+  return line
+ }
  function duel(a,b,random){
   const teams=[a,b].map((p,side)=>{
    const g=p.units.slice(0,28).filter(Boolean);
@@ -76,5 +92,5 @@ const Match=(()=>{
   }
   return {seed,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
  }
- return {pairing,validDraft,rng,monthlyDraft,giftsFor,monster,loss,duel,score}
+ return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,loss,duel,score}
 })();

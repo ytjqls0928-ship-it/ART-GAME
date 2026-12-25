@@ -33,7 +33,17 @@ assert.deepEqual([9,16,8,13,50].map(base),[[160,19],[168,21],[192,23],[216,30],[
 const lone=(id,star)=>{const u={id,star,gear:-1};return A.stats(u,[u],{units:[u],gifts:[],paint:0,level:8},0)};
 assert.deepEqual([1,2,3].map(s=>Math.round(lone(42,s).max)),[135,270,743]);
 // Inspiration time is added on top of the server's formation limit; both files must agree.
-const {formationLimit}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
+const {formationLimit,roomSizes,joinRoom,makeRoom}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
 const draftSeconds=+screen.match(/timing=\{[^}]*draft:(\d+)/)[1];
 for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0),'배치 제한 '+r);
+// Ranked rooms: nobody is left over from four students up, and rooms stay even.
+for(let n=4;n<=40;n++){const s=roomSizes(n);assert.equal(s.reduce((a,b)=>a+b),n);assert(Math.min(...s)>=4&&Math.max(...s)<=8&&s[0]-s.at(-1)<=1,'방 나누기 '+n);assert(n===8||Math.max(...s)<=7,'늦은 학생 자리 '+n)}
+assert.deepEqual([25,26,27].map(roomSizes),[[7,6,6,6],[7,7,6,6],[7,7,7,6]]);
+// Opponents: everyone meets everyone once per cycle; one extra player at odd counts, never the same one twice in a cycle.
+for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra={},cycle=n%2?n:n-1;
+ for(let r=3;r<3+cycle;r++){const o=M.order(ids,r);assert.deepEqual([...o].sort(),ids);for(let i=0;i+1<n;i+=2){const k=[o[i],o[i+1]].sort().join();met[k]=(met[k]||0)+1}if(n%2)extra[o.at(-1)]=1}
+ assert.equal(Object.keys(met).length,n*(n-1)/2,'상대 순환 '+n);assert(Object.values(met).every(x=>x===1));if(n%2)assert.equal(Object.keys(extra).length,n)}
+// Late students: free seat, monster rounds and the first minute only; never the same student twice.
+{const R=n=>makeRoom(Array.from({length:n},(_,i)=>({uid:i,nick:'s'+i})),'2026-12'),x=R(7);assert(!joinRoom(x,{uid:3,nick:'a'}));assert(joinRoom(x,{uid:9,nick:'a'}));assert.equal(x.games.length,8);assert(!joinRoom(x,{uid:10,nick:'b'}));
+ const y=R(6);y.games[0].round=3;assert(!joinRoom(y,{uid:9,nick:'a'}));const z=R(6);z.created-=61000;assert(!joinRoom(z,{uid:9,nick:'a'}));assert(!joinRoom(R(1),{uid:9,nick:'a'}))}
 console.log('OK');

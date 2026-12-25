@@ -1386,3 +1386,23 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 
 /* Arrival of the opponent: a burning ring on the far half */
 #stage .fireRing{position:absolute;z-index:2;left:0;top:-14%;width:100%;height:80%;pointer-events:none}
+
+/* Five to eight players: one short line each, or two rows of four on tall screens */
+#stage #people.crowd small{display:inline;margin-left:.35em}
+@media(min-aspect-ratio:1301/1000){
+ #stage #people.crowd{padding:.3cqw}
+ #stage #people.crowd h3{margin:0;font-size:1.05cqw;line-height:1.3}
+ #stage #people.crowd>small{display:none}
+ #stage #people.crowd button{width:100%;height:min(2.9cqw,5.5dvh);margin:.14cqw 0;padding:0 .2cqw}
+ #stage #people.crowd img{width:min(2.5cqw,5dvh);max-height:100%}
+ #stage #people.crowd span{max-width:none;font-size:max(9px,.95cqw);line-height:1.15}
+ #stage #people.crowd span small{display:block;margin:0;font-size:max(8px,.85cqw)}
+}
+@media(max-aspect-ratio:13/10){
+ #stage #people.crowd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px .5cqw;padding:2px .5cqw}
+ #stage #people.crowd h3,#stage #people.crowd>small{display:none}
+ #stage #people.crowd button{height:100%;min-height:0;padding:0 .4cqw;gap:.5cqw;overflow:hidden}
+ #stage #people.crowd img{width:auto;height:88%;max-width:24%}
+ #stage #people.crowd span{max-width:none;min-width:0;flex:1;font-size:clamp(8px,1.9cqw,15px);line-height:1.1}
+ #stage #people.crowd span small{display:block;margin:0;font-size:clamp(8px,1.7cqw,13px)}
+}

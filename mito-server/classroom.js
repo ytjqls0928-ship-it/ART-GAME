@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { activationDigest } from './setup.js';
-import { makeRoom, play, requireOk, token } from './league.js';
+import { joinRoom, makeRoom, play, requireOk, roomLimit, roomSizes, token } from './league.js';
 import { script } from './engine.gen.js';
 import { transmit } from './sheets.js';
 
@@ -507,17 +507,20 @@ export class MitoSchool extends DurableObject {
       if (o.members.every(m => m.vote === 'yes')) assign(o.members.map(m => byUid.get(m.uid)));
       else pending.push(o);
     }
-    // Prefer a human fourth player, first for groups that declined the AI.
+    // Prefer human players over the AI, first for groups that declined the AI.
     pending.sort((a,b) => Number(b.members.some(m => m.vote === 'no')) - Number(a.members.some(m => m.vote === 'no')));
     while (free.length && pending.length) {
       const group = pending.shift().members.map(m => byUid.get(m.uid));
-      assign([...group, free.shift()]);
+      assign([...group, ...free.splice(0, roomLimit - group.length)]);
+    }
+    if (free.some(p => p.uid === s.uid) && this.joinLate(s, now)) {
+      this.put('ghostOffers', pending);
+      return this.start(s, true);
     }
     const seconds = free.length ? Math.max(0, Math.ceil((free[0].queued + 30000 - now) / 1000)) : 0;
     if (!seconds) {
-      // Leave 6, 9 or 3 for triples instead of stranding one or two students.
-      while (free.length >= 4 && ![6, 9].includes(free.length)) assign(free.splice(0, 4));
-      while (free.length >= 3) {
+      for (const size of roomSizes(free.length)) assign(free.splice(0, size));
+      if (free.length === 3) {
         const members = free.splice(0, 3).map(({uid, queued}) => ({uid, queued, vote:null}));
         pending.push({id:token(), members});
       }
@@ -531,6 +534,17 @@ export class MitoSchool extends DurableObject {
       agreed:offer.members.filter(m => m.vote === 'yes').length,
       declined:offer.members.some(m => m.vote === 'no'),
     };
+  }
+  joinLate(s, now) {
+    const open = this.rows('SELECT id,data FROM rooms WHERE updated>?', now - 60000)
+      .map(({ id, data }) => ({ id, room: JSON.parse(data) }))
+      .sort((a, b) => a.room.games.length - b.room.games.length);
+    const found = open.find(({ room }) => joinRoom(room, { uid: s.uid, nick: s.nick }));
+    if (!found) return false;
+    this.saveRoom(found.id, found.room);
+    this.sql.exec('UPDATE sessions SET room=?,queued=NULL,pulse=NULL WHERE id=?', found.id, s.id);
+    s.room = found.id;
+    return true;
   }
   start(s, ranked, d = {}) {
     const now = Date.now();

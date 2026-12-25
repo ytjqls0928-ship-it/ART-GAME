@@ -83,10 +83,7 @@ function validate(input, g, reward) {
     ended,
   };
 }
-export function makeRoom(players, month) {
-  const ranked = players.length >= 3;
-  if (players.length === 3) players = [...players, {uid:null,nick:'👻 유령 AI'}];
-  const games = players.map(({ uid, nick }) => {
+function newGame({ uid, nick }) {
     const first = pool.starter(),
       key = token(),
       units = Array(37).fill(null);
@@ -120,8 +117,12 @@ export function makeRoom(players, month) {
         collected: 0,
       },
     };
-  });
-  const room = { games, season: month, draftSeed: token(), ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
+}
+export function makeRoom(players, month) {
+  const ranked = players.length >= 3;
+  if (players.length === 3) players = [...players, {uid:null,nick:'👻 유령 AI'}];
+  const games = players.map(newGame);
+  const room = { created: Date.now(), games, season: month, draftSeed: token(), ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
   if (ranked && games[3].uid === null) {
     const ai = games[3];
     ai.ai = true;
@@ -148,6 +149,26 @@ function growAI(room, ai, r) {
   ai.state = {...ai.state, level, units, gifts, round:r, life:ai.life, pic:8, season:room.season};
 }
 
+// Students split as evenly as possible: 27 become 7, 7, 7 and 6.
+// Rooms start with at most seven, so each keeps a free seat for a late student. Exactly eight share one room.
+export const roomLimit = 8;
+export function roomSizes(n) {
+  if (n < 4) return [];
+  const rooms = n === roomLimit ? 1 : Math.ceil(n / (roomLimit - 1));
+  return Array.from({ length: rooms }, (_, i) => Math.floor(n / rooms) + (i < n % rooms));
+}
+// A late student may take a free seat while everyone is still on the two monster rounds.
+export function joinRoom(room, player) {
+  if (!room.ranked || !(Date.now() - room.created < 60000) || room.games.length >= roomLimit) return false;
+  if (room.games.some((g) => g.uid === player.uid || g.round > 2) || !room.games.some((g) => !g.ai && live(g))) return false;
+  room.games.push(newGame(player));
+  room.late = true;
+  return true;
+}
+// Rooms above four hold two exhibitions side by side, so four cards still serve at most four players.
+const table = (room, g) => (room.games.length > 4 ? room.games.indexOf(g) % 2 : 0);
+const showKey = (room, g, r) => (table(room, g) ? r + 'b' : r);
+
 const live = (g) => !g.left && !g.finished && g.life > 0;
 function expire(room) {
   for (const g of room.games) if (!g.ai && Date.now() - g.seen > 60000) g.left = true;
@@ -163,17 +184,19 @@ function exhibition(room, g, s, left, claim) {
   const r = s.round,
     key = s.seat,
     now = Date.now();
-  let show = room.shows[r];
+  const at = showKey(room, g, r);
+  let show = room.shows[at];
   if (!show) {
+    const beside = room.shows[at === r ? r + 'b' : r]?.cards.map((c) => c.id) ?? [];
     const ids = shuffle(
       painters.flatMap((p, id) =>
-        left[id] > 0 && p.c <= Math.min(5, 1 + r / 6) && !Dream.exclusions.includes(id) ? [id] : [],
+        left[id] > 0 && p.c <= Math.min(5, 1 + r / 6) && !Dream.exclusions.includes(id) && !beside.includes(id) ? [id] : [],
       ),
     );
-    show = room.shows[r] = { cards: ids.slice(0, 4).map((id) => ({ id, gear: seed() % 8 })), groups: [] };
+    show = room.shows[at] = { cards: ids.slice(0, 4).map((id) => ({ id, gear: seed() % 8 })), groups: [] };
   }
   const { groups, cards } = show;
-  const active = new Set(room.games.filter((p) => !p.ai && live(p) && now - p.seen < 15000).map((p) => p.state.seat));
+  const active = new Set(room.games.filter((p) => !p.ai && live(p) && table(room, p) === table(room, g) && now - p.seen < 15000).map((p) => p.state.seat));
   active.add(key);
   const orderFor = (k) => cards.find((c) => c.owner === k);
   let group = groups.find((t) => t.seats.includes(key));
@@ -382,18 +405,16 @@ function fight(room, g, s, score) {
     return g.result;
   }
   g.ready ??= s;
-  const deadline = (room.deadlines[r] ??= Date.now() + formationLimit(r));
+  const deadline = (room.deadlines[r] ??= Date.now() + formationLimit(r) + (r === 3 && room.late ? 60000 : 0));
   const waiting = room.games.filter((q) => live(q) && q.ready?.round !== r);
   if (waiting.length && Date.now() < deadline)
     return { waiting: waiting.length, seconds: Math.ceil((deadline - Date.now()) / 1000) };
   for (const q of waiting) q.left = true;
-  const active = room.games.filter(live).sort((a, b) => (a.key < b.key ? -1 : 1));
+  const active = Match.order(room.games.filter(live).sort((a, b) => (a.key < b.key ? -1 : 1)), r);
   if (active.length < 2) {
     g.finished = true;
     return { closed: true };
   }
-  if (active.length === 3) active.push(...active.splice(0, (r - 3) % 3));
-  else active.splice(1, 0, active.splice(1 + ((r - 3) % (active.length - 1)), 1)[0]);
   const outcomes = [];
   for (let i = 0; i < active.length; i += 2) {
     const ghost = i + 1 === active.length,
@@ -439,7 +460,7 @@ export function play(room, g, action, d, score) {
   // Only preparation sync may carry excess pieces from this seat's actual receipt.
   const round = d.state?.round;
   const reward = action === 'sync' && int(round, 30, 1) && round % 6 === 0 &&
-    room.shows[round]?.cards.find(c => c.owner === g.key.slice(0, 10))?.receipt;
+    room.shows[showKey(room, g, round)]?.cards.find(c => c.owner === g.key.slice(0, 10))?.receipt;
   const s = validate(d.state, g, reward);
   if (action === 'fight' && s.round === g.last) return g.result;
   if (g.finished && s.round !== g.last) return { closed: true };
