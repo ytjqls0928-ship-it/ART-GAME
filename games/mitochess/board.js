@@ -1172,6 +1172,8 @@ async function begin(ranked){
   clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
   $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'4인 랭크게임'):'AI 연습게임';
   startRun(ranked,info.first,info.season,info.draftSeed);sync();
+  // Prepare the arrival ring early, so the first fight does not stutter.
+  setTimeout(()=>{if(!simpleEffects.checked)ringStage()},1200);
   timer=setInterval(()=>{if(!channel.waiting&&!me.ended)sync()},900)
  }catch(err){
   if(queue.open){queue.close();classroom('cancel').catch(()=>{})}
@@ -1785,31 +1787,96 @@ async function startBattle(automatic){
 
 };
 
-// Gallery light, then a splash of paint in the colour of the card's cost.
-const splash='<svg viewBox="-50 -50 100 100"><path d="M-20-6Q-31-19-14-17Q-9-31 1-18Q14-29 15-13Q32-13 20-1Q33 9 15 10Q13 25 2 15Q-10 27-13 12Q-32 13-20-6Z"/>'+
- [[-39,-22,4],[-24,-38,3],[7,-42,4.5],[34,-31,3],[43,-4,4],[33,27,5],[4,38,3.5],[-27,33,4.5],[-44,8,3]].map(([x,y,n])=>'<circle cx="'+x+'" cy="'+y+'" r="'+n+'"/>').join('')+'</svg>';
-function landing(u,delay,fall,height){
- const el=document.createElement('span');
- el.className='landing';el.setAttribute('aria-hidden','true');el.dataset.cost=painters[u.id].c;
- for(const k of ['left','top','width','height'])el.style[k]=u.el.style[k];
- el.style.setProperty('--wait',delay+'ms');el.style.setProperty('--land',delay+fall+'ms');el.style.setProperty('--beam',height+'px');
- el.innerHTML='<i></i><b></b>'+splash;
- u.el.parentElement.append(el);
- setTimeout(()=>el.remove(),delay+fall+900)
+// A burning ring turning on the darkened floor. All light is computed; no image files.
+const ringShader=`precision highp float;
+uniform vec2 size;uniform float t;
+float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+  mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+ vec2 p=(gl_FragCoord.xy/size-.5)*2.;p.y*=size.y/size.x/.42;
+ float open=1.-pow(1.-clamp(t/.32,0.,1.),3.),out_=smoothstep(.82,1.45,t);
+ float R=.5*open+.05*sin(clamp((t-.12)/.34,0.,1.)*3.1416)+.16*out_;
+ float r=length(p),d=r/max(R,.001);
+ float turn=t*2.6+1.5/(d+.35);vec2 dir=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*(p/max(r,.001));
+ // Low frequency around the circle and high across it stretches the noise into torn arcs.
+ float torn=noise(vec3(dir*1.9,d*4.6-t*2.2))*.62+noise(vec3(dir*4.6+7.,d*9.-t*3.))*.28+noise(vec3(dir*10.,d*17.))*.1;
+ float outer=torn-.505-4.5*(d-.95)*(d-.95)+.05*(1.-smoothstep(0.,.3,abs(d-.95)));
+ float thin=noise(vec3(dir*1.2+3.,d*24.-t*1.6))-.62-3.2*(d-.46)*(d-.46)-1.5*max(0.,.2-d);
+ float cut=out_*.42+(1.-open)*.25;outer-=cut;thin-=cut;
+ float aa=.018;
+ float core=max(smoothstep(-aa,aa,outer),smoothstep(-aa,aa*2.,thin)*.9);
+ float halo=exp(min(outer,0.)*8.5)*.72+exp(min(thin,0.)*10.)*.26;
+ float life=open*(1.-smoothstep(1.2,1.5,t));
+ vec3 light=vec3(1.,.36,.07)*halo+vec3(1.,.62,.2)*pow(halo,3.)*.8;
+ light+=vec3(1.,.42,.1)*exp(-d*d*1.5)*.2;
+ light=mix(light,vec3(1.,.9,.6),core)*life;
+ float shade=.86*(1.-smoothstep(.7,2.1,r/.5))*smoothstep(0.,.2,t)*(1.-smoothstep(.95,1.5,t));
+ shade=max(shade,core*life);
+ vec3 floor_=vec3(.055,.03,.09)*shade*(1.-core);
+ float edge=smoothstep(1.,.86,abs(gl_FragCoord.x/size.x-.5)*2.)*smoothstep(1.,.8,abs(gl_FragCoord.y/size.y-.5)*2.);
+ gl_FragColor=vec4(min(floor_+light,1.),clamp(max(shade,max(light.r,light.g)*.75),0.,1.))*edge;
+}`;
+let ring=null;
+function ringStage(){
+ if(ring&&!ring.gl.isContextLost())return ring;
+ const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+ if(!gl)return null;
+ const program=gl.createProgram();
+ for(const [kind,code] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[gl.FRAGMENT_SHADER,ringShader]]){
+  const part=gl.createShader(kind);gl.shaderSource(part,code);gl.compileShader(part);gl.attachShader(program,part)
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;
+ gl.useProgram(program);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const spot=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(spot);gl.vertexAttribPointer(spot,2,gl.FLOAT,false,0,0);
+ canvas.className='fireRing';canvas.setAttribute('aria-hidden','true');
+ return ring={canvas,gl,size:gl.getUniformLocation(program,'size'),t:gl.getUniformLocation(program,'t')}
 }
-// Visiting pieces fly in from beyond the top edge. Returns how long the fight must wait (ms).
+const ringTime=1500;
+function burnRing(field){
+ const stage=ringStage();
+ if(!stage)return;
+ const {canvas,gl}=stage;
+ field.append(canvas);
+ const sharp=Math.min(devicePixelRatio||1,1.5,900/Math.max(1,canvas.clientWidth));
+ canvas.width=Math.round(canvas.clientWidth*sharp);canvas.height=Math.round(canvas.clientHeight*sharp);
+ gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(stage.size,canvas.width,canvas.height);
+ // This animation is only the clock, so the ring and the pieces keep the same time.
+ const clock=canvas.animate([{opacity:1},{opacity:1}],{duration:ringTime,fill:'both'});
+ const run=()=>{
+  if(!canvas.isConnected||gl.isContextLost())return;
+  const now=clock.currentTime??ringTime;
+  if(now>=ringTime)return canvas.remove();
+  gl.uniform1f(stage.t,now/1000);gl.drawArrays(gl.TRIANGLES,0,3);
+  requestAnimationFrame(run)
+ };
+ run()
+}
+// The ring ignites on the far half and the pieces leap out of it. Returns the wait before the fight (ms).
 function arrive(guests){
- const top=$('#stage').getBoundingClientRect().top,calm=simpleEffects.checked;
- const flight=620,gap=Math.min(70,420/Math.max(1,guests.length));
- guests.forEach((u,i)=>{
-  const box=u.el.getBoundingClientRect(),from=top-box.bottom;
-  if(!calm)landing(u,i*gap,flight*.82,-from);
-  u.el.animate(calm?[{opacity:0},{opacity:1}]:[
-   {translate:'0 '+from+'px',opacity:0},{opacity:1,offset:.3},
-   {translate:'0 0',scale:'1',offset:.82},{scale:'1.08 .9',offset:.9},{translate:'0 0',scale:'1',opacity:1}
-  ],{duration:flight,delay:i*gap,easing:'ease-out',fill:'backwards'})
- });
- return flight+gap*Math.max(0,guests.length-1)+250
+ const field=$('#field');
+ if(simpleEffects.checked){
+  for(const u of guests)u.el.animate([{opacity:0},{opacity:1}],{duration:350,fill:'backwards'});
+  return 450
+ }
+ burnRing(field);
+ const area=field.getBoundingClientRect(),x=area.left+area.width/2,y=area.top+area.height*.26;
+ for(const u of guests){
+  const box=u.el.getBoundingClientRect(),ox=x-box.left-box.width/2,oy=y-box.top-box.height/2;
+  const lift=-area.height*.12;
+  u.el.animate([
+   {translate:ox+'px '+oy+'px',scale:'.2',opacity:0,filter:'brightness(3) sepia(.6)',easing:'cubic-bezier(.2,.7,.5,1)'},
+   {opacity:1,offset:.2},
+   {translate:ox*.4+'px '+(oy*.4+lift)+'px',scale:'1.06',filter:'brightness(1.7) sepia(.3)',offset:.5,easing:'cubic-bezier(.5,0,.8,.5)'},
+   {translate:'0 0',scale:'1.08 .9',filter:'brightness(1.15)',offset:.86,easing:'ease-out'},
+   {translate:'0 0',scale:'1',opacity:1,filter:'brightness(1)'}
+  ],{duration:540,delay:400+130*Math.min(1,Math.hypot(ox,oy)/area.width*2),fill:'backwards'})
+ }
+ return 1170
 }
 // Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
 const roleItems={
