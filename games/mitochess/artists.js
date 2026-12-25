@@ -2,6 +2,10 @@
 const Atelier=(()=>{
 // A change in shop tier need not raise a defender's damage.
 const baseAttackOverrides={미켈란젤로:21};
+// Base strength by cost (1 to 5), applied at every star level: expensive artists start stronger.
+const costPower=[{hp:1,atk:1},{hp:1.05,atk:1},{hp:1.2,atk:1.1},{hp:1.35,atk:1.2},{hp:1.6,atk:1.4}];
+// Three-star base growth by cost. Flat equipment bonuses are applied afterwards.
+const threeStarScale=[0,2.35,3,3.4,5.5,8];
 const painters=[
 '모네 1 마법사 인상주의 회화가 빛의표현|〈수련〉에서 수면에 비친 빛과 색을 살펴보세요.',
 '르누아르 2 수호요정 인상주의 회화가 빛의표현|〈물랭 드 라 갈레트의 무도회〉에서 나뭇잎 사이로 떨어지는 햇빛을 찾아보세요.',
@@ -69,8 +73,9 @@ const painters=[
 '키스해링 5 전사 팝아트 회화가 선의표현|키스 해링은 뉴욕 지하철역의 검은 광고판에 분필로 그림을 그렸어요. 인물 주변의 짧은 선은 어떤 움직임을 보여 주나요?'
 ].map(line=>{
  const [info,note]=line.split('|'),[name,c,role,...tags]=info.split(' ');
- const baseHp=role==='탱커'?(name==='브라크'?200:160):100;
- const baseAtk=baseAttackOverrides[name]??(17+2*Number(c));
+ const power=costPower[c-1];
+ const baseHp=Math.round((role==='탱커'?(name==='브라크'?200:160):100)*power.hp);
+ const baseAtk=Math.round((baseAttackOverrides[name]??(17+2*Number(c)))*power.atk);
  return {name:name==='페기구겐하임'?'페기 구겐하임':name==='키스해링'?'키스 해링':name,c:+c,baseAtk,baseHp,role,tags,note}
 });
 // Retired artists keep their index so saved boards stay readable, but never appear again.
@@ -111,7 +116,7 @@ function settleArt(quest,damage,random=Math.random){
  return {items,free:grids.earned}
 }
 const impressionRules={cap:45,power:65,manetHits:40,manetRealism:30};
-const workshop={share:25,guardAt:9,growth:23,healthLimit:35};
+const workshop={share:25,guardAt:9,growth:32,healthLimit:35};
 const healthNote=`활력과 형태력의 합이 ${workshop.healthLimit}%를 넘으면 넘는 부분은 절반만 더해요.`;
 const guardNote='조각가와 공간구성을 함께 받으면 조각가로 줄인 뒤 남은 피해의 10%를 더 줄여요.';
 const surreal={
@@ -280,7 +285,7 @@ const signature={
  0:['수련','광역 기술에 맞은 적은 2초 동안 공격 속도가 10% 느려져요.'],
  1:['햇살의 축복','기술로 체력을 회복한 아군은 2초 동안 공격 속도가 10% 빨라져요.'],
  2:['섬세한 붓질','추가 타격이 나오면 다음 기본 공격의 치명타 확률이 10%p 올라요.'],
- 6:['정밀 설계',`별이 오를 때마다 기본 공격력이 ${workshop.growth}씩 올라요. 1성 27 · 2성 50 · 3성 73. 광역 기술의 피해도 이 공격력에 따라 달라져요.`],
+ 6:['정밀 설계',`별이 오를 때마다 기본 공격력이 ${workshop.growth}씩 올라요. 1성 ${painters[6].baseAtk} · 2성 ${painters[6].baseAtk+workshop.growth} · 3성 ${Math.round(painters[6].baseAtk+(threeStarScale[5]-1)*workshop.growth)}. 광역 기술의 피해도 이 공격력에 따라 달라져요.`],
  26:['강물의 반영','광역 기술이 같은 자리에 한 번 더 적중해 원래 위력의 35%만큼 피해를 줘요.'],
  27:['발레리나','근접 기본 공격을 25% 확률로 피하며 빈칸으로 한 칸 물러나요. 전투당 한 번만 성공해요.'],
  28:['모성','마나 20으로 시작해요. 다친 아군을 치유할 때 그 아군 최대 체력의 15%만큼 보호막도 줘요. 보호막은 더 큰 쪽만 남아요.'],
@@ -351,8 +356,6 @@ function balanced(units,i){
  const start=i-i%7;
  return i<28&&neo(units[i])&&units.slice(start,start+7).some(v=>neo(v)&&v.id!==units[i].id)
 }
-// Three-star base growth by cost. Flat equipment bonuses are applied afterwards.
-const threeStarScale=[0,2.35,3,3.4,5.5,8];
 function synergyGrade(t,g,n=count(g,t)){
  if(t==='신인상주의'&&!pact(g).pair)return '';
  const steps=thresholds(t),tier=steps.filter(k=>n>=k).length;
