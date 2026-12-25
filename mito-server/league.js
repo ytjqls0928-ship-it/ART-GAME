@@ -378,7 +378,7 @@ function fight(room, g, s, score) {
     return g.result;
   }
   g.ready ??= s;
-  const deadline = (room.deadlines[r] ??= Date.now() + 90000);
+  const deadline = (room.deadlines[r] ??= Date.now() + 100000);
   const waiting = room.games.filter((q) => live(q) && q.ready?.round !== r);
   if (waiting.length && Date.now() < deadline)
     return { waiting: waiting.length, seconds: Math.ceil((deadline - Date.now()) / 1000) };

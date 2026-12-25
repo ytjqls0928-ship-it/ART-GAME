@@ -178,7 +178,7 @@ const illustrations=[
 ];
 const museIcon=c=>'<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(c.base===23?4:2.3)+'"><path d="'+illustrations[c.base]+'"/></svg>';
 // All play timings are in seconds. The quiz and server disconnect limits are separate.
-const timing={combine:1.5,draft:15,prepare:30};
+const timing={combine:1.5,draft:25,prepare:30};
 for(const el of document.querySelectorAll('[data-seconds]'))el.textContent=timing[el.dataset.seconds]+'초';
 
 const prepClock=document.createElement('div');
