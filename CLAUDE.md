@@ -81,6 +81,7 @@ node mito-server/tools/sim.mjs 1 decks 8
 | 0d69538 | 위의 조명·물감 효과(`landing`)를 불꽃 고리로 교체: `board.js`의 `ringShader`(WebGL로 계산, 그림 파일 없음)·`burnRing`·`arrive`, `size.css`의 `.fireRing`. 사용자는 여러 색이나 물감 붓질을 촌스럽다고 했고, 어두운 바닥에 한 가지 색으로 빛나는 회전 고리를 원했다. WebGL이 없으면 고리 없이 말만 나온다 |
 | 62f7751 | 영감 선택 시간 15 → 25초(`board.js`의 `timing.draft`). 전투가 최대 60초라 랭크의 배치 미전송 탈락 제한(`league.js`의 `deadlines`)도 90 → 100초로 늘렸다. 100초는 바로 아래 커밋이 대체했다 |
 | aebf720 | 랭크 배치 제한은 기본 90초이고, 영감 라운드(7·14·20)에만 영감 시간 25초를 따로 더한다(`league.js`의 `formationLimit`). `timing.draft`를 바꾸면 이 25초도 같이 바꾼다(`check.mjs`가 어긋남을 잡는다). 사용자 지침: 영감 시간과 이후 게임 시간은 별개로 한다 |
+| a727507 | 관전 화면: 상대는 건너편(위쪽)에 실제 대결과 같은 칸으로, 내 말은 아래에 그대로 보인다(`draw`의 `enemy`·`guests`·`a`). 왼쪽은 "상대 시너지"이고 관전 중에는 배치를 바꿀 수 없다. 되돌리면 `board.js`·`size.css` 버전을 새 숫자로 올린다 |
 
 957e40a와 187f3c4 두 커밋은 따로 되돌릴 수 있다. 되돌린 뒤에는 `index.html`에서 957e40a는 `artists.js`, 187f3c4는 `board.js` 버전을 새 숫자로 올린다.
 
