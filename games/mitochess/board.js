@@ -2178,8 +2178,8 @@ function draw(msg){
  const news=unlock();if(news)msg=news;
  if(!battle&&!me.ended)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
- const all=players(),p=all[view],// Scouting keeps my pieces below and shows the other player across from me, as in the real fight.
-  enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=me.units,active=a.slice(0,28).filter(Boolean);
+ const all=players(),p=all[view],// Scouting shows only the other player, across from me as in the real fight. My own pieces stay on my board.
+  enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
  const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
@@ -2226,7 +2226,7 @@ function draw(msg){
   warning.textContent=(quest.dada.collection.length?'작품 '+quest.dada.collection.length+'점과 ':'')+'기록 삭제';
   sale.append(warning)
  }
- $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · 위쪽이 <b></b>의 배치, 아래쪽이 내 배치예요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
+ $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · <b></b>의 전투판이에요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
  levelPanel()+(dadaQuiz()||shop.map((id,i)=>id===null?'<button disabled>구매 완료</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
  $('#library').textContent='덱 도감 · '+label(p.round||round);
  if(!view){
