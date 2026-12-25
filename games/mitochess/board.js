@@ -1483,7 +1483,7 @@ function tools(active,a){
  const traits=main.map(row).join('')+dreamRow+((owner.seals||pact(active).marked.size)?sealRow(active):'')+(view?'':Bonds.row(active,quest))+(sub.length?'<small class="divider">서브 시너지</small>'+sub.map(row).join(''):'');
  const offset=$('#traitList')?.scrollTop||0;
  const items=view?'':studioRail();
- $('#tools').innerHTML='<div><button id="synergy">시너지</button><div id="traitList">'+traits+'</div></div><div class="studioRail">'+items+sealControls(active,owner)+'</div>';
+ $('#tools').innerHTML='<div><button id="synergy">'+(view?'상대 시너지':'시너지')+'</button><div id="traitList">'+traits+'</div></div><div class="studioRail">'+items+sealControls(active,owner)+'</div>';
  $('#traitList').scrollTop=offset;
  if(channel.starting)lockNonItemTools(true);
  if(drag?.hud&&allowDrag(drag))markChoices(drag);
@@ -1530,8 +1530,7 @@ function meter(p,enemy,scout){
  showSide('home',p);showSide('away',enemy);
  // Before the fight only the name is shown; tapping it opens that player's board.
  const plate=$('#awayPlayer'),next=scout>0&&!view;
- plate.hidden=$('#awayInk').hidden=!!view;
- if(scout>0)$('#awayInk').hidden=true;
+ $('#awayInk').hidden=scout>0;
  plate.classList.toggle('next',next);
  plate.onclick=next?e=>{if(!e.target.closest('button'))scoutBoard(scout)}:null;
  if(next){plate.querySelector('small').textContent='⚔ 다음 상대';plate.title=enemy.name+' · 눌러서 전투판 보기'}
@@ -1929,8 +1928,8 @@ board.addEventListener('click',e=>{
   hidePeek();lastTap={key,time:now};return
  }
  e.stopPropagation();hidePeek();
- const rival=battle?.rival??opponent(players());
- const g=enemy?rival.units.slice(0,28).filter(Boolean):groupNow();
+ const rival=battle?.rival??(view?players()[view]:opponent(players()));
+ const g=enemy?rival.units.slice(0,28).filter(Boolean):battle?.formation??me.units.slice(0,28).filter(Boolean);
  const reserve=!!b.closest('.rack');
  const p=painters[id],s=pact(g),stack=Atelier.defense(id,g);
  const role=p.role==='명사수'?'명사수 · 물리 딜러':p.role;
@@ -1942,7 +1941,7 @@ board.addEventListener('click',e=>{
   if(t==='즉흥'||t==='차가움'){
    const key=t==='즉흥'?'note':'grid',track=artTrack(key);
    const prize=t==='즉흥'?'♪ 장비':'▦ 무료권';
-   effect=enemy||view?prize:prize+(track.earned?' ×'+track.earned:'')+' · '+Math.floor(track.remainder)+'/'+modern[key]
+   effect=enemy?prize:prize+(track.earned?' ×'+track.earned:'')+' · '+Math.floor(track.remainder)+'/'+modern[key]
   }
   if(t==='인상주의'&&v){
    const chance=Atelier.extraChance(id,g);
@@ -1955,7 +1954,7 @@ board.addEventListener('click',e=>{
   if(t==='사실주의'&&n===4)effect+=' · 최대 체력 +15%';
   if(t==='예술후원가')effect='선물 지급';
   if(Dada.traits.includes(t))effect=effects[t][0];
-  if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:view?players()[view].paint:battle?.paint??paint,true)+'%p';
+  if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:battle?.paint??paint,true)+'%p';
   return '<div><span>'+t+'</span><strong class="'+(v?'active':'')+'">'+(v?effect:'대기 · '+n+'/'+next)+'</strong></div>'
  }).join('');
  const bonus=reserve?0:mainBonus(id,g);
@@ -1963,7 +1962,7 @@ board.addEventListener('click',e=>{
  if(b.querySelector('.pactSeal'))peek.insertAdjacentHTML('beforeend','<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>');
  const line=b.querySelector('.wornLine');
  if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">장착 · '+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
- peekTank(b,id,g,enemy?rival:players()[view],reserve);
+ peekTank(b,id,g,enemy?rival:me,reserve);
  peek.insertAdjacentHTML('beforeend',peekRecommendations(id));
  const tappedRect=b.getBoundingClientRect();if(selected===+b.dataset.slot){clear();draw()}
  peek.hidden=false;
@@ -2179,7 +2178,8 @@ function draw(msg){
  const news=unlock();if(news)msg=news;
  if(!battle&&!me.ended)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
- const all=players(),p=all[view],enemy=battle?.rival??channel.opponent??opponent(all),revealed=!!(battle||channel.opponent||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=p.units,active=a.slice(0,28).filter(Boolean);
+ const all=players(),p=all[view],// Scouting keeps my pieces below and shows the other player across from me, as in the real fight.
+  enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
  const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
@@ -2213,7 +2213,7 @@ function draw(msg){
    btn.title=(fighting?'대전 중':'다음 상대')+' · '+q.name;btn.setAttribute('aria-label',btn.title+' · 눌러서 전투판 보기')
   }
  });
- tools(battle?.formation??active,a);
+ tools(battle?.formation??(view?p.units.slice(0,28).filter(Boolean):active),p.units);
  updateDadaAction();
  $('#sell').disabled=!!view||selected<0;$('#refill').disabled=!!view;
  const loseWorks=!view&&selected>=0&&Dada.lastCopy(a,selected)&&quest.dada.records.length>0;
@@ -2226,7 +2226,7 @@ function draw(msg){
   warning.textContent=(quest.dada.collection.length?'작품 '+quest.dada.collection.length+'점과 ':'')+'기록 삭제';
   sale.append(warning)
  }
- $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · 상대의 전투판과 대기석을 보고 있어요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
+ $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · 위쪽이 <b></b>의 배치, 아래쪽이 내 배치예요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
  levelPanel()+(dadaQuiz()||shop.map((id,i)=>id===null?'<button disabled>구매 완료</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
  $('#library').textContent='덱 도감 · '+label(p.round||round);
  if(!view){
@@ -2237,7 +2237,8 @@ function draw(msg){
  $('#prob').onclick=showOdds;
  $('#shopOdds').onclick=showOdds;
  }
- meter(p,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
+ if(view)$('#dock b').textContent=p.name;
+ meter(me,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
  if(!battle&&!me.ended){
   if(!channel.starting)$('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
   promptRewards()
