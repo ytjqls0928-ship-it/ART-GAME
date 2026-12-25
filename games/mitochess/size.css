@@ -1373,3 +1373,13 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
 #stage #unitCarry>b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;padding:2px 8px;border-radius:9px;background:#1d1230ee;color:#ffe9b0;font:700 13px/1.4 system-ui;white-space:nowrap}
 #stage #unitCarry>b:empty{display:none}
 #stage #unitCarry.blocked>b{background:#6d2436;color:#fff}
+
+/* Next opponent: marked in the player list, board hidden until the fight starts */
+#stage #awayPlayer[hidden],#stage #awayInk[hidden]{display:none}
+#stage #awayPlayer.next{cursor:pointer;border-color:#ff8f7d;box-shadow:0 0 .8cqw #ff705a99}
+#stage #awayPlayer.next small{color:#ffb3a5}
+#stage #people .foe{position:relative;border-color:#ff8f7d;background:#6a2b3a}
+#stage #people .foe::after{
+ content:attr(data-foe);position:absolute;left:0;top:0;padding:.1em .35em;border-radius:.4em 0 .5em 0;
+ background:#d8432f;color:#fff;font:700 clamp(8px,.85cqw,13px)/1.25 system-ui;pointer-events:none
+}

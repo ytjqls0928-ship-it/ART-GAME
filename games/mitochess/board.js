@@ -997,8 +997,8 @@ function startRun(ranked,first,season,draftSeed){
  me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw();startPreparation()
 }
 const monsterArt='<svg class="blob" viewBox="0 0 80 72" aria-hidden="true"><path d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41Z" fill="#8846b6" stroke="#401852" stroke-width="4"/><path d="M19 33L34 39Q29 55 19 33M61 33L46 39Q51 55 61 33" fill="#ffea72" stroke="#3d124c" stroke-width="2"/><path d="M32 52Q40 46 48 52" fill="none" stroke="#330d49" stroke-width="3"/></svg>';
-function opponent(all){
- const focus=all[view],r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
+function opponent(all,focus=all[view]){
+ const r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
  if(r<=2)return Match.monster(r);
  if(channel.ranked){
   const live=all.filter(living).sort((a,b)=>a.seat<b.seat?-1:1);
@@ -1524,10 +1524,18 @@ function showSide(side,q){
  rail.title=player.title+' · 10개마다 한 칸 (최대 5칸)';
  rail.setAttribute('aria-label',rail.title);
 }
-function meter(p,enemy){
+function meter(p,enemy,scout){
  showSide('home',p);showSide('away',enemy);
+ // Before the fight only the name is shown; tapping it opens that player's board.
+ const plate=$('#awayPlayer'),next=scout>0&&!view;
+ plate.hidden=$('#awayInk').hidden=!!view;
+ if(scout>0)$('#awayInk').hidden=true;
+ plate.classList.toggle('next',next);
+ plate.onclick=next?e=>{if(!e.target.closest('button'))scoutBoard(scout)}:null;
+ if(next){plate.querySelector('small').textContent='⚔ 다음 상대';plate.title=enemy.name+' · 눌러서 전투판 보기'}
  $('#fight').hidden=!!view;
 }
+function scoutBoard(i){view=i;clear();draw()}
 function finish(result){
  if(!battle)return;
  hidePeek();clear();const state=battle;clearInterval(battle.timer);battle=null;
@@ -1639,12 +1647,15 @@ async function startBattle(automatic){
     say('배치 확정 · '+verdict.waiting+'명 준비 중');
     await new Promise(resolve=>setTimeout(resolve,950))
    }while(!board.hidden&&current===channel);
-   if(verdict.rival){
-    rival=verdict.rival;
-    current.opponent=rival;draw(verdict.ghost?'홀수 인원 · 상대 복사본과 대전':'전투 시작');current.opponent=null
-   }
+   if(verdict.rival)rival=verdict.rival
   }
-  if(current!==channel||board.hidden)return
+  if(current!==channel||board.hidden)return;
+  if(!rival.monster){
+   // The opponent's pieces appear on this board only now.
+   current.opponent=rival;
+   draw(verdict?.ghost?'홀수 인원 · 상대 복사본과 대전':rival.name+' 도착 · 전투 시작'+(added?' · 대기석에서 '+added+'명 자동 배치':''));
+   current.opponent=null
+  }
  }catch(e){
   if(e.status===401||e.status===409)return disconnect();
   return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
@@ -1750,7 +1761,9 @@ async function startBattle(automatic){
  }
  }
  },random);
+ state.entry=performance.now()+(rival.monster?0:arrive(teams[1-mine]));
  state.timer=setInterval(()=>{
+  if(performance.now()<state.entry)return;
   const result=tick();
   for(const u of state.fighters){
    if(!u.hp){u.el.hidden=true;continue}
@@ -1772,6 +1785,19 @@ async function startBattle(automatic){
 
 };
 
+// Visiting pieces fly in from beyond the top edge. Returns how long the fight must wait (ms).
+function arrive(guests){
+ const top=$('#stage').getBoundingClientRect().top,calm=simpleEffects.checked;
+ const flight=620,gap=Math.min(70,420/Math.max(1,guests.length));
+ guests.forEach((u,i)=>{
+  const box=u.el.getBoundingClientRect(),from=top-box.bottom;
+  u.el.animate(calm?[{opacity:0},{opacity:1}]:[
+   {translate:'0 '+from+'px',opacity:0},{opacity:1,offset:.3},
+   {translate:'0 0',scale:'1',offset:.82},{scale:'1.08 .9',offset:.9},{translate:'0 0',scale:'1',opacity:1}
+  ],{duration:flight,delay:i*gap,easing:'ease-out',fill:'backwards'})
+ });
+ return flight+gap*Math.max(0,guests.length-1)+150
+}
 // Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
 const roleItems={
  탱커:[10,29,11,30,8,26],    // Max HP scales shields and regeneration.
@@ -2073,16 +2099,16 @@ function draw(msg){
  const news=unlock();if(news)msg=news;
  if(!battle&&!me.ended)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
- const all=players(),p=all[view],enemy=battle?.rival??channel.opponent??opponent(all),a=p.units,active=a.slice(0,28).filter(Boolean);
+ const all=players(),p=all[view],enemy=battle?.rival??channel.opponent??opponent(all),revealed=!!(battle||channel.opponent||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=p.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
  const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
- if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(enemy.units[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
+ if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(guests[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
  if(!battle){
-  markBalance(field,a,enemy.units);
+  markBalance(field,a,guests);
   const warning=!view&&active.some(u=>u.temporary);
   if(warning){
    for(const [i,u] of a.entries())if(u?.temporary)field.querySelector('[data-slot="'+i+'"]').classList.add('temporary');
@@ -2094,13 +2120,18 @@ function draw(msg){
   field.append(prepClock)
  }
  $('#bench').innerHTML=a.slice(28).map((u,i)=>slot(u,i+28)).join('');
- $('#rival').innerHTML=enemy.units.slice(28).map(u=>slot(u,0,true)).join('');
+ $('#rival').innerHTML=guests.slice(28).map(u=>slot(u,0,true)).join('');
  $('#people').innerHTML='<h3>참가자</h3>'+all.map((q,i)=>'<button data-person="'+i+'" class="'+(i===view?'on':'')+'"><img alt=""><span></span></button>').join('')+'<small>캐릭터를 눌러 관전</small>';
+ const foe=battle?.rival??channel.opponent??opponent(all,me),fighting=!!(battle||channel.opponent);
  all.forEach((q,i)=>{
   const btn=$('#people [data-person="'+i+'"]'),s=btn.querySelector('span'),sub=document.createElement('small');
   showCurator(btn.querySelector('img'),q.pic);
   s.textContent=q.name;btn.disabled=!living(q);
-  sub.textContent=q===me&&me.life>0||living(q)?'♥ '+q.life+' · Lv.'+q.level:'탈락';s.append(sub)
+  sub.textContent=q===me&&me.life>0||living(q)?'♥ '+q.life+' · Lv.'+q.level:'탈락';s.append(sub);
+  if(q!==me&&living(q)&&q.seat&&q.seat===foe.seat){
+   btn.classList.add('foe');btn.dataset.foe=fighting?'⚔ 대전':'⚔ 다음';
+   btn.title=(fighting?'대전 중':'다음 상대')+' · '+q.name;btn.setAttribute('aria-label',btn.title+' · 눌러서 전투판 보기')
+  }
  });
  tools(battle?.formation??active,a);
  updateDadaAction();
@@ -2126,7 +2157,7 @@ function draw(msg){
  $('#prob').onclick=showOdds;
  $('#shopOdds').onclick=showOdds;
  }
- meter(p,enemy);if(msg)say(msg);
+ meter(p,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
  if(!battle&&!me.ended){
   if(!channel.starting)$('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
   promptRewards()
@@ -2140,7 +2171,7 @@ board.addEventListener('click',e=>{
  page('<small>전투 중 · 편성 보기</small><h2 id="scout"></h2><p>Lv. '+q.level+' · 물감 '+(q===me?paint:q.paint)+'</p><h4>출전 미술가</h4>'+g.map(u=>names[u.id]+' ★'+u.star+(u.seal?' (징표)':'')).join(' · ')+(pact(g).marked.size?allianceSummary(g):'')+'<h4>예술적 영감</h4>'+(inspirations(q).map(i=>giftsList[i].join(' · ')).join('<br>')||'없음'));
  $('#scout').textContent=q.name;return
  }
- if(d.person!=null){view=+d.person;clear();return draw()}
+ if(d.person!=null)return scoutBoard(+d.person);
  if(view)return;
  if(d.item!=null&&e.detail===0)return selectItem(+d.item);
  if(d.studio!=null)return workAction(d);
