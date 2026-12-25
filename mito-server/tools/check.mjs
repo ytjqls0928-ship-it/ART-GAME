@@ -32,4 +32,8 @@ assert.deepEqual([0,11,14,42,29].map(base),[[100,19],[105,21],[120,25],[135,30],
 assert.deepEqual([9,16,8,13,50].map(base),[[160,19],[168,21],[192,23],[216,30],[270,30]]);
 const lone=(id,star)=>{const u={id,star,gear:-1};return A.stats(u,[u],{units:[u],gifts:[],paint:0,level:8},0)};
 assert.deepEqual([1,2,3].map(s=>Math.round(lone(42,s).max)),[135,270,743]);
+// Inspiration time is added on top of the server's formation limit; both files must agree.
+const {formationLimit}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
+const draftSeconds=+screen.match(/timing=\{[^}]*draft:(\d+)/)[1];
+for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0),'배치 제한 '+r);
 console.log('OK');

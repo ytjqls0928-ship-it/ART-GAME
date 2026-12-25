@@ -7,7 +7,11 @@ export const token = () => crypto.randomUUID().replaceAll('-', '');
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const int = (n, max, min = 0) => Number.isInteger(n) && n >= min && n <= max;
 const card = (id) => int(id, painters.length - 1);
-const pool = poolTools(painters, unit, [7, 14, 20], () => 1);
+// Rounds that open with an inspiration (`choices` in board.js) and its time there (`timing.draft`).
+const inspirationRounds = [7, 14, 20];
+const pool = poolTools(painters, unit, inspirationRounds, () => 1);
+// Wait for a missing formation after the first one arrives. Choosing an inspiration gets its own time on top.
+export const formationLimit = (round) => 90000 + (inspirationRounds.includes(round) ? 25000 : 0);
 function validate(input, g, reward) {
   const {
     round,
@@ -378,7 +382,7 @@ function fight(room, g, s, score) {
     return g.result;
   }
   g.ready ??= s;
-  const deadline = (room.deadlines[r] ??= Date.now() + 100000);
+  const deadline = (room.deadlines[r] ??= Date.now() + formationLimit(r));
   const waiting = room.games.filter((q) => live(q) && q.ready?.round !== r);
   if (waiting.length && Date.now() < deadline)
     return { waiting: waiting.length, seconds: Math.ceil((deadline - Date.now()) / 1000) };
