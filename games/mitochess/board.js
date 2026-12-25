@@ -858,7 +858,7 @@ function defeatDamage(r,survivors){
 }
 const pools=list(5,i=>painters.flatMap((p,j)=>p.c===i+1&&!p.retired?[j]:[]));
 let quest;
-const income=n=>7+[10,30,50].filter(k=>n>=k).length;
+const income=n=>7+[10,20,30,40,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;
 const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
 function resetQuest(){
@@ -911,7 +911,7 @@ function unlockStatus(id){
 }
 function ledger(){
  const checks=goals();
- page('<small>MITOCHESS　/　이번 게임</small><h2>해금과 수입</h2>'+dreamReport(me,fieldNow())+'<button class="dadaLink" data-collection>뒤샹 · 보관함 '+quest.dada.collection.length+'점　›</button><button data-stock>공동 카드 재고</button><br><b>물감 '+paint+' · 예상 수입 +'+income(paint)+'</b><p>라운드 종료 잔액 기준 · 기본 7<br>10 이상 +1　30 이상 +2　50 이상 +3</p><h4>내 누적 피해 · 전투 종료 시 지급</h4>'+artMeters()+'<h4>미술가 해금 · '+quest.open.size+'/'+locks.length+'</h4>'+locks.map(i=>'<button class="tagline" data-info="'+i+'"><b>'+names[i]+' · '+cost(i)+'물감</b><em>'+(unlockStatus(i))+'</em><span>'+checks[i][1]+'</span></button>').join('')+'<h4>최근 정산과 선물</h4>'+quest.log.join('<br>')+'<footer>'+(channel.ranked?'':'<button data-practice>연습 물감 +10</button>')+'<button data-close>닫기</button></footer>')
+ page('<small>MITOCHESS　/　이번 게임</small><h2>해금과 수입</h2>'+dreamReport(me,fieldNow())+'<button class="dadaLink" data-collection>뒤샹 · 보관함 '+quest.dada.collection.length+'점　›</button><button data-stock>공동 카드 재고</button><br><b>물감 '+paint+' · 예상 수입 +'+income(paint)+'</b><p>라운드 종료 잔액 기준 · 기본 7<br>10마다 +1 · 50 이상이면 최대 +5</p><h4>내 누적 피해 · 전투 종료 시 지급</h4>'+artMeters()+'<h4>미술가 해금 · '+quest.open.size+'/'+locks.length+'</h4>'+locks.map(i=>'<button class="tagline" data-info="'+i+'"><b>'+names[i]+' · '+cost(i)+'물감</b><em>'+(unlockStatus(i))+'</em><span>'+checks[i][1]+'</span></button>').join('')+'<h4>최근 정산과 선물</h4>'+quest.log.join('<br>')+'<footer>'+(channel.ranked?'':'<button data-practice>연습 물감 +10</button>')+'<button data-close>닫기</button></footer>')
 }
 function patron(g){
  const star=Math.max(0,...g.filter(u=>u.id===30).map(u=>u.star));
