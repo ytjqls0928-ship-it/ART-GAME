@@ -81,6 +81,8 @@ node mito-server/tools/sim.mjs 1 decks 8
 
 957e40a와 187f3c4 두 커밋은 따로 되돌릴 수 있다. 되돌린 뒤에는 `index.html`에서 957e40a는 `artists.js`, 187f3c4는 `board.js` 버전을 새 숫자로 올린다.
 
+**입장 효과 되돌리기(art1):** 사용자가 "배경 효과 빼줘" 또는 "art1로 바꿔줘"라고 하면 `git revert 0d69538 e6edb35`(이 순서)로 불꽃 고리를 뺀다. 게임 파일이 `7dfd676`과 같아짐을 확인했다(효과 없이 말이 위에서 날아옴, 다음 상대 표시와 상대 판 숨김은 유지). 그 뒤 `index.html`에서 `board.js`·`size.css` 버전을 지금보다 큰 새 숫자로 올린다.
+
 **영향 관계 카드 되돌리기:** 사용자가 "영향 관계 되돌려줘"라고 하면 `git revert a5878c2`로 이 기능만 되돌린다(배포 전에 시험해 `cb5f279`와 같아짐을 확인했다). 그 뒤에 `check.mjs`의 `bonds.js` 검사 부분도 지운다. "숨겨줘"라고 하면 `bonds.js`의 `on`을 `false`로 바꾸고 `index.html`의 `bonds.js` 버전을 올린다.
 
 ## 5. 지켜볼 것과 다음 후보
