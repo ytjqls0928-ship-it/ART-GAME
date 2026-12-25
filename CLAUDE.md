@@ -39,6 +39,7 @@
 3. 검사한다(아래 명령).
 4. 변경 파일만 커밋해 `main`에 푸시한다.
 5. 커밋의 check-runs에서 `Workers Builds: art-game`이 success인지 확인한다.
+   - 같은 커밋을 `main`과 작업 브랜치에 모두 올리면 결과가 두 개 나온다. 학생이 쓰는 게임은 `main` 쪽 결과로 판단한다. `check-runs?filter=all`로 둘 다 보고, `main`에 먼저 올려 성공을 확인한 뒤 브랜치를 올린다.
 
 ```bash
 node mito-server/prepare.mjs
