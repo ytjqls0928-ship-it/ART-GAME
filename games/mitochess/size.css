@@ -1383,3 +1383,28 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
  content:attr(data-foe);position:absolute;left:0;top:0;padding:.1em .35em;border-radius:.4em 0 .5em 0;
  background:#d8432f;color:#fff;font:700 clamp(8px,.85cqw,13px)/1.25 system-ui;pointer-events:none
 }
+
+/* Arrival of the opponent's pieces: light, ring and paint splash */
+#stage .landing{--paint:#dfe6f2;position:absolute;z-index:2;pointer-events:none}
+#stage .landing[data-cost="2"]{--paint:#3fe08d}
+#stage .landing[data-cost="3"]{--paint:#4aa8ff}
+#stage .landing[data-cost="4"]{--paint:#f05cff}
+#stage .landing[data-cost="5"]{--paint:#ffc62e}
+#stage .landing>*{position:absolute;opacity:0}
+#stage .landing i{
+ left:12%;right:12%;bottom:22%;height:var(--beam);transform-origin:top;
+ background:linear-gradient(transparent,var(--paint));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+ animation:landingLight .75s ease-out var(--wait)
+}
+#stage .landing b{
+ left:50%;top:62%;width:150%;aspect-ratio:2;margin:-37.5% 0 0 -75%;border:.22cqw solid var(--paint);border-radius:50%;
+ box-shadow:0 0 1cqw var(--paint);animation:landingRing .5s ease-out var(--land)
+}
+#stage .landing svg{
+ left:50%;top:62%;width:210%;aspect-ratio:1;margin:-105% 0 0 -105%;fill:var(--paint);overflow:visible;
+ animation:landingSplash .8s cubic-bezier(.1,.8,.3,1) var(--land)
+}
+#stage .landing:is([data-cost="4"],[data-cost="5"]) svg{width:270%;margin:-135% 0 0 -135%}
+@keyframes landingLight{0%{opacity:0}35%,70%{opacity:.6}100%{opacity:0}}
+@keyframes landingRing{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes landingSplash{0%{opacity:1;transform:scaleY(.62) scale(.15)}45%{opacity:.95;transform:scaleY(.62) scale(1)}100%{opacity:0;transform:scaleY(.62) scale(1.06)}}

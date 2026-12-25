@@ -1785,18 +1785,31 @@ async function startBattle(automatic){
 
 };
 
+// Gallery light, then a splash of paint in the colour of the card's cost.
+const splash='<svg viewBox="-50 -50 100 100"><path d="M-20-6Q-31-19-14-17Q-9-31 1-18Q14-29 15-13Q32-13 20-1Q33 9 15 10Q13 25 2 15Q-10 27-13 12Q-32 13-20-6Z"/>'+
+ [[-39,-22,4],[-24,-38,3],[7,-42,4.5],[34,-31,3],[43,-4,4],[33,27,5],[4,38,3.5],[-27,33,4.5],[-44,8,3]].map(([x,y,n])=>'<circle cx="'+x+'" cy="'+y+'" r="'+n+'"/>').join('')+'</svg>';
+function landing(u,delay,fall,height){
+ const el=document.createElement('span');
+ el.className='landing';el.setAttribute('aria-hidden','true');el.dataset.cost=painters[u.id].c;
+ for(const k of ['left','top','width','height'])el.style[k]=u.el.style[k];
+ el.style.setProperty('--wait',delay+'ms');el.style.setProperty('--land',delay+fall+'ms');el.style.setProperty('--beam',height+'px');
+ el.innerHTML='<i></i><b></b>'+splash;
+ u.el.parentElement.append(el);
+ setTimeout(()=>el.remove(),delay+fall+900)
+}
 // Visiting pieces fly in from beyond the top edge. Returns how long the fight must wait (ms).
 function arrive(guests){
  const top=$('#stage').getBoundingClientRect().top,calm=simpleEffects.checked;
  const flight=620,gap=Math.min(70,420/Math.max(1,guests.length));
  guests.forEach((u,i)=>{
   const box=u.el.getBoundingClientRect(),from=top-box.bottom;
+  if(!calm)landing(u,i*gap,flight*.82,-from);
   u.el.animate(calm?[{opacity:0},{opacity:1}]:[
    {translate:'0 '+from+'px',opacity:0},{opacity:1,offset:.3},
    {translate:'0 0',scale:'1',offset:.82},{scale:'1.08 .9',offset:.9},{translate:'0 0',scale:'1',opacity:1}
   ],{duration:flight,delay:i*gap,easing:'ease-out',fill:'backwards'})
  });
- return flight+gap*Math.max(0,guests.length-1)+150
+ return flight+gap*Math.max(0,guests.length-1)+250
 }
 // Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
 const roleItems={
