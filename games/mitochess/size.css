@@ -1507,3 +1507,11 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  background:radial-gradient(#fff,#ffca60 32%,#a05414);
  clip-path:polygon(0 48%,37% 41%,19% 11%,46% 35%,56% 0,60% 40%,94% 19%,68% 47%,100% 60%,61% 57%,72% 94%,49% 63%,25% 98%,36% 56%)
 }
+.sculptor.velazquez{--portrait:url(sprites/velazquez-small-v1.webp);--poses:url(sprites/velazquez-v1.webp);--face-size:226%;--face-center:54% 28%}
+.paintCast.velazquez{color:#ffc254;--edge:#9e4416;--flight:160ms}
+.paintCast.velazquez i{display:none}
+.paintCast.velazquez b{height:.028em;margin-top:-.014em;box-shadow:0 -.11em #fff2cc,0 .11em #ccb69e}
+.paintCast.velazquez b::after{
+ width:.16em;height:.074em;margin-top:-.037em;border-radius:60% 95% 95% 60%;
+ background:#ffbc36;box-shadow:0 -.11em #fffae0,0 .11em #c5b4a6,0 0 .07em #ffa832
+}

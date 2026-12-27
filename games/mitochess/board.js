@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,8 +46,8 @@ function renaissanceEffect(from,to,kind){
 }
 function rangedEffect(kind,a,b,r){
  const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
- const shot=kind==='titian';
- const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : kind==='caravaggio' ? .29 : .78)-r.top)*sy;
+ const shot=kind==='titian', bow=kind==='velazquez';
+ const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : bow ? .31 : kind==='caravaggio' ? .29 : .78)-r.top)*sy;
  const dx=(b.left+b.width*.5-r.left)*sx-x, dy=(b.top+b.height*.36-r.top)*sy-y;
  const distance=Math.hypot(dx,dy), size=a.width*sx;
  if(!distance||!size)return;
@@ -57,10 +57,10 @@ function rangedEffect(kind,a,b,r){
  path.style.cssText='left:'+x+'px;top:'+y+'px;width:'+distance+'px;font-size:'+size+'px;transform:rotate('+angle+'rad);--start:'+start+'px';
  path.innerHTML='<i></i><b></b><u></u>';
  stage.append(path);
- const flight=shot?85:220;
+ const flight=shot?85:bow?160:220;
  const trail=path.querySelector('b');
  if(shot)trail.style.width=(distance-start)+"px";
- const arc=Math.min(size*.48,distance*.25)*(dx<0?1:-1);
+ const arc=bow?0:Math.min(size*.48,distance*.25)*(dx<0?1:-1);
  const positions=shot?[[start,0],[distance,0]]:[[start,0],[(start+distance)*.5,arc],[distance,0]];
  trail.animate(positions.map(([x,y],i)=>({
   transform:'translate('+x+'px,'+y+'px) rotate('+(shot?0:Math.atan2(arc*3*(1-i),distance-start))+'rad)'+(shot?' scaleX('+i+')':'')
@@ -1817,7 +1817,7 @@ async function startBattle(automatic){
   renaissanceEffect(from,to,kind);
   if(!simpleEffects.checked&&!reducedMotion.matches&&(kind!=='brunelleschi'||from.casting))return;
  }
- if((kind==="raphael"||kind==="titian"||kind==="botticelli"||kind==="caravaggio")&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches){
+ if((kind==="raphael"||kind==="titian"||kind==="botticelli"||kind==="caravaggio"||kind==="velazquez")&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches){
   rangedEffect(kind,a,b,r);
   return;
  }
