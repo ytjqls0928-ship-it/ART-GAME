@@ -1590,3 +1590,15 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%)
 }
 #field .canovaSun.guard::before{inset:45% 24% 6%}
+
+.sculptor.david{--portrait:url(sprites/david-small-v1.webp);--poses:url(sprites/david-v1.webp);--face-size:245%;--face-center:50% 32%}
+#field .davidCut{
+ position:absolute;inset:-18% 0 0;pointer-events:none;opacity:0;z-index:5;
+ background:linear-gradient(to bottom left,transparent 45%,#ffbf36 49%,#fff 50%,#ffe998 51%,transparent 55%)
+}
+#field .davidCut.marble::before,#field .davidCut.marble::after{
+ content:'';position:absolute;bottom:0;left:-10%;width:52%;height:72%;
+ background:linear-gradient(65deg,#ffce58 14%,white 30%,#aba8ae 32%,#fff9eb 56%,#ffbc38);
+ clip-path:polygon(100% 100%,15% 84%,0 75%,50% 80%,5% 35%,0 10%,24% 24%,65% 74%,46% 22%,56% 0,75% 23%)
+}
+#field .davidCut.marble::after{left:auto;right:-10%;scale:-1 1}
