@@ -1536,3 +1536,15 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  mask:radial-gradient(closest-side,transparent 71%,black 74%);
 }
 #field .rubensArc.special{inset:-23%;mask:radial-gradient(closest-side,transparent 48%,black 51% 57%,transparent 60% 70%,black 73%);filter:brightness(1.3)}
+
+.sculptor.watteau{--portrait:url(sprites/watteau-small-v1.webp);--poses:url(sprites/watteau-v1.webp);--face-size:220%;--face-center:45% 34%}
+.paintCast.watteau{color:#ff9ace;--edge:#be327d}
+.paintCast.watteau b{background:linear-gradient(90deg,transparent,#74e4de,#fff);border-radius:100% 0}
+.paintCast.watteau b::after,.paintCast.watteau u::before{
+ background:#ffe195;clip-path:none;border-radius:50%;
+ box-shadow:0 -.75em #ffbadf,.73em -.22em #ff8bbc,.45em .61em #ffd4e8,-.45em .61em #ff90c1,-.73em -.22em #ffd4e8
+}
+.paintCast.watteau b::after{font-size:.11em;width:1em;height:1em;margin-top:-.5em;right:-.5em}
+.paintCast.watteau u::before{font-size:.18em;inset:0;margin:auto;width:1em;height:1em}
+.paintCast.watteau.bloom u::before{font-size:.31em;rotate:35deg}
+.paintCast.watteau.bloom u::after{border: .045em double #92ffef}
