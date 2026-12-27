@@ -1452,3 +1452,38 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.titian u::after{
  inset:47%;background:white;border:none;box-shadow:.42em .16em #ffd969,-.36em -.28em #ffb126,.28em -.42em #fff0a0,-.5em .13em #ff812d,.23em .38em #ffae24,-.19em .32em white
 }
+.sculptor.durer{--portrait:url(sprites/durer-small-v1.webp);--poses:url(sprites/durer-v1.webp);--face-size:245%;--face-center:43% 34%}
+.sculptor.donatello{--portrait:url(sprites/donatello-small-v1.webp);--poses:url(sprites/donatello-v1.webp);--face-size:225%;--face-center:56% 30%}
+.sculptor.botticelli{--portrait:url(sprites/botticelli-small-v1.webp);--poses:url(sprites/botticelli-v1.webp);--face-size:220%;--face-center:47% 33%}
+.sculptor.brunelleschi{--portrait:url(sprites/brunelleschi-small-v1.webp);--poses:url(sprites/brunelleschi-v1.webp);--face-size:230%;--face-center:57% 36%}
+.sculptor.verrocchio{--portrait:url(sprites/verrocchio-small-v1.webp);--poses:url(sprites/verrocchio-v1.webp);--face-size:250%;--face-center:55% 36%}
+.paintCast.botticelli{color:#79eaff;--edge:#ff4279}
+.paintCast.botticelli b::after{background:radial-gradient(circle at 35% 28%,white,#ff618b 28%,#ac123e 75%)}
+#field .renaissanceFx{
+ position:absolute;pointer-events:none;z-index:5;opacity:0;
+ width:112%;height:110%;left:-6%;bottom:13%;box-sizing:border-box;
+ border:2px solid #ffb596;border-radius:50%;box-shadow:0 0 8px #ff3939,inset 0 0 9px #ff4242
+}
+#field .renaissanceFx.durer{
+ rotate:-38deg;height:85%;bottom:26%;border-color:transparent #fff white transparent;
+ box-shadow:5px 3px 4px #ff2346,inset -4px -3px 3px #ff654b
+}
+#field .renaissanceFx.donatello{background:radial-gradient(transparent 44%,#ff5656b3 58%,transparent 62%)}
+#field .renaissanceFx.verrocchio{
+ translate:-50% 0;height:38%;bottom:-2%;border-color:#b5fff1;
+ background:radial-gradient(ellipse,#fff 4%,#f8be62 11%,#4fe6bf88 25%,transparent 62%);
+ box-shadow:0 0 8px #36ffda,inset 0 0 6px #56ffd2
+}
+#field .renaissanceFx.verrocchio::before{
+ content:'';position:absolute;inset:-110% 15% 40%;background:linear-gradient(#58f5c9,#fff6c7);
+ clip-path:polygon(50% 100%,0 33%,41% 78%,45% 0,58% 73%,100% 26%)
+}
+#field .renaissanceFx.brunelleschi{
+ height:145%;bottom:10%;border-radius:50% 50% 48% 48% / 42% 42% 12% 12%;
+ border-color:#ffd4de;background:linear-gradient(105deg,#ff91ad85,transparent 40%,#ff858d45);
+ box-shadow:0 0 7px #ff8494,inset 0 0 12px #ff899a
+}
+#field .renaissanceFx.brunelleschi::before{
+ content:'';position:absolute;left:40%;width:20%;height:19%;bottom:100%;background:#ffd0cd;
+ clip-path:polygon(44% 0,56% 0,56% 22%,82% 22%,82% 34%,56% 34%,56% 76%,100% 76%,100% 100%,0 100%,0 76%,44% 76%,44% 34%,18% 34%,18% 22%,44% 22%)
+}

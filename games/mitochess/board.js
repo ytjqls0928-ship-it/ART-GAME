@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,6 +19,31 @@ simpleEffects.onchange=()=>{
 applyEffects();
 // Stage coordinates also work when the tablet layout scales the board.
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function renaissanceEffect(from,to,kind){
+ if(reducedMotion.matches||simpleEffects.checked)return;
+ const dome=kind==='brunelleschi';
+ if(dome&&!from.casting)return;
+ const fx=document.createElement('span');
+ fx.className='renaissanceFx '+kind;
+ const self=dome||kind==='verrocchio';
+ const host=self?from.el:to.el;
+ if(kind==='verrocchio'){
+  const left=from===to?from.el.classList.contains('enemy'):to.el.getBoundingClientRect().left<from.el.getBoundingClientRect().left;
+  fx.style.left=left?'21%':'79%';
+ }
+ host.append(fx);
+ const frames=dome?[
+  {transform:'translateY(-55%)',opacity:0},
+  {transform:'translateY(0)',opacity:1,offset:.28},
+  {opacity:1,offset:.7},{transform:'translateY(0)',opacity:0}
+ ]:[
+  {transform:'scale(.15)',opacity:0},
+  {transform:'scale(.9)',opacity:1,offset:.32},
+  {transform:'scale(1.35)',opacity:0}
+ ];
+ const anim=fx.animate(frames,{delay:140,duration:dome?850:310});
+ anim.onfinish=anim.oncancel=()=>fx.remove();
+}
 function rangedEffect(kind,a,b,r){
  const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
  const shot=kind==='titian';
@@ -1774,7 +1799,11 @@ async function startBattle(automatic){
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
  if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
  const kind=figures.get(from.id);
- if((kind==="raphael"||kind==="titian")&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches){
+ if(['durer','donatello','brunelleschi','verrocchio'].includes(kind)){
+  renaissanceEffect(from,to,kind);
+  if(!simpleEffects.checked&&!reducedMotion.matches&&(kind!=='brunelleschi'||from.casting))return;
+ }
+ if((kind==="raphael"||kind==="titian"||kind==="botticelli")&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches){
   rangedEffect(kind,a,b,r);
   return;
  }
