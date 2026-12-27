@@ -1515,3 +1515,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  width:.16em;height:.074em;margin-top:-.037em;border-radius:60% 95% 95% 60%;
  background:#ffbc36;box-shadow:0 -.11em #fffae0,0 .11em #c5b4a6,0 0 .07em #ffa832
 }
+.sculptor.rembrandt{--portrait:url(sprites/rembrandt-small-v1.webp);--poses:url(sprites/rembrandt-v1.webp);--face-size:245%;--face-center:48% 37%}
+.paintCast.rembrandt{color:#ffb338;--edge:#a44707}
+.paintCast.rembrandt b::after{background:radial-gradient(#fffbe6,#ffae12 68%);border-radius:25%;rotate:45deg}
+.paintCast.rembrandt u::after{border-radius:12%;rotate:45deg}
