@@ -1548,3 +1548,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.watteau u::before{font-size:.18em;inset:0;margin:auto;width:1em;height:1em}
 .paintCast.watteau.bloom u::before{font-size:.31em;rotate:35deg}
 .paintCast.watteau.bloom u::after{border: .045em double #92ffef}
+
+.sculptor.boucher{--portrait:url(sprites/boucher-small-v1.webp);--poses:url(sprites/boucher-v1.webp);--face-size:226%;--face-center:49% 32%}
+.paintCast.boucher{color:#ffda78;--edge:#ec71a0}
+.paintCast.boucher b{background:linear-gradient(90deg,transparent,#70dfca,white)}
+.paintCast.boucher b::after{box-sizing:border-box;background:transparent;border:.035em solid #ffe38c}
+#field .boucherHeal{
+ position:absolute;pointer-events:none;opacity:0;z-index:6;inset:-15% 0 15%;
+ border:2px solid #ffe49a;border-radius:50%;box-shadow:0 0 6px #ffcb66,inset 0 0 10px #79ffdc;
+}
+#field .boucherHeal::after{
+ content:'';position:absolute;inset:-12%;
+ background:radial-gradient(circle,#fff3bc 5%,#ff98bf 9%,#e55791 17%,transparent 20%) 0 0/50% 50%;
+ transform:scale(1.16)
+}
