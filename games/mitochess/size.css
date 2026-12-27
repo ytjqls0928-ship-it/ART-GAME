@@ -1292,8 +1292,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 /* Frame the beret, face and hammer without loading a second thumbnail. */
 #stage #dock .offer .picture .art.sculptor,
 #book .art.sculptor{
- background-size:210% auto;
- background-position:42% 39%;
+ background-size:var(--face-size,210%) auto;
+ background-position:var(--face-center,42% 39%);
  border-radius:50%;
 }
 
@@ -1409,3 +1409,46 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .sculptor.raphael{--portrait:url(sprites/raphael-small-v1.webp);--poses:url(sprites/raphael-v1.webp)}
 .sculptor.titian{--portrait:url(sprites/titian-small-v1.webp);--poses:url(sprites/titian-v2.webp)}
 .sculptor.davinci{--portrait:url(sprites/davinci-small-v1.webp);--poses:url(sprites/davinci-v1.webp)}
+.sculptor.titian{--face-size:245%;--face-center:35% 43%}
+.sculptor.raphael{--face-size:220%;--face-center:53% 38%}
+.sculptor.davinci{--face-size:225%;--face-center:53% 36%}
+
+/* Keep the stage overlay out of hit testing. Only transform and opacity animate. */
+.paintCast,.paintCast *{position:absolute;pointer-events:none}
+.paintCast{height:0;transform-origin:left center;z-index:7;color:#90bcff;--edge:#8654ff;--flight:220ms}
+.paintCast.titian{color:#ffb126;--edge:#ff4713;--flight:85ms}
+.paintCast i,.paintCast u{
+ width:.86em;height:.86em;margin:-.43em;left:100%;top:0;opacity:0;
+ background:radial-gradient(closest-side,#fff 10%,currentColor 28%,transparent 72%);
+}
+.paintCast i{left:var(--start);animation:paintPulse 245ms linear}
+.paintCast i::after,.paintCast u::after{
+ content:"";position:absolute;inset:12%;border: .022em solid currentColor;border-radius:50%;
+ box-shadow:0 0 .09em var(--edge),inset 0 0 .06em white
+}
+.paintCast u::before{
+ content:"";position:absolute;inset:0;background:radial-gradient(white 22%,currentColor 45%,var(--edge));
+ clip-path:polygon(0 50%,39% 45%,21% 17%,46% 40%,50% 0,55% 41%,90% 12%,61% 46%,100% 50%,60% 55%,80% 83%,54% 60%,50% 100%,46% 60%,14% 88%,39% 55%)
+}
+.paintCast.titian i::after{
+ inset:15% -55% 15% 38%;border:none;border-radius:0;
+ background:radial-gradient(ellipse at left,white 20%,#ffda34 40%,#ff4713 73%);
+ clip-path:polygon(0 50%,26% 6%,24% 34%,75% 10%,49% 41%,100% 50%,40% 61%,81% 92%,24% 68%,29% 99%)
+}
+.paintCast b{
+ left:0;top:0;width:.64em;height:.085em;margin:-.0425em 0 0 -.64em;transform-origin:right center;
+ background:linear-gradient(90deg,transparent,currentColor,white);border-radius:100%;
+ opacity:0;animation:paintFlight var(--flight) linear 140ms
+}
+.paintCast b::after{
+ content:"";position:absolute;right:-.1em;top:50%;margin-top:-.1em;width:.2em;height:.2em;
+ background:white;border-radius:50%;box-shadow:0 0 .08em .05em currentColor,0 0 .22em .08em var(--edge),-.19em .09em 0 -.08em white,-.35em -.07em 0 -.075em currentColor
+}
+.paintCast.titian b{margin-left:0;translate:-100% 0;height:.035em;margin-top:-.0175em}
+.paintCast.titian b::after{transform:scale(.55)}
+@keyframes paintPulse{0%{opacity:0;transform:scale(.2)}57%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes paintFlight{from,to{opacity:1}}
+#stage .paintCast > *{font-size:inherit}
+.paintCast.titian u::after{
+ inset:47%;background:white;border:none;box-shadow:.42em .16em #ffd969,-.36em -.28em #ffb126,.28em -.42em #fff0a0,-.5em .13em #ff812d,.23em .38em #ffae24,-.19em .32em white
+}

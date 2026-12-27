@@ -17,6 +17,35 @@ simpleEffects.onchange=()=>{
  try{localStorage.setItem(motionKey,simpleEffects.checked?'1':'0')}catch{}
 };
 applyEffects();
+// Stage coordinates also work when the tablet layout scales the board.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function rangedEffect(kind,a,b,r){
+ const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
+ const shot=kind==='titian';
+ const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : .78)-r.top)*sy;
+ const dx=(b.left+b.width*.5-r.left)*sx-x, dy=(b.top+b.height*.36-r.top)*sy-y;
+ const distance=Math.hypot(dx,dy), size=a.width*sx;
+ if(!distance||!size)return;
+ const start=Math.min(distance*.43,size*(shot ? .55 : .36));
+ const angle=Math.atan2(dy,dx), path=document.createElement('span');
+ path.className='paintCast '+kind;
+ path.style.cssText='left:'+x+'px;top:'+y+'px;width:'+distance+'px;font-size:'+size+'px;transform:rotate('+angle+'rad);--start:'+start+'px';
+ path.innerHTML='<i></i><b></b><u></u>';
+ stage.append(path);
+ const flight=shot?85:220;
+ const trail=path.querySelector('b');
+ if(shot)trail.style.width=(distance-start)+"px";
+ const arc=Math.min(size*.48,distance*.25)*(dx<0?1:-1);
+ const positions=shot?[[start,0],[distance,0]]:[[start,0],[(start+distance)*.5,arc],[distance,0]];
+ trail.animate(positions.map(([x,y],i)=>({
+  transform:'translate('+x+'px,'+y+'px) rotate('+(shot?0:Math.atan2(arc*3*(1-i),distance-start))+'rad)'+(shot?' scaleX('+i+')':'')
+ })),{delay:140,duration:flight});
+ const impact=path.querySelector('u').animate([
+  {transform:'scale(.18)',opacity:1},{transform:'scale(1)',opacity:1,offset:.26},
+  {transform:'scale(1.4)',opacity:0}
+ ],{delay:140+flight,duration:210});
+ impact.onfinish=impact.oncancel=()=>path.remove();
+}
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
  if(!figure||simpleEffects.checked)return;
@@ -1743,8 +1772,13 @@ async function startBattle(automatic){
  if(from.id===sculptor)return;
  const side=from.side^mine;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
- const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
  if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
+ const kind=figures.get(from.id);
+ if((kind==="raphael"||kind==="titian")&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches){
+  rangedEffect(kind,a,b,r);
+  return;
+ }
+ const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
  if(from.id===modern.kandinsky){dot.classList.add('note');dot.textContent='♪'}
  $('#stage').append(dot);
  dot.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+(b.left+b.width/2-a.left-a.width/2)+'px),calc(-50% + '+(b.top-a.top)+'px))'}],260).onfinish=()=>dot.remove();
