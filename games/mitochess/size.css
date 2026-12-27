@@ -1406,9 +1406,9 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  #stage #people.crowd span{max-width:none;min-width:0;flex:1;font-size:clamp(8px,1.9cqw,15px);line-height:1.1}
  #stage #people.crowd span small{display:block;margin:0;font-size:clamp(8px,1.7cqw,13px)}
 }
-.sculptor.raphael{--portrait:url(sprites/raphael-small-v1.webp);--poses:url(sprites/raphael-v1.webp)}
-.sculptor.titian{--portrait:url(sprites/titian-small-v1.webp);--poses:url(sprites/titian-v2.webp)}
-.sculptor.davinci{--portrait:url(sprites/davinci-small-v1.webp);--poses:url(sprites/davinci-v1.webp)}
+.sculptor.raphael{--portrait:url(sprites/raphael-small-v2.webp);--poses:url(sprites/raphael-v2.webp)}
+.sculptor.titian{--portrait:url(sprites/titian-small-v2.webp);--poses:url(sprites/titian-v3.webp)}
+.sculptor.davinci{--portrait:url(sprites/davinci-small-v2.webp);--poses:url(sprites/davinci-v2.webp)}
 .sculptor.titian{--face-size:245%;--face-center:35% 43%}
 .sculptor.raphael{--face-size:220%;--face-center:53% 38%}
 .sculptor.davinci{--face-size:225%;--face-center:53% 36%}
@@ -1452,11 +1452,11 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.titian u::after{
  inset:47%;background:white;border:none;box-shadow:.42em .16em #ffd969,-.36em -.28em #ffb126,.28em -.42em #fff0a0,-.5em .13em #ff812d,.23em .38em #ffae24,-.19em .32em white
 }
-.sculptor.durer{--portrait:url(sprites/durer-small-v1.webp);--poses:url(sprites/durer-v1.webp);--face-size:245%;--face-center:43% 34%}
-.sculptor.donatello{--portrait:url(sprites/donatello-small-v1.webp);--poses:url(sprites/donatello-v1.webp);--face-size:225%;--face-center:56% 30%}
-.sculptor.botticelli{--portrait:url(sprites/botticelli-small-v1.webp);--poses:url(sprites/botticelli-v1.webp);--face-size:220%;--face-center:47% 33%}
-.sculptor.brunelleschi{--portrait:url(sprites/brunelleschi-small-v1.webp);--poses:url(sprites/brunelleschi-v1.webp);--face-size:230%;--face-center:57% 36%}
-.sculptor.verrocchio{--portrait:url(sprites/verrocchio-small-v1.webp);--poses:url(sprites/verrocchio-v1.webp);--face-size:250%;--face-center:55% 36%}
+.sculptor.durer{--portrait:url(sprites/durer-small-v2.webp);--poses:url(sprites/durer-v2.webp);--face-size:245%;--face-center:43% 34%}
+.sculptor.donatello{--portrait:url(sprites/donatello-small-v2.webp);--poses:url(sprites/donatello-v2.webp);--face-size:225%;--face-center:56% 30%}
+.sculptor.botticelli{--portrait:url(sprites/botticelli-small-v2.webp);--poses:url(sprites/botticelli-v2.webp);--face-size:220%;--face-center:47% 33%}
+.sculptor.brunelleschi{--portrait:url(sprites/brunelleschi-small-v2.webp);--poses:url(sprites/brunelleschi-v2.webp);--face-size:230%;--face-center:57% 36%}
+.sculptor.verrocchio{--portrait:url(sprites/verrocchio-small-v2.webp);--poses:url(sprites/verrocchio-v2.webp);--face-size:250%;--face-center:55% 36%}
 .paintCast.botticelli{color:#79eaff;--edge:#ff4279}
 .paintCast.botticelli b::after{background:radial-gradient(circle at 35% 28%,white,#ff618b 28%,#ac123e 75%)}
 #field .renaissanceFx{
@@ -1487,11 +1487,11 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  content:'';position:absolute;left:40%;width:20%;height:19%;bottom:100%;background:#ffd0cd;
  clip-path:polygon(44% 0,56% 0,56% 22%,82% 22%,82% 34%,56% 34%,56% 76%,100% 76%,100% 100%,0 100%,0 76%,44% 76%,44% 34%,18% 34%,18% 22%,44% 22%)
 }
-.sculptor.caravaggio{--portrait:url(sprites/caravaggio-small-v2.webp);--poses:url(sprites/caravaggio-v2.webp);--face-size:265%;--face-center:54% 30%}
+.sculptor.caravaggio{--portrait:url(sprites/caravaggio-small-v3.webp);--poses:url(sprites/caravaggio-v3.webp);--face-size:265%;--face-center:54% 30%}
 .paintCast.caravaggio{color:#ffda87;--edge:#804019}
 .paintCast.caravaggio u{background:radial-gradient(closest-side,#fff 12%,#ffcc68 27%,#28150ef0 53%,transparent 92%)}
 .paintCast.caravaggio b{background:linear-gradient(90deg,transparent,#392019,#ffca65,white)}
-.sculptor.bernini{--portrait:url(sprites/bernini-small-v2.webp);--poses:url(sprites/bernini-v2.webp);--face-size:245%;--face-center:35% 31%}
+.sculptor.bernini{--portrait:url(sprites/bernini-small-v3.webp);--poses:url(sprites/bernini-v3.webp);--face-size:245%;--face-center:35% 31%}
 #field .gildedRays,#field .marbleHit{position:absolute;pointer-events:none;opacity:0}
 #field .gildedRays{
  z-index:0;left:-28%;width:156%;height:158%;bottom:9%;transform-origin:50% 0;
@@ -1515,7 +1515,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  width:.16em;height:.074em;margin-top:-.037em;border-radius:60% 95% 95% 60%;
  background:#ffbc36;box-shadow:0 -.11em #fffae0,0 .11em #c5b4a6,0 0 .07em #ffa832
 }
-.sculptor.rembrandt{--portrait:url(sprites/rembrandt-small-v1.webp);--poses:url(sprites/rembrandt-v1.webp);--face-size:245%;--face-center:48% 37%}
+.sculptor.rembrandt{--portrait:url(sprites/rembrandt-small-v2.webp);--poses:url(sprites/rembrandt-v2.webp);--face-size:245%;--face-center:48% 37%}
 .paintCast.rembrandt{color:#ffb338;--edge:#a44707}
 .paintCast.rembrandt b::after{background:radial-gradient(#fffbe6,#ffae12 68%);border-radius:25%;rotate:45deg}
 .paintCast.rembrandt u::after{border-radius:12%;rotate:45deg}
