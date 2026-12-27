@@ -14,6 +14,13 @@ const extra=async(p,w,errs)=>{
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }
+ // The Fauvism plan shows its new supporters at seven and eight.
+ for(const n of [7,8]){
+  const d=await p.evaluate(n=>{document.querySelector('#library').click();const d=()=>[...document.querySelectorAll('dialog[open]')].pop();d().querySelector('[data-style="야수주의"]').click();d().querySelector('[data-size="'+n+'"]').click();return {text:d().innerText,wide:d().scrollWidth>d().clientWidth+1}},n);
+  if(d.wide||['와토','부셰','로코코'].some(x=>d.text.includes(x))||!['고갱','세잔',...(n===8?['고흐']:[])].every(x=>d.text.includes(x)))errs.push('야수주의 추천 덱 '+n);
+  if(n===8)await p.screenshot({path:out+'/fauve_'+w+'.png'});
+  await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
+ }
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);

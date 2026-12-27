@@ -66,4 +66,7 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
  assert.deepEqual([first(3),first(26)],[160,135]);
  const a=mk(0,28,{id:28,role:'수호요정',atk:10,startMana:40}),h=mk(0,35,{id:21,role:'명사수',hp:500}),t=C.create([[a,h],[mk(1,21,{role:'괴물'})]],{move(){},effect(){},heal(){},attack(){}},()=>.9);for(let i=0;i<4;i++)t();
  assert.equal(h.shield,250);assert.equal(A.tankSkills[46].bonus.rage,.06)}
+// The Fauvism plan is backed by the Post-Impressionists, with two gold movements at eight.
+{const F=A.plans.야수주의.spots,g=F.map(([,id])=>({id,star:1,gear:-1}));assert.equal(new Set(F.map(x=>x[0])).size,8);
+ assert.deepEqual(F.slice(5).map(x=>P[x[1]].name),['세잔','고갱','고흐']);assert.deepEqual(['야수주의','후기인상주의'].map(t=>A.synergyGrade(t,g)),['금','금'])}
 console.log('OK');

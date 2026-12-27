@@ -449,7 +449,8 @@ const builds=[
 // Each spot uses the home half of the 7-column board, starting in the front row.
 // Keep the movement roster separate from the extra positions in mixed teams.
 const fauveCore=[[1,46],[2,43],[7,45],[15,matisse],[17,44]];
-const fauveSupport=[[24,21],[19,22]];
+// Cézanne, Gauguin, then Van Gogh: the Post-Impressionists the Fauves learned from.
+const fauveSupport=[[3,4],[8,5]];
 const fauveQuest={id:matisse,min:milestones.야수주의[1],bursts:8};
 const plans={
  인상주의:{
@@ -491,14 +492,14 @@ const plans={
   early:[[2,43],[7,45],[17,44]],
   middle:fauveCore,
   seven:[...fauveCore,...fauveSupport],
-  spots:[...fauveCore,...fauveSupport,[18,23]],brush:matisse,shield:46,
+  spots:[...fauveCore,...fauveSupport,[19,3]],brush:matisse,shield:46,
   core:'1코 브라크와 뒤피, 블라맹크로 시작해요. 야수주의 '+fauveQuest.min+'명 이상 출전한 전투에서 원색 폭발을 총 '+fauveQuest.bursts+'회 일으키면 마티스가 열려요.',
-  learn:'야수파는 실제 색과 달라도 강렬한 색을 선택했어요. 마티스와 드랭은 1905년 콜리우르에서 함께 작업했어요.',
-  sevenStep:'와토와 부셰를 더하면 회화가가 6명이 되어 공격력이 35% 올라요.',
+  learn:'야수파는 실제 색과 달라도 강렬한 색을 선택했어요. 마티스와 드랭은 1905년 콜리우르에서 함께 작업했어요. 두 사람은 고흐의 자유로운 붓질과 고갱의 넓은 색면에서 영향을 받았어요. 마티스는 1899년에 산 세잔의 〈세 명의 목욕하는 여인들〉을 1936년 미술관에 기증할 때까지 간직했어요.',
+  sevenStep:'고갱과 세잔을 더하면 회화가가 6명이 되어 공격력이 35% 올라요. 세잔은 초기 브라크와 형태력을, 고갱은 드랭과 색면을 공유해요. 고흐를 구하면 후기인상주의도 금색이 돼요.',
   steps:[
    '1코 브라크를 앞줄에 세우고 뒤피를 뒤에 둬요. 블라맹크를 더하면 원색 폭발 피해가 20%로 올라요.',
    '드랭은 5레벨부터, 해금한 마티스는 7레벨부터 만나요. 다섯 명을 모으면 원색 폭발로 적 최대 체력의 22%만큼 피해를 줘요. 드랭과 블라맹크로 같은 적을 노려요.',
-   '로코코 3명이 지원해요. 물감 50개를 남기면 로코코의 치명타 확률은 40%p, 야수주의 화가들은 10%p 올라요.'
+   '야수파에 영감을 준 고흐·고갱·세잔이 지원해요. 세 명이 모두 모이면 후기인상주의도 금색이라 메인 사조 두 개가 최고 단계예요. 세잔은 앞줄을 지키고 고흐는 뒤에서 광역 기술을 써요.'
   ],
   finish:'드랭을 구하고 7레벨을 준비해요. 해금한 마티스는 레벨과 재고 조건을 만족하는 다음 라운드 첫 상점에 나와요. 구매할 물감 5개를 남겨 두세요.',
   counter:'적 한 명에게 점이 두 개 쌓이면 다음 야수주의 기본 공격에 폭발해요. 앞줄은 한쪽에 모으고 상대 마법사가 강하면 뒤피와 마티스 사이를 한 칸 띄워요.',
