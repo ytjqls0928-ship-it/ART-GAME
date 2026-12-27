@@ -1263,6 +1263,8 @@ const glyph=i=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="
 function shopCard(id,i){
  if(stock()[id]<=0)return '<button data-buy="'+i+'" class="sold">마지막 장 판매됨 · 무료 교체</button>';
  const p=painters[id],g=me.units.slice(0,28).filter(Boolean);
+ // Manet belongs to two movements, so check every main synergy, not just the first tag.
+ const kin=p.tags.some(t=>schools.has(t)&&g.filter(u=>painters[u.id].tags.includes(t)).length>=2);
  const merge=me.units.filter(u=>u?.id===id&&u.star===1).length===2;
  const upgraded=merge&&me.units.filter(u=>u?.id===id&&u.star===2).length===2;
  const after=[...g,{id,star:upgraded?3:merge?2:1}];
@@ -1271,7 +1273,8 @@ function shopCard(id,i){
   const sign=next<=before?'':before?'↑':'+';
   return '<span class="'+(!sign?'':before?'raise':'unlock')+'">'+t+sign+'</span>'
  }).join('');
- return '<button class="offer" data-cost="'+p.c+'" data-buy="'+i+'" title="'+p.name+' · '+p.role+' · '+p.c+'물감"><span class="picture">'+art(id)+'</span><span class="labels">'+tags+'</span><b>'+p.name+'</b><strong>'+p.c+'</strong>'+(merge?'<span class="combine" aria-label="구매 시 합성">★</span>':'')+'</button>'
+ // The dock is rebuilt on every draw; the clock-based delay keeps the glow from restarting.
+ return '<button class="offer'+(kin?' kin" style="--phase:-'+Date.now()%3600+'ms':'')+'" data-cost="'+p.c+'" data-buy="'+i+'" title="'+p.name+' · '+p.role+' · '+p.c+'물감"><span class="picture">'+art(id)+'</span><span class="labels">'+tags+'</span><b>'+p.name+'</b><strong>'+p.c+'</strong>'+(merge?'<span class="combine" aria-label="구매 시 합성">★</span>':'')+'</button>'
 }
 function synergy(){
  const g=groupNow(),tags=[...new Set(g.flatMap(u=>painters[u.id].tags))];
