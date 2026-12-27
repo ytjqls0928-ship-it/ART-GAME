@@ -1407,5 +1407,5 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  #stage #people.crowd span small{display:block;margin:0;font-size:clamp(8px,1.7cqw,13px)}
 }
 .sculptor.raphael{--portrait:url(sprites/raphael-small-v1.webp);--poses:url(sprites/raphael-v1.webp)}
-.sculptor.titian{--portrait:url(sprites/titian-small-v1.webp);--poses:url(sprites/titian-v1.webp)}
+.sculptor.titian{--portrait:url(sprites/titian-small-v1.webp);--poses:url(sprites/titian-v2.webp)}
 .sculptor.davinci{--portrait:url(sprites/davinci-small-v1.webp);--poses:url(sprites/davinci-v1.webp)}
