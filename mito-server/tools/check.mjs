@@ -59,4 +59,11 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
  [[3,.9],[5,.75],[8,.55],[12,.55]].forEach(([n,v])=>near(C.paceAt(n,0),v));for(let n=1;n<=8;n++)assert(C.paceAt(n,0)<=C.paceAt(n-1,0));
  near(C.paceAt(8,15000),.55);near(C.paceAt(8,25000),.99)}
 assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의','금',5),A.gradeRate('팝아트','금',5)],[22,38,45]);
+// Van Gogh hits for 160%, other mages 135%; Cassatt shields a hurt ally for 25%.
+{const {Combat:C}=await import('../engine.gen.js');assert.deepEqual([P[C.gogh.id].name,P[C.cassatt.id].name],['고흐','카사트']);
+ const mk=(side,pos,o)=>({side,pos,id:0,star:1,hp:1000,max:1000,atk:0,res:0,crit:0,first:0,extra:0,execute:0,heal:0,equip:{},...o});
+ const first=id=>{let d=0;const a=mk(0,28,{id,role:'마법사',atk:100,startMana:40}),b=mk(1,21,{role:'괴물'}),t=C.create([[a],[b]],{move(){},effect(){},heal(){},attack(){},damage(x,y,n){d||=n}},()=>.9);for(let i=0;i<4;i++)t();return d};
+ assert.deepEqual([first(3),first(26)],[160,135]);
+ const a=mk(0,28,{id:28,role:'수호요정',atk:10,startMana:40}),h=mk(0,35,{id:21,role:'명사수',hp:500}),t=C.create([[a,h],[mk(1,21,{role:'괴물'})]],{move(){},effect(){},heal(){},attack(){}},()=>.9);for(let i=0;i<4;i++)t();
+ assert.equal(h.shield,250);assert.equal(A.tankSkills[46].bonus.rage,.06)}
 console.log('OK');

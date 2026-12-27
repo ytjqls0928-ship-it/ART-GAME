@@ -9,6 +9,11 @@ const extra=async(p,w,errs)=>{
  for(const t of ['마나 10으로 시작','주력 또는 가장 다친 아군','70%'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
+ // Tuned artists: the cards show the live numbers.
+ for(const [id,t] of [[3,'공격력 160% 피해'],[28,'최대 체력의 25%만큼 보호막'],[46,'최대 30%까지']]){
+  const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
+  if(!text.includes(t))errs.push('도감 '+id+' '+t);
+ }
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);

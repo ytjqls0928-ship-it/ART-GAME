@@ -2,6 +2,8 @@
 const Combat=(()=>{
  // Boucher watches over the ally with the highest attack, healers aside.
  const patron={id:22,mana:10,below:.7,shield:.15};
+ // Personal skill strengths: Van Gogh's area damage, Cassatt's shield.
+ const gogh={id:3,power:1.6},cassatt={id:28,shield:.25};
  const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
  function favorite(allies){
   const group=allies.filter(u=>u.role!=='수호요정'&&!u.illusion);
@@ -126,7 +128,7 @@ const Combat=(()=>{
   function basePower(a){
    if(a.role==='탱커')return a.max*.25;
    if(a.role==='수호요정')return a.atk*1.8;
-   if(a.role==='마법사')return a.atk*1.35;
+   if(a.role==='마법사')return a.atk*(a.id===gogh.id?gogh.power:1.35);
    return a.atk*(a.shotPower||(a.role==='전사'?1.6:1.8))
   }
   // A print is a single effect. Never recast the skill or copy its area.
@@ -174,7 +176,7 @@ const Combat=(()=>{
     const before=t.hp;
     t.hp=Math.min(t.max,t.hp+skillPower(a)*t.recovery);
     if(a.id===1&&t.hp>before)t.hasteUntil=time+2000;
-    if(a.id===28&&before<t.max)t.shield=Math.max(t.shield,t.max*.15);
+    if(a.id===cassatt.id&&before<t.max)t.shield=Math.max(t.shield,t.max*cassatt.shield);
     hooks.heal(a,t.hp-before);return t
    }else if(a.gridPower){
     // Use the logical 7 × 8 board even though odd rows are offset on screen.
@@ -288,5 +290,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance,pace,paceAt,patron,patronTarget}
+ return {create,roles,distance,pace,paceAt,gogh,cassatt,patron,patronTarget}
 })();
