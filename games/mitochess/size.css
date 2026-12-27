@@ -1264,11 +1264,11 @@ body.mobileArena #scene{display:none}
 #rules .motionChoice{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer}
 #rules #simpleEffects{width:20px;height:20px;accent-color:#ab4544;flex:none}
 #stage .art.sculptor,#book .art.sculptor{
- background:transparent url(sprites/michelangelo-small-v2.webp) center/contain no-repeat;
+ background:transparent var(--portrait,url(sprites/michelangelo-small-v2.webp)) center/contain no-repeat;
  border:0;border-radius:0;box-shadow:none
 }
 #stage #field button .unit .art.sculptor{
- background:transparent url(sprites/michelangelo-v1.webp) 0 0/300% 100% no-repeat;
+ background:transparent var(--poses,url(sprites/michelangelo-v1.webp)) 0 0/300% 100% no-repeat;
  position:absolute;bottom:4%;width:min(176cqh,145cqw);height:min(176cqh,145cqw);max-width:none;
  max-height:none;border:0;border-radius:0;transform-origin:50% 90%;pointer-events:none
 }
@@ -1287,7 +1287,7 @@ body.mobileArena #scene{display:none}
 #stage #field .guardRing{border-color:#e6ffff;box-shadow:0 0 7px 3px #5ef3ff,inset 0 0 10px #44d9ff}
 @keyframes hammerImpact{from{transform:scale(.22);opacity:1}to{transform:scale(1.5);opacity:0}}
 html.simpleEffects #stage #field button .unit{animation:none;filter:none}
-html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url(sprites/michelangelo-small-v2.webp);background-size:contain;background-position:center}
+html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var(--portrait,url(sprites/michelangelo-small-v2.webp));background-size:contain;background-position:center}
 
 /* Frame the beret, face and hammer without loading a second thumbnail. */
 #stage #dock .offer .picture .art.sculptor,
@@ -1406,3 +1406,6 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:url
  #stage #people.crowd span{max-width:none;min-width:0;flex:1;font-size:clamp(8px,1.9cqw,15px);line-height:1.1}
  #stage #people.crowd span small{display:block;margin:0;font-size:clamp(8px,1.7cqw,13px)}
 }
+.sculptor.raphael{--portrait:url(sprites/raphael-small-v1.webp);--poses:url(sprites/raphael-v1.webp)}
+.sculptor.titian{--portrait:url(sprites/titian-small-v1.webp);--poses:url(sprites/titian-v1.webp)}
+.sculptor.davinci{--portrait:url(sprites/davinci-small-v1.webp);--poses:url(sprites/davinci-v1.webp)}

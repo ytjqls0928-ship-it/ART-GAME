@@ -1,6 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,7 +17,7 @@ simpleEffects.onchange=()=>{
  try{localStorage.setItem(motionKey,simpleEffects.checked?'1':'0')}catch{}
 };
 applyEffects();
-function hammerStrike(from,to){
+function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
  if(!figure||simpleEffects.checked)return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
@@ -27,6 +28,7 @@ function hammerStrike(from,to){
   {backgroundPosition:'100% 0',offset:.4,easing:'steps(1,end)'},
   {backgroundPosition:'0% 0',offset:1}
  ],350);
+ if(from.id!==sculptor)return;
  const ring=document.createElement('span');
  ring.className='hammerRing';
  if(from.casting)ring.classList.add('guardRing');
@@ -34,7 +36,7 @@ function hammerStrike(from,to){
  ring.addEventListener('animationend',()=>ring.remove(),{once:true});
  to.el.animate([{filter:'brightness(1.9)'},{filter:'brightness(1)'}],{delay:140,duration:160})
 }
-const art=id=>id===sculptor?'<span class="art sculptor"></span>':id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
+const art=id=>figures.has(id)?'<span class="art sculptor '+figures.get(id)+'"></span>':id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
 const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
 board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
@@ -1737,7 +1739,8 @@ async function startBattle(automatic){
  },
  heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
- if(from.id===sculptor)return hammerStrike(from,to);
+ if(figures.has(from.id))figureStrike(from,to);
+ if(from.id===sculptor)return;
  const side=from.side^mine;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
  const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
