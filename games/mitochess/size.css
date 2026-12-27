@@ -1519,3 +1519,11 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.rembrandt{color:#ffb338;--edge:#a44707}
 .paintCast.rembrandt b::after{background:radial-gradient(#fffbe6,#ffae12 68%);border-radius:25%;rotate:45deg}
 .paintCast.rembrandt u::after{border-radius:12%;rotate:45deg}
+
+.sculptor.rubens{--portrait:url(sprites/rubens-small-v1.webp);--poses:url(sprites/rubens-v1.webp);--face-size:235%;--face-center:52% 30%}
+#field .rubensArc{
+ position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;border-radius:50%;
+ background:conic-gradient(transparent 12%,#ff9d2580 26%,#ff7410 43%,#ffe097 47%,transparent 48%);
+ mask:radial-gradient(closest-side,transparent 71%,black 74%);
+}
+#field .rubensArc.special{inset:-23%;mask:radial-gradient(closest-side,transparent 48%,black 51% 57%,transparent 60% 70%,black 73%);filter:brightness(1.3)}
