@@ -1491,3 +1491,19 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.caravaggio{color:#ffda87;--edge:#804019}
 .paintCast.caravaggio u{background:radial-gradient(closest-side,#fff 12%,#ffcc68 27%,#28150ef0 53%,transparent 92%)}
 .paintCast.caravaggio b{background:linear-gradient(90deg,transparent,#392019,#ffca65,white)}
+.sculptor.bernini{--portrait:url(sprites/bernini-small-v1.webp);--poses:url(sprites/bernini-v1.webp);--face-size:245%;--face-center:35% 31%}
+#field .gildedRays,#field .marbleHit{position:absolute;pointer-events:none;opacity:0}
+#field .gildedRays{
+ z-index:0;left:-28%;width:156%;height:158%;bottom:9%;transform-origin:50% 0;
+ background:radial-gradient(ellipse 49% 49% at 50% 26%,#fffde7 0%,#ffca5399 22%,transparent 100%)
+}
+#field .gildedRays::before{
+ content:'';position:absolute;inset:0;
+ background:linear-gradient(#fffad8,#ffc548 35%,#fff6ab 62%,#bd6508);
+ clip-path:polygon(38% 0,0 82%,40% 0,8% 94%,42% 0,15% 77%,44% 0,21% 99%,46% 0,30% 81%,48% 0,41% 90%,50% 0,58% 96%,52% 0,70% 78%,54% 0,79% 100%,56% 0,85% 77%,58% 0,92% 94%,60% 0,100% 82%,62% 0)
+}
+#field .marbleHit{
+ left:12%;top:0;width:76%;height:76%;z-index:4;
+ background:radial-gradient(#fff,#ffca60 32%,#a05414);
+ clip-path:polygon(0 48%,37% 41%,19% 11%,46% 35%,56% 0,60% 40%,94% 19%,68% 47%,100% 60%,61% 57%,72% 94%,49% 63%,25% 98%,36% 56%)
+}

@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1798,6 +1798,20 @@ async function startBattle(automatic){
  const side=from.side^mine;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
  if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
+ if(figures.get(from.id)==='bernini'&&!simpleEffects.checked&&!reducedMotion.matches){
+  const rays=document.createElement('span');
+  rays.className=from.casting?'gildedRays':'marbleHit';
+  (from.casting?from:to).el.append(rays);
+  const light=rays.animate(from.casting?[
+   {opacity:0,transform:'translateY(-24%) scaleY(.3)'},
+   {opacity:1,transform:'none',offset:.22},
+   {opacity:.88,offset:.64},{opacity:0,transform:'translateY(5%)'}
+  ]:[
+   {opacity:0,transform:'scale(.2)'},{opacity:1,offset:.28},{opacity:0,transform:'scale(1.3)'}
+  ],{delay:140,duration:from.casting?900:250});
+  light.onfinish=light.oncancel=()=>rays.remove();
+  return;
+ }
  const kind=figures.get(from.id);
  if(['durer','donatello','brunelleschi','verrocchio'].includes(kind)){
   renaissanceEffect(from,to,kind);
