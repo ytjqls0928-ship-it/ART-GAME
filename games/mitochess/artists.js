@@ -302,7 +302,7 @@ const signature={
  19:['겹친 선','세 번째 공격마다 피해 +60%'],
  20:['대각선 돌진','체력이 절반 이하일 때 공격 피해 +25%'],
  21:['빛의 여운','치명타가 터지면 다음 공격 피해 +25%'],
- 22:['장미 장식','공격 후 체력 비율이 가장 낮은 아군의 최대 체력 4% 회복'],
+ 22:['장미 장식','마나 10으로 시작해요. 수호요정이 아닌 아군 중 공격력이 가장 높은 화가가 주력이에요. 주력의 체력이 70%보다 낮으면 주력을, 아니면 체력 비율이 가장 낮은 아군을 회복해요. 기본 공격은 최대 체력의 4%를 회복하고, 기술을 쓰면 주력에게 최대 체력 15%의 보호막도 줘요. 보호막은 더 큰 쪽만 남아요.'],
  23:['그네','두 번째 공격마다 치명타 확률 +20%p']
 };
 function extraChance(id,g){
@@ -344,7 +344,7 @@ function strike(from,to,allies,damage,random=Math.random){
  }
  let healed;
  if(from.id===22){
-  healed=allies.reduce((a,b)=>a.hp/a.max<=b.hp/b.max?a:b);
+  healed=Combat.patronTarget(allies);
   healed.hp=Math.min(healed.max,healed.hp+healed.max*.04*(healed.recovery??1))
  }
  const burst=from.burst?to.max*from.fauve:0;
@@ -419,7 +419,7 @@ function stats(u,g,owner,slot,amount=owner.paint){
   fracture:buff('입체주의'),
   gridPower:u.id===modern.mondrian?modern.gridPower/100:0,
   shotPower:u.id===modern.picasso?modern.shotPower/100:u.id===pop.roy?pop.royPower/100:u.id===pop.haring?pop.haringPower/100:0,
-  startMana:equip.mana+muse.mana+bonus('점묘법')+bonus('추상')+(u.id===matisse?15:u.id===28||u.id===pop.haring?20:u.id===pop.warhol?10:0),fauve:buff('야수주의'),impression
+  startMana:equip.mana+muse.mana+bonus('점묘법')+bonus('추상')+(u.id===matisse?15:u.id===Combat.patron.id?Combat.patron.mana:u.id===28||u.id===pop.haring?20:u.id===pop.warhol?10:0),fauve:buff('야수주의'),impression
  }
 }
 

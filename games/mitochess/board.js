@@ -416,7 +416,8 @@ function signatureInfo(i){
  const [range,,speed,cap,basic]=Combat.roles[roles[i]];
  const power=i===modern.picasso?modern.shotPower:i===Atelier.pop.roy?Atelier.pop.royPower:i===Atelier.pop.haring?Atelier.pop.haringPower:0;
  const skill=i===modern.mondrian?'대상과 같은 행 또는 열의 적에게 공격력 '+modern.gridPower+'% 피해':
-  power?'한 적에게 공격력 '+power+'% 추가 타격':basic;
+  power?'한 적에게 공격력 '+power+'% 추가 타격':
+  i===Combat.patron.id?'주력 또는 가장 다친 아군을 공격력 180%만큼 회복하고 주력을 보호':basic;
  const details='<p>사거리 '+range+'칸 · 초당 '+speed+'회 · 마나 '+cap+'<br>'+skill+'</p>';
  if(!signature[i])return details;
  const [name,text]=signature[i],p=painters[i];

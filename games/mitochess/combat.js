@@ -1,5 +1,17 @@
 // Positions use the board's odd rows shifted to the right.
 const Combat=(()=>{
+ // Boucher watches over the ally with the highest attack, healers aside.
+ const patron={id:22,mana:10,below:.7,shield:.15};
+ const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
+ function favorite(allies){
+  const group=allies.filter(u=>u.role!=='수호요정'&&!u.illusion);
+  return group.length?group.reduce((p,q)=>q.atk>p.atk?q:p):null
+ }
+ // Heal the favorite first once in danger, otherwise the weakest ally.
+ function patronTarget(allies){
+  const star=favorite(allies);
+  return star&&star.hp<star.max*patron.below?star:weakest(allies)
+ }
  const roles={
   탱커:[1,450,.6,50,'최대 체력 25% 보호막'],
   전사:[1,350,.8,50,'공격력 160% 추가 타격'],
@@ -57,7 +69,6 @@ const Combat=(()=>{
   }
   const alive=u=>u.hp>0;
   const pearls=units.filter(u=>u.equip.wound);
-  const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
   // Piercing damage bypasses resistance, but still meets the first-hit guard and shields.
   function damage(a,b,amount,piercing=0){
    const guard=b.id===16&&!b.struck;
@@ -149,7 +160,11 @@ const Combat=(()=>{
     return a
    }
    else if(a.role==='수호요정'){
-    const t=weakest(friends);
+    const t=a.id===patron.id?patronTarget(friends):weakest(friends);
+    if(a.id===patron.id){
+     const star=favorite(friends);
+     if(star)star.shield=Math.max(star.shield,star.max*patron.shield)
+    }
     const before=t.hp;
     t.hp=Math.min(t.max,t.hp+skillPower(a)*t.recovery);
     if(a.id===1&&t.hp>before)t.hasteUntil=time+2000;
@@ -267,5 +282,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance}
+ return {create,roles,distance,patron,patronTarget}
 })();

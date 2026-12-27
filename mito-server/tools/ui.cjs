@@ -3,18 +3,19 @@
 // `extra` is the part to rewrite for the feature you changed. window.__t is injected by this fake server only.
 const out=process.argv[2]||require('os').tmpdir();
 const extra=async(p,w,errs)=>{
- // Offers glow only when two pieces on the board (not the bench) share their main synergy.
- const o=[],put=(ids,from)=>p.evaluate(([ids,from])=>{const m=__t.me();m.level=5;m.units.fill(null);ids.forEach((id,j)=>m.units[from+j]={id,star:1,gear:-1,items:[]});__t.draw()},[ids,from]);
- const look=()=>p.evaluate(()=>[...document.querySelectorAll('.offer')].map(b=>({mains:Atelier.painters.find(q=>q.name===b.querySelector('b').textContent).tags.filter(t=>Atelier.painters.some(q=>!q.retired&&q.tags[0]===t)),kin:b.classList.contains('kin'),glow:getComputedStyle(b).boxShadow.includes('255, 2')})));
- const check=async(name,mains)=>{const l=await look(),ok=l.length>0&&l.every(x=>x.kin===x.mains.some(t=>mains.includes(t))&&x.glow===x.kin);o.push(name+' '+l.filter(x=>x.kin).length+'/'+l.length+(ok?' 맞음':' 틀림'));if(!ok)errs.push(name+' '+JSON.stringify(l))};
- await put([],0);const main=(await look())[0].mains[0];
- const [id,mate]=await p.evaluate(t=>Atelier.painters.map((q,i)=>i).filter(i=>i!==29&&!Atelier.painters[i].retired&&Atelier.painters[i].tags[0]===t),main);
- await check('빈 판',[]);await put([id,mate],28);await check('대기석 2',[]);await put([id],27);await check('전투판 1',[]);await put([id,mate],27);await check('전투판 1+대기석 1',[]);
- await put([29,await p.evaluate(()=>Atelier.painters.findIndex((q,i)=>i!==29&&!q.retired&&q.tags[0]==='사실주의'))],16);await check('마네+사실주의',['사실주의']);await put([id,mate],16);await check('전투판 2',[main]);
- await p.waitForTimeout(300);await p.locator('#dock').screenshot({path:out+'/kin_'+w+'.png'});
- await p.evaluate(()=>document.documentElement.classList.add('simpleEffects'));
- o.push('간소화 '+await p.evaluate(()=>getComputedStyle(document.querySelector('.offer.kin')).animationName));
- console.log(w,o.join(' | '),errs);
+ // Boucher's card explains the favorite rule and fits the dialog on every screen.
+ const card=await p.evaluate(()=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="22"]').click();
+  return {text:d.innerText,wide:d.scrollWidth>d.clientWidth+1,reach:d.scrollHeight<=d.clientHeight+1||/auto|scroll/.test(getComputedStyle(d).overflowY)||[...d.querySelectorAll('*')].some(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))}});
+ for(const t of ['마나 10으로 시작','주력 또는 가장 다친 아군','70%'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
+ if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
+ await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
+ // One practice battle: her skill appears and nothing breaks.
+ await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
+ const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);
+ await p.evaluate(()=>document.querySelector('#fight').click());
+ const seen=await cast;if(!seen)errs.push('부셰 기술이 나오지 않음');
+ await p.screenshot({path:out+'/boucher_battle_'+w+'.png'});
+ console.log(w,'부셰 설명·전투',seen,errs);
 };
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp'};

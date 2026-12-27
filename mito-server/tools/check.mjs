@@ -46,4 +46,12 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
 // Late students: free seat, monster rounds and the first minute only; never the same student twice.
 {const R=n=>makeRoom(Array.from({length:n},(_,i)=>({uid:i,nick:'s'+i})),'2026-12'),x=R(7);assert(!joinRoom(x,{uid:3,nick:'a'}));assert(joinRoom(x,{uid:9,nick:'a'}));assert.equal(x.games.length,8);assert(!joinRoom(x,{uid:10,nick:'b'}));
  const y=R(6);y.games[0].round=3;assert(!joinRoom(y,{uid:9,nick:'a'}));const z=R(6);z.created-=61000;assert(!joinRoom(z,{uid:9,nick:'a'}));assert(!joinRoom(R(1),{uid:9,nick:'a'}))}
+// Boucher: guards the strongest non-healer below 70% health, otherwise the weakest ally.
+{const {Combat:C}=await import('../engine.gen.js'),u=(role,atk,hp)=>({role,atk,hp,max:100}),a=u('명사수',90,69),b=u('탱커',20,10),h=u('수호요정',200,5);
+ assert.equal(C.patronTarget([b,h,a]),a);a.hp=70;assert.equal(C.patronTarget([b,h,a]),h);assert.equal(C.patronTarget([h]),h);
+ assert.equal(P[C.patron.id].name,'부셰');assert.equal(lone(C.patron.id,1).startMana,10);assert.equal(lone(1,1).startMana,0);
+ const mk=(side,pos,o)=>({side,pos,id:1,star:1,hp:1000,max:1000,atk:0,res:0,crit:0,first:0,extra:0,execute:0,heal:0,equip:{},...o});
+ const star=mk(0,28,{id:21,role:'명사수',atk:50}),guard=mk(0,35,{id:22,role:'수호요정',atk:10,startMana:40}),foe=mk(1,21,{id:0,role:'괴물'});
+ const tick=C.create([[star,guard],[foe]],{move(){},effect(){},heal(){},attack(){}},()=>.9);for(let i=0;i<60;i++)tick();
+ assert.equal(star.shield,150);assert.equal(guard.shield,0)}
 console.log('OK');
