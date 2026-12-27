@@ -1602,3 +1602,18 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  clip-path:polygon(100% 100%,15% 84%,0 75%,50% 80%,5% 35%,0 10%,24% 24%,65% 74%,46% 22%,56% 0,75% 23%)
 }
 #field .davidCut.marble::after{left:auto;right:-10%;scale:-1 1}
+
+.sculptor.ingres{--portrait:url(sprites/ingres-small-v1.webp);--poses:url(sprites/ingres-v1.webp);--face-size:233%;--face-center:53% 30%}
+.paintCast.ingres{color:#ffdb78;--edge:#b56918;--flight:160ms}
+.paintCast.ingres i{display:none}
+.paintCast.ingres b{
+ height:.048em;margin-top:-.024em;border-radius:0;
+ background:linear-gradient(90deg,transparent,#886544 20%,#ffebac 84%,#bd7622)
+}
+.paintCast.ingres b::after{
+ right:-.13em;width:.26em;height:.14em;margin-top:-.07em;
+ background:linear-gradient(#ffe18a,#fff4bf 46%,#bf761a 52%,#ffcc57);
+ clip-path:polygon(0 50%,33% 0,100% 50%,33% 100%);border-radius:0;box-shadow:none
+}
+.paintCast.ingres.bloom b{box-shadow:0 -.09em .025em #ffeab2,0 .09em .025em #ffeab2}
+.paintCast.ingres.bloom u::after{border:double .055em #ffdf85}
