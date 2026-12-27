@@ -58,4 +58,5 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
 {const {Combat:C}=await import('../engine.gen.js'),near=(a,b)=>assert(Math.abs(a-b)<1e-3,a+' '+b);
  [[3,.9],[5,.75],[8,.55],[12,.55]].forEach(([n,v])=>near(C.paceAt(n,0),v));for(let n=1;n<=8;n++)assert(C.paceAt(n,0)<=C.paceAt(n-1,0));
  near(C.paceAt(8,15000),.55);near(C.paceAt(8,25000),.99)}
+assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의','금',5),A.gradeRate('팝아트','금',5)],[22,38,45]);
 console.log('OK');

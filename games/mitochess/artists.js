@@ -373,6 +373,8 @@ const realism={at:3,rate:mainRates['은'],full:4,life:15};
 function gradeRate(t,grade,n){
  // Nine Renaissance artists all share the bonus, so their prism keeps the gold rate.
  if(t==='르네상스'&&grade==='프리즘')return mainRates['금'];
+ // Longer battles favor Fauvism's color bursts, so its gold bonus is smaller.
+ if(t==='야수주의'&&grade==='금')return 38;
  return t==='사실주의'&&n===realism.at?realism.rate:mainRates[grade]||0
 }
 function mainRate(t,g){
