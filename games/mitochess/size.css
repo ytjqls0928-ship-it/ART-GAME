@@ -1487,11 +1487,11 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  content:'';position:absolute;left:40%;width:20%;height:19%;bottom:100%;background:#ffd0cd;
  clip-path:polygon(44% 0,56% 0,56% 22%,82% 22%,82% 34%,56% 34%,56% 76%,100% 76%,100% 100%,0 100%,0 76%,44% 76%,44% 34%,18% 34%,18% 22%,44% 22%)
 }
-.sculptor.caravaggio{--portrait:url(sprites/caravaggio-small-v1.webp);--poses:url(sprites/caravaggio-v1.webp);--face-size:265%;--face-center:54% 30%}
+.sculptor.caravaggio{--portrait:url(sprites/caravaggio-small-v2.webp);--poses:url(sprites/caravaggio-v2.webp);--face-size:265%;--face-center:54% 30%}
 .paintCast.caravaggio{color:#ffda87;--edge:#804019}
 .paintCast.caravaggio u{background:radial-gradient(closest-side,#fff 12%,#ffcc68 27%,#28150ef0 53%,transparent 92%)}
 .paintCast.caravaggio b{background:linear-gradient(90deg,transparent,#392019,#ffca65,white)}
-.sculptor.bernini{--portrait:url(sprites/bernini-small-v1.webp);--poses:url(sprites/bernini-v1.webp);--face-size:245%;--face-center:35% 31%}
+.sculptor.bernini{--portrait:url(sprites/bernini-small-v2.webp);--poses:url(sprites/bernini-v2.webp);--face-size:245%;--face-center:35% 31%}
 #field .gildedRays,#field .marbleHit{position:absolute;pointer-events:none;opacity:0}
 #field .gildedRays{
  z-index:0;left:-28%;width:156%;height:158%;bottom:9%;transform-origin:50% 0;
