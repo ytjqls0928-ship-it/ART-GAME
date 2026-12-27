@@ -416,9 +416,14 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage #dock .offer .combine{position:absolute;left:2%;bottom:25%;color:#ffdb63;text-shadow:0 1px 4px #140b20,0 0 5px #180f28;font-size:min(21cqw,26cqh)}
 #stage #dock .labels :is(.unlock,.raise){font-size:min(7.7cqw,14cqh);font-weight:800}
 /* Offers sharing a main synergy with two or more pieces on my board glow softly. */
-#stage #dock .offer.kin{box-shadow:0 0 0 1px #ffe2a0,0 0 .8cqw .22cqw #ffcf70c0,inset 0 0 12px #ffd27a60}
-@keyframes kinGlow{0%,to{box-shadow:0 0 0 1px #ffe2a0b0,0 0 .5cqw .1cqw #ffcf7090,inset 0 0 8px #ffd27a40}50%{box-shadow:0 0 0 1px #ffe9b8,0 0 1.05cqw .32cqw #ffcf70e0,inset 0 0 15px #ffd27a80}}
-@media(prefers-reduced-motion:no-preference){html:not(.simpleEffects) #stage #dock .offer.kin{animation:kinGlow 3.6s ease-in-out var(--phase,0s) infinite}}
+#stage #dock .offer.kin{border-color:#ffe6a6;box-shadow:0 0 0 1.5px #ffe6a6,0 0 1.1cqw .38cqw #ffc954e6}
+#stage #dock .offer.kin:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffe9b0,inset 0 0 13cqmin 2.5cqmin #ffc954b8}
+@keyframes kinGlow{0%,to{box-shadow:0 0 0 1.5px #ffe6a6d0,0 0 .8cqw .22cqw #ffc954b8}50%{box-shadow:0 0 0 2px #fff0c4,0 0 1.4cqw .55cqw #ffc954}}
+@keyframes kinInner{0%,to{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.simpleEffects) #stage #dock .offer.kin{animation:kinGlow 3.2s ease-in-out var(--phase,0s) infinite}
+ html:not(.simpleEffects) #stage #dock .offer.kin:after{animation:kinInner 3.2s ease-in-out var(--phase,0s) infinite}
+}
 @media(max-aspect-ratio:13/10){#stage #dock .labels :is(.unlock,.raise){font-size:min(14cqw,9.7cqh)}#stage #dock .offer .combine{bottom:auto;top:16%}}
 
 #stage [data-peek]{touch-action:manipulation}

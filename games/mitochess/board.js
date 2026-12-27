@@ -1274,7 +1274,7 @@ function shopCard(id,i){
   return '<span class="'+(!sign?'':before?'raise':'unlock')+'">'+t+sign+'</span>'
  }).join('');
  // The dock is rebuilt on every draw; the clock-based delay keeps the glow from restarting.
- return '<button class="offer'+(kin?' kin" style="--phase:-'+Date.now()%3600+'ms':'')+'" data-cost="'+p.c+'" data-buy="'+i+'" title="'+p.name+' · '+p.role+' · '+p.c+'물감"><span class="picture">'+art(id)+'</span><span class="labels">'+tags+'</span><b>'+p.name+'</b><strong>'+p.c+'</strong>'+(merge?'<span class="combine" aria-label="구매 시 합성">★</span>':'')+'</button>'
+ return '<button class="offer'+(kin?' kin" style="--phase:-'+Date.now()%3200+'ms':'')+'" data-cost="'+p.c+'" data-buy="'+i+'" title="'+p.name+' · '+p.role+' · '+p.c+'물감"><span class="picture">'+art(id)+'</span><span class="labels">'+tags+'</span><b>'+p.name+'</b><strong>'+p.c+'</strong>'+(merge?'<span class="combine" aria-label="구매 시 합성">★</span>':'')+'</button>'
 }
 function synergy(){
  const g=groupNow(),tags=[...new Set(g.flatMap(u=>painters[u.id].tags))];
