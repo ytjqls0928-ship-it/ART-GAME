@@ -20,6 +20,9 @@ const Combat=(()=>{
   수호요정:[3,450,.7,40,'체력 비율이 가장 낮은 아군을 공격력 180%만큼 회복'],
   괴물:[1,450,.6,0,'']
  };
+ // Fuller boards hit softer so battles last; after 15 s damage climbs until one side falls.
+ const pace={by:[1,1,.9,.9,.825,.75,.6833,.6167,.55],calm:15000,climb:.08};
+ const paceAt=(size,time)=>pace.by[Math.min(8,size)]*(1+pace.climb*Math.max(0,time-pace.calm)/1000);
  const row=i=>Math.floor(i/7),x=i=>i%7-Math.floor(row(i)/2);
  function distance(a,b){
   const dx=x(a)-x(b),dy=row(a)-row(b);
@@ -55,6 +58,7 @@ const Combat=(()=>{
   const crowns=rosters.map(group=>group.some(u=>u.pinnacle));
   const guaranteed=crowns[0]===crowns[1]?-1:crowns.indexOf(true);
   const units=teams.flat();
+  const size=Math.max(...rosters.map(g=>g.length));
   let time=0,reverse=false;
   for(const u of units){
    const [range,step,speed,cap]=roles[u.role];
@@ -74,7 +78,9 @@ const Combat=(()=>{
    const guard=b.id===16&&!b.struck;
    b.struck=true;
    const res=b.res*(time<b.fracturedUntil?1-b.weakness:1)*(a.id===18 ? .5 : 1-(a.pierce||0));
-   amount*=1+(a.passion||0)*Math.min(1,2*(1-a.hp/a.max));
+   const tempo=paceAt(size,time);
+   piercing*=tempo;
+   amount*=tempo*(1+(a.passion||0)*Math.min(1,2*(1-a.hp/a.max)));
    // Skills and basic hits keep separate resistances. True damage bypasses both.
    const magic=a.role==='마법사'||a.role==='수호요정';
    const block=(magic?b.equip.magic:b.equip.armor)||0;
@@ -282,5 +288,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance,patron,patronTarget}
+ return {create,roles,distance,pace,paceAt,patron,patronTarget}
 })();

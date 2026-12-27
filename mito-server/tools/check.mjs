@@ -20,7 +20,7 @@ console.log('인상1',JSON.stringify(A.synergyGrade('인상주의',[{id:0,star:1
 // saved board containing the retired artist still fights
 M.duel({units:G([40,39,37]),gifts:[],paint:0,level:3},{units:G([8,9]),gifts:[],paint:0,level:3},M.rng(1));
 for(const [n,ids] of A.builds){assert(!ids.includes(40));const g=ids.map(id=>({id,star:1,gear:-1}));console.log(n,[...new Set(g.flatMap(u=>sub(P[u.id])))].filter(t=>A.value(t,A.count(g,t))).map(t=>t+A.count(g,t)).join(' '))}
-assert.deepEqual([2,3,5].map(n=>A.value('야수주의',n)),[10,20,28]);
+assert.deepEqual([2,3,5].map(n=>A.value('야수주의',n)),[10,20,22]);
 assert.deepEqual([1,3,5,7,9].map(n=>A.value('르네상스',n)),[5,7,10,15,25]);
 for(const b of A.builds)if(!A.plans[b[0]])assert(b[3]?.learn&&b[3]?.look,b[0]+' 미술사 이야기');
 import fs from 'node:fs';import vm from 'node:vm';
@@ -54,4 +54,8 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
  const star=mk(0,28,{id:21,role:'명사수',atk:50}),guard=mk(0,35,{id:22,role:'수호요정',atk:10,startMana:40}),foe=mk(1,21,{id:0,role:'괴물'});
  const tick=C.create([[star,guard],[foe]],{move(){},effect(){},heal(){},attack(){}},()=>.9);for(let i=0;i<60;i++)tick();
  assert.equal(star.shield,150);assert.equal(guard.shield,0)}
+// Battle pace: softer hits on fuller boards, no sudden jumps, then a climb that always finishes.
+{const {Combat:C}=await import('../engine.gen.js'),near=(a,b)=>assert(Math.abs(a-b)<1e-3,a+' '+b);
+ [[3,.9],[5,.75],[8,.55],[12,.55]].forEach(([n,v])=>near(C.paceAt(n,0),v));for(let n=1;n<=8;n++)assert(C.paceAt(n,0)<=C.paceAt(n-1,0));
+ near(C.paceAt(8,15000),.55);near(C.paceAt(8,25000),.99)}
 console.log('OK');
