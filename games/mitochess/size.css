@@ -1578,3 +1578,15 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  background-size:64% 64%;background-position:-39% -39%;background-repeat:repeat;
 }
 .paintCast.fragonard.bloom u::after{inset:-45%;border:2px double #ff90c3}
+
+.sculptor.canova{--portrait:url(sprites/canova-small-v1.webp);--poses:url(sprites/canova-v1.webp);--face-size:232%;--face-center:50% 30%}
+#field .canovaSun{position:absolute;inset:5% 12%;opacity:0;pointer-events:none;z-index:5}
+#field .canovaSun::before{
+ content:'';position:absolute;inset:0;background:radial-gradient(white 12%,#ffdf80 32%,#ee9424);
+ clip-path:polygon(50% 0,57% 33%,83% 17%,67% 43%,100% 50%,67% 57%,83% 83%,57% 67%,50% 100%,43% 67%,17% 83%,33% 57%,0 50%,33% 43%,17% 17%,43% 33%)
+}
+#field .canovaSun.guard{
+ inset:-16% 3% 0;background:linear-gradient(90deg,#ffda73,transparent 25% 75%,#ffda73);
+ clip-path:polygon(50% 0,100% 18%,100% 70%,50% 100%,0 70%,0 18%)
+}
+#field .canovaSun.guard::before{inset:45% 24% 6%}

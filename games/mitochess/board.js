@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -74,13 +74,13 @@ function rangedEffect(kind,a,b,r,casting=false){
 }
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
- if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard'].includes(figures.get(from.id))&&reducedMotion.matches))return;
+ if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova'].includes(figures.get(from.id))&&reducedMotion.matches))return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
  if(from!==to)figure.style.scale=b.left<a.left?'-1 1':'1 1';
  // Single packed image. Hold each pose until the next one, without sliding.
  figure.animate([
   {backgroundPosition:'50% 0',offset:0,easing:'steps(1,end)'},
-  {backgroundPosition:'100% 0',offset:.4,easing:'steps(1,end)'},
+  {backgroundPosition:from.casting&&figures.get(from.id)==='canova'?'50% 0':'100% 0',offset:.4,easing:'steps(1,end)'},
   {backgroundPosition:'0% 0',offset:1}
  ],350);
  if(from.id!==sculptor)return;
@@ -1819,6 +1819,20 @@ async function startBattle(automatic){
   return;
  }
  const kind=figures.get(from.id);
+ if(kind==='canova'){
+  if(simpleEffects.checked||reducedMotion.matches)return;
+  const guard=from.casting;
+  const sun=document.createElement('span');
+  sun.className='canovaSun'+(guard?' guard':'');
+  (guard?from:to).el.append(sun);
+  const flash=sun.animate([
+   {opacity:0,transform:'scale(.35)'},
+   {opacity:1,transform:'scale(1)',offset:.26},
+   {opacity:0,transform:guard?'scale(1.12)':'scale(1.45)'}
+  ],{delay:140,duration:guard?580:210});
+  flash.onfinish=flash.oncancel=()=>sun.remove();
+  return;
+ }
  if(kind==='boucher'){
   if(simpleEffects.checked||reducedMotion.matches)return;
   if(!from.casting){
