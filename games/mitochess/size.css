@@ -1699,3 +1699,21 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  background:#ffe5a3;box-shadow:3px -9px #b4ba80,9px -14px #efd18a
 }
 #field .milletHeal::after{left:78%;transform:scaleX(-1)}
+
+.sculptor.daumier{--portrait:url(sprites/daumier-small-v1.webp);--poses:url(sprites/daumier-v1.webp);--face-size:231%;--face-center:58% 35%}
+.paintCast.daumier{--flight:360ms;color:#e7cf8c;--edge:#695236}
+.paintCast.daumier b{background:none}
+.paintCast.daumier b::after{
+ width:.53em;height:.53em;right:-.265em;margin-top:-.265em;border-radius:0;box-shadow:none;
+ background:url(sprites/daumier-small-v1.webp) 65% 63%/560% auto no-repeat,#efe1c7;
+ animation:foldPrint var(--flight) linear 140ms both
+}
+.paintCast.daumier.bloom b::after{scale:1.24;filter:drop-shadow(0 0 .04em #ffda75)}
+@keyframes foldPrint{
+ 0%,22%{clip-path:polygon(0 0,48% 0,100% 0,100% 48%,100% 100%,52% 100%,0 100%,0 52%);transform:rotate(-16deg)}
+ 48%{clip-path:polygon(25% 0,57% 23%,100% 25%,77% 57%,75% 100%,43% 77%,0 75%,23% 43%);transform:rotate(55deg) scaleY(.68)}
+ 0%,48%{background-image:url(sprites/daumier-small-v1.webp);background-size:560% auto}
+ 49%,100%{background-image:repeating-conic-gradient(from 0deg,#fff9e7 0deg,#deceb1 44deg,#89785b 45deg,#fff6dc 90deg);background-size:100%}
+ 62%,100%{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+ 100%{transform:rotate(580deg)}
+}
