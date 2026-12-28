@@ -1780,3 +1780,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 }
 #field .renoirHeal::after{inset:20% -10%;animation-direction:reverse}
 @keyframes renoirLight{from{transform:rotate(-65deg) scale(.7)}to{transform:rotate(120deg) scale(1.12)}}
+
+.sculptor.pissarro{--portrait:url(sprites/pissarro-small-v1.webp);--poses:url(sprites/pissarro-v1.webp);--face-size:228%;--face-center:51% 23%}
+#field .pissarroDots{
+ position:absolute;pointer-events:none;opacity:0;z-index:5;inset:4%;
+ background:radial-gradient(circle,#ffcb84 0 15%,transparent 19%) 0 0/33% 33%,
+ radial-gradient(circle,#ff9fc7 0 12%,transparent 17%) 20% 35%/30% 40%,
+ radial-gradient(circle,#8ff9e2 0 13%,transparent 18%) 70% 25%/36% 36%;
+ border-radius:50%;mask:radial-gradient(closest-side,transparent 25%,black 68%)
+}
+#field .pissarroDots.guard{
+ inset:-25% -4% 0;border-radius:50% 50% 16% 16%;border:2px solid #ffe7a0;
+ box-shadow:inset 0 0 12px #ffcf82,0 0 6px #9ee8ff;
+ mask:radial-gradient(closest-side,transparent 50%,black 87%)
+}
