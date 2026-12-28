@@ -48,6 +48,12 @@ const dragging=async(p,w,errs)=>{
  await reset();let q=await spots(9);await pull(false,q.body,q.swap);let now=await ids();if(now[24]!==13||now[9]!==8)errs.push('자리 교환');
  // Tap a piece, then an empty tile, also works.
  await reset();q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
+ // Too few pieces: a large faint 4/5 on my half, away from the timer, never blocking a tile. Gone when full.
+ await reset();const count=()=>p.evaluate(()=>{const f=document.querySelector('#field'),c=getComputedStyle(f,'::after'),h=f.clientHeight,t=parseFloat(c.top),half=parseFloat(c.fontSize)/2,k=document.querySelector('#prepClock');
+  return {text:c.content,shown:c.display!=='none',size:parseFloat(c.fontSize)/document.querySelector('#stage').clientWidth,faint:+c.opacity<.6,free:c.pointerEvents==='none',clear:t-half>k.offsetTop+k.offsetHeight/2&&t+half<=h+2,timer:getComputedStyle(k.lastChild,'::before').content}});
+ const few=await count();if(!few.text.includes('3/5')||!few.shown||few.size<.1||!few.faint||!few.free||!few.clear||few.timer.includes('/'))errs.push('배치 숫자 '+JSON.stringify(few));
+ await p.screenshot({path:out+'/count_'+w+'.png'});
+ await p.evaluate(()=>{__t.me().level=3;__t.draw()});const full=await count();if(full.text.includes('/'))errs.push('배치 숫자 남음 '+full.text);
  // Random drags anywhere on the board never lose, copy or strand a piece.
  await reset();const start=(await ids()).filter(x=>x>=0).sort().join(),area=await p.evaluate(()=>{const a=document.querySelector('[data-slot="0"]').getBoundingClientRect(),b=document.querySelector('[data-slot="36"]').getBoundingClientRect();return [a.x,a.y,b.right-a.x,b.bottom-a.y]});
  let seed=w;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,any=()=>[area[0]+rnd()*area[2],area[1]+rnd()*area[3]];let texts=0;

@@ -1260,8 +1260,10 @@ body.mobileArena #scene{display:none}
  box-shadow:0 1px 5px #160d2aa3;font:750 clamp(10px,1.2cqw,16px)/1.35 system-ui;
  font-variant-numeric:tabular-nums;padding:0 .65em;white-space:nowrap;pointer-events:none
 }
-#stage:not(.playing) #field[data-vacancy]:has(#prepClock:not([hidden]))::after{display:none}
-#stage #field[data-vacancy] #prepClock b::before{content:attr(data-slots) '  ·  ';color:#ffe1a0}
+#stage:not(.playing) #field.overLimit[data-vacancy]:has(#prepClock:not([hidden]))::after{display:none}
+/* Pieces placed / allowed (2/3): large and faint across my half, clear of the timer. */
+#stage:not(.playing) #field[data-vacancy]:not(.overLimit)::after{top:75%;font-size:min(13cqw,24dvh);letter-spacing:.04em;opacity:.38;white-space:nowrap}
+#stage #field.overLimit[data-vacancy] #prepClock b::before{content:attr(data-slots) '  ·  ';color:#ffe1a0}
 #book[data-remaining][open]::after{
  content:'준비 ' attr(data-remaining);position:fixed;top:2.5dvh;font-size:clamp(10px,3dvh,14px);z-index:6
 }
