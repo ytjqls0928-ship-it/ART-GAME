@@ -1794,3 +1794,18 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  box-shadow:inset 0 0 12px #ffcf82,0 0 6px #9ee8ff;
  mask:radial-gradient(closest-side,transparent 50%,black 87%)
 }
+
+.sculptor.sisley{--portrait:url(sprites/sisley-small-v1.webp);--poses:url(sprites/sisley-v1.webp);--face-size:244%;--face-center:52% 30%}
+.paintCast.sisley{color:#a4e6ef;--edge:#b8a4e6}
+.paintCast.sisley b{height:.15em;margin-top:-.075em;background:linear-gradient(transparent,#94dbe8,#fff7cd,#b6c6fc,transparent);mask:linear-gradient(90deg,transparent,#000 76%)}
+.paintCast.sisley b::after{background:conic-gradient(#fff1b8,#8fccde,#fff,#b8a9e7,#fff1b8);border-radius:60% 50% 65% 12%;transform:rotate(38deg)}
+.paintCast.sisley u{background:radial-gradient(closest-side,#fffbea,#cef0ffc9 36%,transparent 90%)}
+.paintCast.sisley u::before{clip-path:none;inset:25% 4%;border-radius:50%;background:transparent;border-bottom:.06em solid #fff6d1;box-shadow:0 .04em .08em #89cee4;transform:rotate(-20deg)}
+.paintCast.sisley u::after{inset:30% 5%;transform:rotate(-12deg)}
+.paintCast.sisley.bloom u{scale:1.6}
+.paintCast.sisley.bloom u::before{
+ background:radial-gradient(ellipse,#fff9,transparent 68%);
+ box-shadow:-.11em -.09em .15em #fff9,.16em .05em .14em #c6ccffb0;
+ animation:sisleyMist 210ms ease-out 360ms
+}
+@keyframes sisleyMist{to{transform:translateY(-36%) rotate(12deg) scale(1.4);opacity:0}}
