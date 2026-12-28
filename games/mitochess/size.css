@@ -1632,3 +1632,23 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  content:'';position:absolute;inset:19%;background:#08776e;
  clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)
 }
+
+.sculptor.friedrich{--portrait:url(sprites/friedrich-small-v1.webp);--poses:url(sprites/friedrich-v1.webp);--face-size:235%;--face-center:56% 32%}
+.paintCast.friedrich{color:#aecfff;--edge:#425894}
+.paintCast.friedrich b{background:linear-gradient(90deg,transparent,#93b4e5,#e7faff);height:.12em;border-radius:70% 15%}
+.paintCast.friedrich u::before{
+ clip-path:ellipse(48% 44%);background:repeating-linear-gradient(115deg,transparent 0 10%,#eefaff 11% 13%,transparent 14% 19%);
+}
+.paintCast.friedrich u::after{border:none;box-shadow:none;background:#f8ffff;clip-path:polygon(53% 0,22% 56%,48% 52%,34% 100%,80% 36%,53% 40%,72% 0)}
+#field .friedrichHeal{
+ position:absolute;pointer-events:none;opacity:0;z-index:6;inset:12% -20% 0;
+ background:radial-gradient(ellipse at 34% 65%,#f3ffffe8,transparent 42%),radial-gradient(ellipse at 65% 45%,#b5e9ff,transparent 46%);
+}
+#field .friedrichHeal::before{
+ content:'';position:absolute;inset:22% 12%;border-radius:50%;transform:rotate(-14deg);
+ border-top:2px solid #ecffff;border-bottom:2px solid #cffaff;box-shadow:0 0 8px #acf0ff
+}
+#field .friedrichHeal::after{
+ content:'';position:absolute;left:39%;width:22%;top:20%;aspect-ratio:1;background:#3989ad;
+ clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)
+}

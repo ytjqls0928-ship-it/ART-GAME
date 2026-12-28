@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,7 +47,7 @@ function renaissanceEffect(from,to,kind){
 function rangedEffect(kind,a,b,r,casting=false){
  const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
  const shot=kind==='titian', bow=kind==='velazquez'||kind==='ingres';
- const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : kind==='fragonard' ? .15 : ['boucher','kauffman'].includes(kind) ? .25 : kind==='watteau' ? .18 : bow ? .31 : ['caravaggio','rembrandt'].includes(kind) ? .29 : .78)-r.top)*sy;
+ const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : kind==='fragonard' ? .15 : ['boucher','kauffman','friedrich'].includes(kind) ? .25 : kind==='watteau' ? .18 : bow ? .31 : ['caravaggio','rembrandt'].includes(kind) ? .29 : .78)-r.top)*sy;
  const dx=(b.left+b.width*.5-r.left)*sx-x, dy=(b.top+b.height*.36-r.top)*sy-y;
  const distance=Math.hypot(dx,dy), size=a.width*sx;
  if(!distance||!size)return;
@@ -74,7 +74,7 @@ function rangedEffect(kind,a,b,r,casting=false){
 }
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
- if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman'].includes(figures.get(from.id))&&reducedMotion.matches))return;
+ if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich'].includes(figures.get(from.id))&&reducedMotion.matches))return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
  if(from!==to)figure.style.scale=b.left<a.left?'-1 1':'1 1';
  // Single packed image. Hold each pose until the next one, without sliding.
@@ -1820,14 +1820,14 @@ async function startBattle(automatic){
   return;
  }
  const kind=figures.get(from.id);
- if(kind==='kauffman'){
+ if(kind==='kauffman'||kind==='friedrich'){
   if(simpleEffects.checked||reducedMotion.matches)return;
   if(!from.casting){
    if(from!==to)rangedEffect(kind,a,b,r);
    return;
   }
   const orb=document.createElement('span');
-  orb.className='kauffmanHeal';
+  orb.className=kind+'Heal';
   to.el.append(orb);
   const lift=orb.animate([
    {opacity:0,transform:'translateY(55%) scale(.4)'},
