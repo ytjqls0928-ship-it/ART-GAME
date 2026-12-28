@@ -1746,7 +1746,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.monet.bloom u::before{animation:monetRipple 210ms ease-out 360ms}
 @keyframes monetRipple{from{transform:rotate(-18deg) scale(.45)}to{transform:rotate(-18deg) scale(1.35);opacity:0}}
 
-.sculptor.morisot{--portrait:url(sprites/morisot-small-v1.webp);--poses:url(sprites/morisot-v1.webp);--face-size:290%;--face-center:53% 21%}
+.sculptor.morisot{--portrait:url(sprites/morisot-small-v2.webp);--poses:url(sprites/morisot-v2.webp);--face-size:290%;--face-center:53% 21%}
 .paintCast.morisot{color:#ffafe6;--edge:#9d77ec;--flight:160ms}
 .paintCast.morisot b{height:.052em;margin-top:-.026em;background:linear-gradient(90deg,transparent,#cd8fff,#ffe4fa)}
 .paintCast.morisot b::after{
