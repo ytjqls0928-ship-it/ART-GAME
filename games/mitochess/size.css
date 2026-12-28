@@ -1731,3 +1731,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  mask:radial-gradient(closest-side,transparent 64%,black 81%)
 }
 #field .courbetStone.guard::before,#field .courbetStone.guard::after{display:none}
+
+.sculptor.monet{--portrait:url(sprites/monet-small-v1.webp);--poses:url(sprites/monet-v1.webp);--face-size:250%;--face-center:58% 27%}
+.paintCast.monet{color:#92efdc;--edge:#ce9bff}
+.paintCast.monet b{height:.13em;margin-top:-.065em;background:linear-gradient(transparent,#86bcff,#ffbfdf,#fff8b9,#69efdc,transparent);mask:linear-gradient(90deg,transparent,#000 65%)}
+.paintCast.monet b::after{right:0;background:radial-gradient(white 8%,#ffc3de 37%,#fb8cc8 62%,#b398ff);box-shadow:0 0 .09em #fff4ca}
+.paintCast.monet u{background:radial-gradient(closest-side,#fffac9,#ffbfe0 19%,#88e8ff55 55%,transparent)}
+.paintCast.monet u::before,.paintCast.monet u::after{
+ clip-path:none;inset:30% 0;border-radius:50%;border:.03em solid #acffed;
+ background:none;box-shadow:0 0 .08em #7baeff,inset 0 0 .05em #fef1c3;transform:rotate(-18deg)
+}
+.paintCast.monet u::after{inset:36% 15%;border-color:#ffc5e6}
+.paintCast.monet.bloom u{scale:1.55}
+.paintCast.monet.bloom u::before{animation:monetRipple 210ms ease-out 360ms}
+@keyframes monetRipple{from{transform:rotate(-18deg) scale(.45)}to{transform:rotate(-18deg) scale(1.35);opacity:0}}
