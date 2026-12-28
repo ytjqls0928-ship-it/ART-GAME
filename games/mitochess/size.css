@@ -1617,3 +1617,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 }
 .paintCast.ingres.bloom b{box-shadow:0 -.09em .025em #ffeab2,0 .09em .025em #ffeab2}
 .paintCast.ingres.bloom u::after{border:double .055em #ffdf85}
+
+.sculptor.kauffman{--portrait:url(sprites/kauffman-small-v1.webp);--poses:url(sprites/kauffman-v1.webp);--face-size:240%;--face-center:53% 27%}
+.paintCast.kauffman{color:#fff0c4;--edge:#9c793c}
+.paintCast.kauffman b{background:linear-gradient(90deg,transparent,#ffeab0)}
+.paintCast.kauffman b::after{background:radial-gradient(circle at 30% 24%,white,#efebe4 38%,#958777 80%)}
+#field .kauffmanHeal{
+ position:absolute;pointer-events:none;opacity:0;z-index:6;left:22%;top:10%;width:56%;aspect-ratio:1;
+ border-radius:50%;border:1px solid #fff4cb;background:radial-gradient(circle at 35% 22%,white,#fff8e4 43%,#8dd5c8);
+ box-shadow:0 0 8px #68ffe0,inset 0 0 3px white
+}
+#field .kauffmanHeal::before{
+ content:'';position:absolute;inset:19%;background:#08776e;
+ clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)
+}
