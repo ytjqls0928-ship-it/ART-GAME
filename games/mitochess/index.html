@@ -40,7 +40,7 @@ b{overflow-wrap:anywhere}
 @media(orientation:portrait){h1{top:10%}#start{bottom:9%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="hall.css?v=41">
+<link rel="stylesheet" href="hall.css?v=123">
 <link rel="stylesheet" href="picker.css?v=51">
 <div id="scene" aria-hidden="true"><div id="art"></div></div>
 <dialog id="screenHelp" aria-labelledby="screenTitle">
@@ -94,7 +94,7 @@ b{overflow-wrap:anywhere}
 <button class="frame" id="avatar" aria-label="캐릭터 변경"><img id="animal" alt=""></button>
 <button class="frame" id="help" aria-label="게임 방법"></button>
 <span id="record">레벨 확인 중</span>
-<span id="online">수업 입장 완료</span>
+<button id="atlasOpen">사조별 도감</button>
 <button id="ranked" class="frame" aria-label="랭크게임"></button>
 <button id="visit" class="frame" aria-label="나의 미술관"></button>
 <button id="ranking">우리 반 랭크</button><button id="podium" class="frame" aria-label="명예의 전당"></button>
@@ -116,6 +116,9 @@ b{overflow-wrap:anywhere}
 <p>미술 사조를 고르고 화가의 작품 감상 포인트를 읽어 보세요.</p>
 <label>미술 사조　<select id="movement"></select></label><div id="exhibits"></div>
 <button id="closeCollection">로비로 돌아가기</button></dialog>
+<dialog id="atlas" aria-labelledby="atlasTitle"><header><small>MITOCHESS　/　덱 도감</small><h2 id="atlasTitle">사조별 도감</h2>
+<p>사조마다 어떤 화가가 있고 무슨 역할을 하는지 살펴보세요. 화가를 누르면 감상 포인트가 나와요.</p><nav id="atlasNav" aria-label="사조 바로가기"></nav></header>
+<div id="atlasList"></div><button id="closeAtlas">로비로 돌아가기</button></dialog>
 <dialog id="leaders"><small>MITOCHESS</small><h2 id="monthTitle">우리 반 랭크</h2>
 <p>한 게임에서 가장 많이 승리한 기록으로 순위를 정해요. 1승부터 순위를 표시하고, 동점은 공동 순위예요. 첫 두 괴물 전투와 연습은 제외해요. 승률은 이번 달 전체 랭크 전투 기준이에요.</p>
 <div id="leaderList"></div><p>한국 시간 매월 1일에 새로 시작해요.</p>
@@ -158,4 +161,4 @@ function show(open){
 $('#start').onclick=()=>show(true);
 $('#back').onclick=()=>show(false);
 onkeydown=e=>{if(e.key==='Escape')show(false)};
-</script><script src="picker.js?v=75"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=118"></script><script src="stock.js?v=69"></script><script src="artists.js?v=119"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=67"></script><script src="match.js?v=73"></script><script src="bonds.js?v=1"></script><script src="board.js?v=122"></script><link rel="stylesheet" href="size.css?v=117"><script src="size.js?v=74"></script><link rel="stylesheet" href="classroom.css?v=72"></html>
+</script><script src="picker.js?v=123"></script><link rel="stylesheet" href="board.css"><script src="combat.js?v=118"></script><script src="stock.js?v=69"></script><script src="artists.js?v=119"></script><script src="duchamp.js?v=65"></script><script src="surreal.js?v=67"></script><script src="match.js?v=73"></script><script src="bonds.js?v=1"></script><script src="board.js?v=123"></script><link rel="stylesheet" href="size.css?v=123"><script src="size.js?v=123"></script><link rel="stylesheet" href="classroom.css?v=123"></html>

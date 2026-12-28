@@ -17,7 +17,8 @@
 #museum #tier{left:25.2%;top:11.1%;width:8%;font-size:1.08cqw}
 #user{left:34.5%;top:11.1%;width:9.5%}
 #museum #record{left:52%;width:19.5%;top:29%;color:#71442a;background:none;font-size:1.3cqw}
-#museum #online{left:10%;top:79.8%;width:19%;background:#30234b;font-size:1.85cqw}
+#museum #atlasOpen{left:10%;top:79.8%;width:19%;height:3.2cqw;padding:0;border:0;box-shadow:none;border-radius:1cqw;letter-spacing:0;background:#30234b;color:#ffe3a5;font:bold 1.85cqw/3.2cqw system-ui}
+#museum #atlasOpen:hover,#museum #atlasOpen:focus-visible{background:#58407f;box-shadow:0 0 2cqw #ffdb71}
 #leave{right:2%;top:2%;height:auto;width:auto;padding:0 1.6cqw;border:1px solid #dcae65;box-shadow:none;font-size:max(12px,1.4cqw);line-height:max(30px,3cqw)}
 dialog{width:min(92vw,500px);background:linear-gradient(145deg,#422440,#191329);color:#ffedcb;border:2px solid #edc582;border-radius:20px;padding:24px;text-align:center}
 dialog::backdrop{background:#130919ad;backdrop-filter:blur(4px)}
@@ -35,8 +36,8 @@ dialog button{margin:16px auto 6px;font-size:16px}
  #hall #museum{width:max(133.33dvh,61.2vw);height:100dvh}
  #museum #tier{left:26.3%;width:9%;top:11.25%;line-height:4.1%;height:4.1%}
  #museum #user{left:35.9%;width:10.9%;top:11.25%;height:4.1%}
- #museum #online{left:10.3%;top:80.6%;width:20.8%;height:4.6%}
- #museum #tier,#museum #user,#museum #online{line-height:4.1dvh;border-radius:.7cqw}
+ #museum #atlasOpen{left:10.3%;top:80.6%;width:20.8%;height:4.6%}
+ #museum #tier,#museum #user,#museum #atlasOpen{line-height:4.1dvh;border-radius:.7cqw}
  #museum #record{left:54%}
  #museum #avatar{left:10.5%;top:26.5%;width:12.8%;height:15%}
  #museum #help{left:32.2%;top:32%;width:14.3%;height:22.5%}
@@ -46,3 +47,27 @@ dialog button{margin:16px auto 6px;font-size:16px}
 #museum #record{top:25%;height:9%;display:grid;align-content:center;text-align:center;line-height:1.35;font-size:1.32cqw}
 #record strong{font-size:1.64cqw;color:#452432}
 #record strong:before{content:"";display:inline-block;width:.78em;height:.78em;margin-right:.34em;border-radius:50%;background:var(--pigment);box-shadow:inset 0 0 0 1px #47220e42;vertical-align:baseline}
+/* Lobby atlas: every movement with its artists, roles and recommended deck. */
+#atlas{width:min(94vw,760px);max-height:92dvh;padding:18px;overflow:hidden}
+#atlas[open]{display:flex;flex-direction:column}
+#atlas header{flex:none}
+#atlas h2{margin:4px 0}
+#atlas p{font-size:14px;line-height:1.5;word-break:keep-all;margin:4px 0 8px}
+#atlas button{margin:0;box-shadow:none;letter-spacing:0;transform:none}
+#atlasNav{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+#atlasNav button{flex:none;width:auto;height:34px;padding:0 12px;border:1px solid #b88a55;border-radius:17px;background:#2a1c38;color:#ffe3a5;font:600 14px system-ui}
+#atlasList{flex:1;min-height:0;overflow-y:auto;text-align:left;position:relative}
+#atlasList article{background:#160f2477;border-left:3px solid #dfb475;border-radius:4px 12px 12px 4px;margin:0 0 12px;padding:12px}
+#atlasList h3{margin:0;color:#ffcb78;font-size:20px}
+#atlasList h3 small{color:#ffedcb;font:500 13px system-ui;letter-spacing:0;margin-left:8px}
+#atlasList .artists{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100px,29%),1fr));gap:8px;margin-top:10px}
+#atlasList .artists button{width:auto;height:auto;padding:8px 2px;border:1px solid #6d5474;border-radius:10px;background:#241a33;color:#ffedcb;font:700 14px/1.35 system-ui;word-break:keep-all}
+#atlasList .artists button[aria-expanded=true]{border-color:#ffd982;background:#432c50}
+#atlasList .artists span{width:64px;margin:0 auto 6px}
+#atlasList .artists small{display:block;color:#a9ebdf;font:500 12.5px system-ui;letter-spacing:0}
+#atlasList .note{margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#432c50}
+#atlasList details{margin-top:10px;font:500 14px/1.6 system-ui;word-break:keep-all}
+#atlasList summary{cursor:pointer;color:#ffe3a5;padding:4px 0}
+#atlas #closeAtlas{flex:none;align-self:center;width:min(280px,100%);margin:12px 0 0;height:42px}
+@media(max-height:460px){#atlas{padding:10px 14px}#atlas header p,#atlas header small{display:none}#atlas h2{font-size:18px;margin:0 0 6px}#atlas #closeAtlas{height:34px;margin-top:6px}}
+@media(max-width:430px){#atlas{padding:14px 10px}#atlasList article{padding:10px 8px}#atlasList .artists{gap:6px}#atlasList .artists span{width:58px}}

@@ -92,6 +92,7 @@ function figureStrike(from,to){
  to.el.animate([{filter:'brightness(1.9)'},{filter:'brightness(1)'}],{delay:140,duration:160})
 }
 const art=id=>figures.has(id)?'<span class="art sculptor '+figures.get(id)+'"></span>':id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
+window.portraitOf=art; // The lobby atlas in picker.js shows the same portraits.
 const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
 board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;

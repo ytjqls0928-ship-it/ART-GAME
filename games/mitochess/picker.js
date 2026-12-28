@@ -177,3 +177,44 @@ $('#visit').onclick=()=>{
 };
 $('#movement').onchange=exhibit;
 $('#closeCollection').onclick=()=>$('#collection').close();
+
+// The atlas reads the live rules, so new artists, roles and portraits appear by themselves.
+const atlasOrder=['르네상스','바로크','로코코','신고전주의','낭만주의','사실주의','인상주의','신인상주의','후기인상주의','야수주의','입체주의','즉흥','차가움','다다이즘','초현실주의','팝아트','예술후원가'];
+const atlasDecks={르네상스:'대리석의 제왕',바로크:'빛과 그림자',로코코:'황금빛 정원'};
+function atlasSection(t){
+ const A=Atelier,make=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el};
+ const box=make('article'),title=make('h3',t),row=make('div'),note=make('p');
+ title.append(make('small',A.effects[t][0]+' · '+A.thresholds(t).map(n=>A.measure(t,n)).join(' / ')));
+ row.className='artists';note.className='note';note.hidden=true;note.setAttribute('aria-live','polite');
+ for(const id of [...A.members(t)].sort((a,b)=>A.cost(a)-A.cost(b))){
+  const p=A.painters[id],btn=make('button');
+  btn.innerHTML=portraitOf(id);
+  btn.append(p.name,make('small',p.role+' · '+p.c+'코'));
+  btn.setAttribute('aria-expanded',false);
+  btn.onclick=()=>{
+   const open=btn.getAttribute('aria-expanded')==='true';
+   for(const b of row.children)b.setAttribute('aria-expanded',false);
+   btn.setAttribute('aria-expanded',!open);
+   note.hidden=open;note.textContent=p.name+' · '+p.note
+  };
+  row.append(btn)
+ }
+ box.append(title,row,note);
+ const deck=A.builds.find(([name])=>name===(atlasDecks[t]||t));
+ if(deck){
+  const more=make('details');
+  more.append(make('summary','추천 덱 8명'+(deck[0]===t?'':' · '+deck[0])),deck[1].map(id=>A.names[id]+'('+A.painters[id].role+')').join(', '));
+  box.append(more)
+ }
+ return box
+}
+$('#atlasOpen').onclick=()=>{
+ const list=$('#atlasList'),nav=$('#atlasNav');
+ if(!list.children.length)for(const t of [...atlasOrder,...[...Atelier.schools].filter(t=>!atlasOrder.includes(t))]){
+  const box=atlasSection(t),jump=document.createElement('button');
+  jump.textContent=t;jump.onclick=()=>{list.scrollTop=box.offsetTop};
+  list.append(box);nav.append(jump)
+ }
+ $('#atlas').showModal();list.scrollTop=nav.scrollLeft=0
+};
+$('#closeAtlas').onclick=()=>$('#atlas').close();

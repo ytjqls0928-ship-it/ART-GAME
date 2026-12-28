@@ -34,7 +34,7 @@
 #exhibits article{background:#160f2477;border-left:3px solid #dfb475;margin:8px 0;padding:13px 18px;border-radius:4px 12px 12px 4px}
 #exhibits p{margin:6px 0 0;color:#fff1de}
 @media(min-aspect-ratio:4/3){#museum #visit{left:9%;width:16.5%;top:48%}}
-@media(max-aspect-ratio:4/5){#shortcuts{gap:6px;top:min(calc(50% + 39vw),calc(100% - 148px))}#shortcuts button{font-size:14px;height:40px;padding:0 4px}}
+@media(max-aspect-ratio:4/5){#shortcuts{gap:6px;top:min(calc(50% + 39vw),calc(100% - 194px))}#shortcuts button{font-size:14px;height:40px;padding:0 4px}}
 .backToArt{position:fixed;top:12px;left:50%;transform:translateX(-50%);padding:7px 13px;color:white;border:1px solid #d4ad6c;border-radius:20px;text-decoration:none;font-size:13px;background:#241331db;z-index:2}
 #intro .backToArt{top:auto;bottom:4%;left:14px;transform:none}
 @media(max-width:610px){#intro .backToArt{bottom:auto;top:12px;left:10px}}

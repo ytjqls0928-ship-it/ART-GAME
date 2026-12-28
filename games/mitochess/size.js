@@ -1,7 +1,7 @@
 const expand=document.createElement('button');
 expand.id='expand';expand.textContent='⛶ 전체화면';document.body.append(expand);
 const shortcuts=document.createElement('div');shortcuts.id='shortcuts';
-for(const id of ['practice','ranked','visit','ranking','avatar','help']){
+for(const id of ['practice','ranked','visit','atlasOpen','ranking','avatar','help']){
  const btn=document.createElement('button');btn.textContent=document.getElementById(id).ariaLabel||document.getElementById(id).textContent;btn.onclick=()=>document.getElementById(id).click();shortcuts.append(btn)
 }
 hall.append(shortcuts);

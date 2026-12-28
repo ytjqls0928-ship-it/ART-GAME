@@ -219,7 +219,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #book .tagline span,#book .gift small{font:13px system-ui;color:#e9c896;letter-spacing:0;grid-column:1/-1;margin-top:5px}
 #book em{font:13px system-ui;grid-column:2;grid-row:1;color:#80e9d9}
 #book footer,.bio{display:flex;gap:12px;align-items:center;margin-top:16px}
-#book .art,#book .monogram{display:grid;place-items:center;width:76px;aspect-ratio:1;flex:none;border-radius:50%;background-image:url(painters.png);background-size:300% 300%}
+#book .art,#book .monogram,#atlas .art,#atlas .monogram{display:grid;place-items:center;width:76px;aspect-ratio:1;flex:none;border-radius:50%;background-image:url(painters.png);background-size:300% 300%}
 #book .roster{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 #book .roster button{background:#201b2e;padding:6px 0;font-size:13px}
 #book .roster span{width:50px;margin:0 auto 5px}
@@ -227,7 +227,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #book .roster [data-fielded="false"] span{filter:grayscale(1) brightness(.78)}
 #book .roster [data-fielded="true"]{position:relative;border-color:#67deca;background:linear-gradient(145deg,#194048,#201b2e)}
 #book .roster [data-fielded="true"]::after{content:'✓';position:absolute;right:6px;top:6px;width:16px;border-radius:50%;background:#81ebd6;color:#103b40;font:900 12px/16px system-ui}
-#stage .monogram,#book .monogram{background:radial-gradient(circle at 40% 20%,hsl(var(--h) 48% 48%),#20162e);font:700 26px serif;color:#fff1ce}
+#stage .monogram,#book .monogram,#atlas .monogram{background:radial-gradient(circle at 40% 20%,hsl(var(--h) 48% 48%),#20162e);font:700 26px serif;color:#fff1ce}
 #stage .unit .monogram{display:grid;place-items:center;border:1px solid #fcc779;border-radius:50%;height:100%;aspect-ratio:1;font-size:1.45cqw;padding-bottom:.55em}
 #stage .card .monogram{display:grid;place-items:center;width:100%;height:56%;font-size:2cqw}
 @media(max-aspect-ratio:13/10){
@@ -630,11 +630,11 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage .gridStrike i{position:absolute;z-index:1;box-shadow:inset 0 0 0 2px #fff6c4,inset 0 0 18px #ffe15d99;transform:scale(.72,.93)}
 #stage .spark.note{background:transparent;width:auto;box-shadow:none;text-shadow:0 0 3px #171025,0 0 9px #fcb53a;color:#ffe174!important;font:900 clamp(18px,2cqw,36px)/1 system-ui}
 /* Simple visual cues keep each period of Braque distinct until portraits arrive. */
-:is(#stage,#book) .monogram[data-artist="48"]{background:radial-gradient(circle at 83% 19%,#f7cf72 5%,#613e5a 6% 8%,transparent 9%),radial-gradient(circle at 11% 74%,#ed796b 15%,transparent 16%),linear-gradient(135deg,#a7564b,#75355f 42%,#352454)}
-:is(#stage,#book) .monogram[data-artist="49"]{background:linear-gradient(90deg,transparent 70%,#151425 70% 74%,transparent 74%),linear-gradient(transparent 68%,#151425 68% 72%,transparent 72%),linear-gradient(90deg,#365886 74%,transparent 74%),linear-gradient(#ef5751 70%,#ffd86e 70%)}
-:is(#stage,#book) .monogram[data-artist="50"]{background:linear-gradient(125deg,#dfbf83 21%,transparent 22%),linear-gradient(45deg,#574245 25%,transparent 26%),linear-gradient(156deg,#a87545,#714b38 63%,#34273b 64%)}
-:is(#stage,#book) .monogram[data-artist="51"]{background:linear-gradient(63deg,transparent 67%,#e9ad5b 68% 77%,#794c52 78%),linear-gradient(141deg,#478499 19%,#22556c 20% 62%,#182942 63%)}
-:is(#stage,#book) .monogram[data-artist]:is([data-artist="48"],[data-artist="49"],[data-artist="50"],[data-artist="51"]){text-shadow:0 1px 3px #180f27}
+:is(#stage,#book,#atlas) .monogram[data-artist="48"]{background:radial-gradient(circle at 83% 19%,#f7cf72 5%,#613e5a 6% 8%,transparent 9%),radial-gradient(circle at 11% 74%,#ed796b 15%,transparent 16%),linear-gradient(135deg,#a7564b,#75355f 42%,#352454)}
+:is(#stage,#book,#atlas) .monogram[data-artist="49"]{background:linear-gradient(90deg,transparent 70%,#151425 70% 74%,transparent 74%),linear-gradient(transparent 68%,#151425 68% 72%,transparent 72%),linear-gradient(90deg,#365886 74%,transparent 74%),linear-gradient(#ef5751 70%,#ffd86e 70%)}
+:is(#stage,#book,#atlas) .monogram[data-artist="50"]{background:linear-gradient(125deg,#dfbf83 21%,transparent 22%),linear-gradient(45deg,#574245 25%,transparent 26%),linear-gradient(156deg,#a87545,#714b38 63%,#34273b 64%)}
+:is(#stage,#book,#atlas) .monogram[data-artist="51"]{background:linear-gradient(63deg,transparent 67%,#e9ad5b 68% 77%,#794c52 78%),linear-gradient(141deg,#478499 19%,#22556c 20% 62%,#182942 63%)}
+:is(#stage,#book,#atlas) .monogram[data-artist]:is([data-artist="48"],[data-artist="49"],[data-artist="50"],[data-artist="51"]){text-shadow:0 1px 3px #180f27}
 
 /* Duchamp occupies exactly the offer area, preserving both shop controls. */
 #stage #dadaQuiz{
@@ -662,7 +662,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage #dadaAction small{color:#a2f3e2;font:600 min(.95cqw,1.98dvh)/1.15 system-ui;letter-spacing:-.03em}
 #stage #dadaAction.tradeReady{border-color:#ffd277;background:linear-gradient(130deg,#69373b,#33203d);box-shadow:0 0 .45cqw #f5b75588}
 #stage #dadaAction.tradeReady small{color:#ffdb91}
-:is(#stage,#book) .monogram[data-artist="52"]{background:linear-gradient(130deg,#e0bb78 0 22%,transparent 22%),linear-gradient(40deg,#b14d57 26%,transparent 26%),linear-gradient(150deg,#3d6a74,#1c2e45 78%,#d6a660 79%);text-shadow:0 .08em .12em #111525}
+:is(#stage,#book,#atlas) .monogram[data-artist="52"]{background:linear-gradient(130deg,#e0bb78 0 22%,transparent 22%),linear-gradient(40deg,#b14d57 26%,transparent 26%),linear-gradient(150deg,#3d6a74,#1c2e45 78%,#d6a660 79%);text-shadow:0 .08em .12em #111525}
 #book .deckLinks .dadaLink,#book .dadaLink{display:flex;width:100%;justify-content:space-between;align-items:center;background:linear-gradient(115deg,#512d42,#33253c 65%,#1a3a43);border-color:#ccab7d;color:#ffe2a3;margin:10px 0}
 #book .deckLinks .dadaLink{margin:0}
 #book .dadaBook h2{margin-bottom:10px}
@@ -864,12 +864,12 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
  #book :is(.techPage,.exhibitPage)>p{font-size:11px;margin:3px 0}
 }
 /* Shared night-sky palette with a distinct motif for each monogram. */
-:is(#stage,#book) .monogram[data-artist="53"]{background:radial-gradient(ellipse at 6% 92%,transparent 28%,#ffc392 29% 30%,transparent 32%),radial-gradient(ellipse at 92% 0,transparent 42%,#e88b74 43% 44%,transparent 46%),linear-gradient(35deg,#381f4a,#884459)}
-:is(#stage,#book) .monogram[data-artist="54"]{background:radial-gradient(circle at 81% 23%,#ffc457 0 7%,transparent 8%),radial-gradient(circle at 8% 73%,#ec5e55 0 14%,transparent 15%),radial-gradient(circle at 27% 18%,#a4e4fa 0 3%,transparent 4%),linear-gradient(55deg,#12335d,#1e6879)}
-:is(#stage,#book) .monogram[data-artist="55"]{background:repeating-radial-gradient(ellipse at 0 100%,#ffe6a421 2% 4%,transparent 5% 10%),linear-gradient(60deg,#302449,#796142)}
-:is(#stage,#book) .monogram[data-artist="56"]{background:radial-gradient(ellipse at 19% 82%,#cdd4e6 0 12%,transparent 13%),radial-gradient(ellipse at 6% 94%,#a9b5d3 0 22%,transparent 23%),radial-gradient(circle at 77% 22%,#d5e7ff 0 7%,transparent 8%),linear-gradient(#13345b,#6d85ac)}
-:is(#stage,#book) .monogram[data-artist="57"]{background:radial-gradient(ellipse at 88% 26%,#42224f 10%,#efc765 11% 13%,transparent 14%),radial-gradient(ellipse at 74% 120%,#e5a74e 0 29%,transparent 30%),linear-gradient(#241c47,#994767)}
-:is(#stage,#book) .monogram:is([data-artist="53"],[data-artist="54"],[data-artist="55"],[data-artist="56"],[data-artist="57"]){text-shadow:0 1px 4px #180f27}
+:is(#stage,#book,#atlas) .monogram[data-artist="53"]{background:radial-gradient(ellipse at 6% 92%,transparent 28%,#ffc392 29% 30%,transparent 32%),radial-gradient(ellipse at 92% 0,transparent 42%,#e88b74 43% 44%,transparent 46%),linear-gradient(35deg,#381f4a,#884459)}
+:is(#stage,#book,#atlas) .monogram[data-artist="54"]{background:radial-gradient(circle at 81% 23%,#ffc457 0 7%,transparent 8%),radial-gradient(circle at 8% 73%,#ec5e55 0 14%,transparent 15%),radial-gradient(circle at 27% 18%,#a4e4fa 0 3%,transparent 4%),linear-gradient(55deg,#12335d,#1e6879)}
+:is(#stage,#book,#atlas) .monogram[data-artist="55"]{background:repeating-radial-gradient(ellipse at 0 100%,#ffe6a421 2% 4%,transparent 5% 10%),linear-gradient(60deg,#302449,#796142)}
+:is(#stage,#book,#atlas) .monogram[data-artist="56"]{background:radial-gradient(ellipse at 19% 82%,#cdd4e6 0 12%,transparent 13%),radial-gradient(ellipse at 6% 94%,#a9b5d3 0 22%,transparent 23%),radial-gradient(circle at 77% 22%,#d5e7ff 0 7%,transparent 8%),linear-gradient(#13345b,#6d85ac)}
+:is(#stage,#book,#atlas) .monogram[data-artist="57"]{background:radial-gradient(ellipse at 88% 26%,#42224f 10%,#efc765 11% 13%,transparent 14%),radial-gradient(ellipse at 74% 120%,#e5a74e 0 29%,transparent 30%),linear-gradient(#241c47,#994767)}
+:is(#stage,#book,#atlas) .monogram:is([data-artist="53"],[data-artist="54"],[data-artist="55"],[data-artist="56"],[data-artist="57"]){text-shadow:0 1px 4px #180f27}
 #stage #sell.lastDuchamp{background:linear-gradient(135deg,#702b40,#48192e);padding:0;line-height:1.12;border-color:#ffa985}
 #stage #sell.lastDuchamp small{display:block;color:#ffe1a5;font-size:.81em;font-weight:600}
 /* Pop Art keeps the shared tier stripe and uses bold print motifs on the initials. */
@@ -888,12 +888,12 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #book .popGuide i:nth-child(3){background:#ff83b4}
 #book .popGuide i:nth-child(4){background:#ffda56}
 #book .diagram button[data-info="61"] b{font-size:clamp(9px,2cqw,10px);text-wrap:balance}
-:is(#stage,#book) .monogram:is([data-artist="58"],[data-artist="59"],[data-artist="60"],[data-artist="61"],[data-artist="62"]){color:#fff9dc;text-shadow:.035em .045em 0 #27183c,0 0 .14em #261633}
-:is(#stage,#book) .monogram[data-artist="58"]{background:linear-gradient(117deg,#ffcc47 23%,#251834 23% 26%,transparent 26% 71%,#251834 71% 74%,#ffae41 74%),linear-gradient(40deg,#d1334e,#f45865)}
-:is(#stage,#book) .monogram[data-artist="59"]{background:conic-gradient(from 15deg,#f23266 0 25%,#177dab 25% 50%,#f23266 50% 75%,#177dab 75%)}
-:is(#stage,#book) .monogram[data-artist="60"]{background:conic-gradient(#02afbc 0 25%,#d43c7e 25% 50%,#7864c5 50% 75%,#ffd24e 75%)}
-:is(#stage,#book) .monogram[data-artist="61"]{background:radial-gradient(#1c1b459e 21%,transparent 27%) 0 0/12% 12%,linear-gradient(34deg,#f54168 24%,#211733 24% 27%,#2466b3 27% 74%,#211733 74% 77%,#ffce3d 77%)}
-:is(#stage,#book) .monogram[data-artist="62"]{background:radial-gradient(circle,#e43b46 0 51%,#231637 52% 57%,transparent 58%),repeating-conic-gradient(#201530 0 7deg,#ffbe3c 8deg 29deg)}
+:is(#stage,#book,#atlas) .monogram:is([data-artist="58"],[data-artist="59"],[data-artist="60"],[data-artist="61"],[data-artist="62"]){color:#fff9dc;text-shadow:.035em .045em 0 #27183c,0 0 .14em #261633}
+:is(#stage,#book,#atlas) .monogram[data-artist="58"]{background:linear-gradient(117deg,#ffcc47 23%,#251834 23% 26%,transparent 26% 71%,#251834 71% 74%,#ffae41 74%),linear-gradient(40deg,#d1334e,#f45865)}
+:is(#stage,#book,#atlas) .monogram[data-artist="59"]{background:conic-gradient(from 15deg,#f23266 0 25%,#177dab 25% 50%,#f23266 50% 75%,#177dab 75%)}
+:is(#stage,#book,#atlas) .monogram[data-artist="60"]{background:conic-gradient(#02afbc 0 25%,#d43c7e 25% 50%,#7864c5 50% 75%,#ffd24e 75%)}
+:is(#stage,#book,#atlas) .monogram[data-artist="61"]{background:radial-gradient(#1c1b459e 21%,transparent 27%) 0 0/12% 12%,linear-gradient(34deg,#f54168 24%,#211733 24% 27%,#2466b3 27% 74%,#211733 74% 77%,#ffce3d 77%)}
+:is(#stage,#book,#atlas) .monogram[data-artist="62"]{background:radial-gradient(circle,#e43b46 0 51%,#231637 52% 57%,transparent 58%),repeating-conic-gradient(#201530 0 7deg,#ffbe3c 8deg 29deg)}
 #stage .popHit{pointer-events:none;position:absolute;z-index:10;top:20%;right:4%;padding:.15em .28em;line-height:1;font:900 italic clamp(8px,.9cqw,16px) system-ui;color:#201735;border:1px solid #22152e;border-radius:.14em;background:#ffda4a;box-shadow:2px 2px #e73378,-2px -2px #58dde5;transform:rotate(-10deg);animation:printPop .5s forwards}
 @keyframes printPop{0%{scale:.6}30%{scale:1.15}75%{opacity:1}100%{opacity:0;translate:0 -.9em}}
 @media(prefers-reduced-motion:reduce){#stage .popHit{animation:none}}
@@ -1272,7 +1272,7 @@ body.mobileArena #scene{display:none}
 /* Small portrait in inventory. Only deployed units use the three-frame sheet. */
 #rules .motionChoice{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer}
 #rules #simpleEffects{width:20px;height:20px;accent-color:#ab4544;flex:none}
-#stage .art.sculptor,#book .art.sculptor{
+#stage .art.sculptor,#book .art.sculptor,#atlas .art.sculptor{
  background:transparent var(--portrait,url(sprites/michelangelo-small-v2.webp)) center/contain no-repeat;
  border:0;border-radius:0;box-shadow:none
 }
@@ -1300,7 +1300,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 
 /* Frame the beret, face and hammer without loading a second thumbnail. */
 #stage #dock .offer .picture .art.sculptor,
-#book .art.sculptor{
+#book .art.sculptor,
+#atlas .art.sculptor{
  background-size:var(--face-size,210%) auto;
  background-position:var(--face-center,42% 39%);
  border-radius:50%;

@@ -29,6 +29,18 @@ const extra=async(p,w,errs)=>{
  await p.screenshot({path:out+'/boucher_battle_'+w+'.png'});
  console.log(w,'부셰 설명·전투',seen,errs);
 };
+// Lobby atlas: the old badge is gone; every active artist appears with portrait and role, and nothing overflows.
+const atlas=async(p,w,errs)=>{
+ await p.screenshot({path:out+'/lobby_'+w+'.png'});
+ const phone=w<500;await p.locator(phone?'#shortcuts button:text-is("사조별 도감")':'#atlasOpen').click();await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const A=Atelier,d=document.querySelector('#atlas'),b=[...d.querySelectorAll('.artists button')],text=b.map(x=>x.innerText);
+  return {old:document.body.innerText.includes('수업 입장 완료'),missing:A.painters.filter(q=>!q.retired&&!text.some(t=>t.includes(q.name)&&t.includes(q.role))).map(q=>q.name),first:[...d.querySelectorAll('h3')].slice(0,3).map(h=>h.firstChild.data).join(),blank:b.filter(x=>{const s=x.querySelector('span'),c=getComputedStyle(s);return s.offsetWidth<40||c.backgroundImage==='none'}).length,wide:document.querySelector('#atlasList').scrollWidth>document.querySelector('#atlasList').clientWidth+1,room:document.querySelector('#atlasList').clientHeight,narrow:d.querySelector('article').offsetWidth<document.querySelector('#atlasList').clientWidth-2}});
+ if(r.old||r.missing.length||r.blank||r.wide||r.narrow||r.room<130||r.first!=='르네상스,바로크,로코코')errs.push('사조별 도감 '+JSON.stringify(r));
+ await p.locator('#atlas .artists button').first().click();await p.screenshot({path:out+'/atlas_'+w+'.png'});
+ if(!await p.locator('#atlas .note').first().isVisible())errs.push('감상 포인트');
+ await p.locator('#atlasNav button:text-is("팝아트")').click();await p.waitForTimeout(100);await p.screenshot({path:out+'/atlas2_'+w+'.png'});
+ await p.locator('#closeAtlas').click();console.log(w,'사조별 도감',r.room,errs)
+};
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
@@ -41,6 +53,7 @@ const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
   await p.evaluate(()=>show(true));const n=await p.locator('form input').count();for(let i=0;i<n;i++)await p.locator('form input').nth(i).fill('1');
   await p.evaluate(()=>form.requestSubmit());await p.waitForFunction(()=>!picker.hidden);await p.evaluate(()=>{confirmBtn.click()});await p.waitForFunction(()=>!hall.hidden);
   const menu=await p.evaluate(()=>{document.querySelector('#visit').click();const v=[...document.querySelector('#movement').options].map(o=>o.value);document.querySelector('#collection').close();return v.includes('판화가')});
+  await atlas(p,w,errs);
   await p.evaluate(()=>document.querySelector('#practice').click());await p.waitForFunction(()=>!board.hidden);await p.waitForTimeout(1500);
   const r=await p.evaluate(()=>{const $=q=>document.querySelector(q),dlg=()=>[...document.querySelectorAll('dialog[open]')].pop();
    const offers=[...document.querySelectorAll('.offer')].map(o=>[...o.querySelectorAll('.labels span')].map(x=>x.textContent).join('/'));
