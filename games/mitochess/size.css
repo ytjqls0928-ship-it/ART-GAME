@@ -1717,3 +1717,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  62%,100%{clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
  100%{transform:rotate(580deg)}
 }
+
+.sculptor.courbet{--portrait:url(sprites/courbet-small-v1.webp);--poses:url(sprites/courbet-v1.webp);--face-size:234%;--face-center:49% 29%}
+#field .courbetStone{position:absolute;inset:28% 6% 0;opacity:0;pointer-events:none;z-index:5}
+#field .courbetStone::before,#field .courbetStone::after{
+ content:"";position:absolute;inset:0;background:linear-gradient(#fff2cf,#a68a6f 60%,#544531);
+ clip-path:polygon(0 16%,20% 20%,26% 40%,11% 36%,0 16%,52% 73%,58% 12%,70% 0,71% 22%,52% 73%,85% 33%,100% 31%,97% 48%,80% 51%,52% 73%)
+}
+#field .courbetStone::after{transform:rotate(160deg) scale(.68)}
+#field .courbetStone.guard{
+ inset:-10% 0 4%;border:3px double #e4ae73;border-radius:50%;box-shadow:inset 0 0 12px #ffd08e,0 0 5px #996643;
+ background:repeating-conic-gradient(#79695844 0deg 43deg,#ffd39b99 44deg 45deg);
+ mask:radial-gradient(closest-side,transparent 64%,black 81%)
+}
+#field .courbetStone.guard::before,#field .courbetStone.guard::after{display:none}
