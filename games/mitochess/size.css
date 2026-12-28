@@ -1678,10 +1678,10 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  background:conic-gradient(transparent,#274283 14%,#fff 25%,#ee2948 40%,transparent 49%);
  mask:radial-gradient(closest-side,transparent 49%,black 52% 61%,transparent 64% 72%,black 75% 96%,transparent 100%)
 }
-.sculptor.turner{--portrait:url(sprites/turner-small-v1.webp);--poses:url(sprites/turner-v1.webp);--face-size:240%;--face-center:56% 23%}
+.sculptor.turner{--portrait:url(sprites/turner-small-v1.webp);--poses:url(sprites/turner-v2.webp);--face-size:240%;--face-center:56% 23%}
 .paintCast.turner{color:#87cfff;--edge:#ff7736}
 .paintCast.turner b{background:linear-gradient(transparent 35%,#b2e7ff 40%,white 54%,#ff8938 72%,transparent)}
 .paintCast.turner b::after{background:radial-gradient(white,transparent 58%),conic-gradient(#fff,#ff7531,#ffdf7e,#527cfa,#fff)}
-.paintCast.turner.bloom u::after{inset:-30%;border:none;background:conic-gradient(transparent,#ff802e,white,transparent 49%,#598cff,#bffaff,transparent);mask:radial-gradient(closest-side,transparent 45%,black 80%,transparent);animation:turnerStorm 320ms linear 360ms}
-.paintCast.turner.bloom u::before{clip-path:polygon(58% 0,18% 59%,49% 55%,34% 100%,85% 37%,55% 43%);background:#fff6c0}
+.paintCast.turner.bloom u::after{inset:-30%;border:none;background:conic-gradient(transparent,#ff6581,#ff802e,white,transparent 49%,#598cff,#bffaff,transparent);mask:radial-gradient(closest-side,transparent 45%,black 80%,transparent);animation:turnerStorm 210ms linear 360ms}
+.paintCast.turner u::before{clip-path:none;border-radius:50%;background:radial-gradient(white 8%,#77edff 19%,#354aa98c 48%,#91ffff 61%,transparent 71%);box-shadow:0 0 .15em #657aff;animation:turnerStorm 210ms ease-out 360ms}
 @keyframes turnerStorm{to{transform:rotate(300deg)}}
