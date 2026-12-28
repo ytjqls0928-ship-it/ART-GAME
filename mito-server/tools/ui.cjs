@@ -29,6 +29,34 @@ const extra=async(p,w,errs)=>{
  await p.screenshot({path:out+'/boucher_battle_'+w+'.png'});
  console.log(w,'부셰 설명·전투',seen,errs);
 };
+// Dragging pieces by mouse and by finger: every visible part grabs, text is never selected, no piece is lost.
+const dragging=async(p,w,errs)=>{
+ const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+ const reset=()=>p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,9],[23,19],[8,24],[2,30]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw();
+  const s=document.querySelector('#stage');getSelection().removeAllRanges();s.scrollIntoView()});
+ const spots=s=>p.evaluate(s=>{const c=(b,x=.5,y=.5)=>{const r=b.getBoundingClientRect();return [r.x+r.width*x,r.y+r.height*y]},b=document.querySelector('[data-slot="'+s+'"]');
+  return {body:c(b),head:c(b.querySelector('.art'),.5,.22),name:c(b.querySelector('em')),nameEdge:c(b.querySelector('em'),.04),free:c(document.querySelector('[data-slot="12"]')),swap:c(document.querySelector('[data-slot="24"]'))}},s);
+ const pull=async(finger,[x,y],[a,b],steps=4)=>{
+  const at=(type,x,y)=>finger?cdp.send('Input.dispatchTouchEvent',{type:{down:'touchStart',move:'touchMove',up:'touchEnd'}[type],touchPoints:type==='up'?[]:[{x,y}]}):type==='move'?p.mouse.move(x,y):type==='down'?p.mouse.move(x,y).then(()=>p.mouse.down()):p.mouse.up();
+  await at('down',x,y);for(let i=1;i<=steps;i++)await at('move',x+(a-x)*i/steps,y+(b-y)*i/steps);
+  const text=await p.evaluate(()=>getSelection().toString().trim());await at('up',a,b);await p.waitForTimeout(20);return text};
+ const ids=()=>p.evaluate(()=>__t.me().units.map(u=>u?u.id:-1));
+ for(const finger of [false,true])for(const s of [9,19,30])for(const part of ['body','head','name','nameEdge']){
+  await reset();const q=await spots(s),was=(await ids())[s],text=await pull(finger,q[part],q.free),now=await ids();
+  if(now[12]!==was||now[s]!==-1||text)errs.push('끌기 '+(finger?'손가락 ':'마우스 ')+s+' '+part+' '+text)
+ }
+ await reset();let q=await spots(9);await pull(false,q.body,q.swap);let now=await ids();if(now[24]!==13||now[9]!==8)errs.push('자리 교환');
+ // Tap a piece, then an empty tile, also works.
+ await reset();q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
+ // Random drags anywhere on the board never lose, copy or strand a piece.
+ await reset();const start=(await ids()).filter(x=>x>=0).sort().join(),area=await p.evaluate(()=>{const a=document.querySelector('[data-slot="0"]').getBoundingClientRect(),b=document.querySelector('[data-slot="36"]').getBoundingClientRect();return [a.x,a.y,b.right-a.x,b.bottom-a.y]});
+ let seed=w;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,any=()=>[area[0]+rnd()*area[2],area[1]+rnd()*area[3]];let texts=0;
+ for(let i=0;i<60;i++)if(await pull(i%2,any(),any(),3))texts++;
+ const left=await p.evaluate(()=>!!document.querySelector('#unitCarry,.lifted,.carrying'));
+ if((await ids()).filter(x=>x>=0).sort().join()!==start||texts||left)errs.push('무작위 끌기 '+texts+left);
+ await p.mouse.click(1,1);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+ console.log(w,'기물 끌기',errs)
+};
 // Lobby atlas: the old badge is gone; every active artist appears with portrait and role, and nothing overflows.
 const atlas=async(p,w,errs)=>{
  await p.screenshot({path:out+'/lobby_'+w+'.png'});
@@ -61,6 +89,6 @@ const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
    const tag=id=>{dlg().querySelector('[data-info="'+id+'"]').click();const t=[...dlg().querySelectorAll('[data-tag]')].map(x=>x.dataset.tag).join('/');$('#prev,[data-list]').click();if(!dlg().querySelector('[data-info="6"]'))$('#library').click();return t};
    const out={다빈치:tag(6),라파엘로:tag(7),브루넬레스키:tag(13),마네:tag(29)};dlg().close();return {offers,lib,count,out}});
   const before=await p.evaluate(()=>document.querySelectorAll('.fighter,.unit,[data-unit]').length);await p.screenshot({path:`${out}/ui_${w}.png`});
-  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await extra(p,w,errs);if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
+  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await dragging(p,w,errs);await extra(p,w,errs);if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
  await b.close();srv.close();process.exit(bad)});
 

@@ -2251,10 +2251,23 @@ function aimUnit(){
  const stage=$('#stage').getBoundingClientRect();
  d.ghost.style.transform='translate('+(d.x-stage.left-d.size/2)+'px,'+(d.y-stage.top-d.size*(d.touch?1.15:.5))+'px)'
 }
+// Figures are taller than their tile. A head or nameplate over an empty tile or a gap still grabs its piece.
+function grabbedSlot(e){
+ const tile=e.target.closest('button[data-slot]');
+ if(tile&&me.units[+tile.dataset.slot])return +tile.dataset.slot;
+ if(!e.target.closest('#stage')||e.target.closest('button:not([data-slot]):not(.enemy)'))return -1;
+ const within=(el,side,top)=>{
+  if(!el)return false;
+  const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  return x>=side&&x<=1-side&&y>=top&&y<=1
+ };
+ const pieces=[...board.querySelectorAll('button[data-slot][data-peek]')].reverse(); // Lower rows are painted in front.
+ const hit=pieces.find(b=>within(b.querySelector('.unit>em'),0,0))||pieces.find(b=>within(b.querySelector('.sculptor'),.24,.08));
+ return hit?+hit.dataset.slot:-1
+}
 board.addEventListener('pointerdown',e=>{
- const b=e.target.closest('button[data-slot]');
- if(!b||carry||drag||!e.isPrimary||e.button!==0)return;
- const from=+b.dataset.slot,u=me.units[from];
+ if(carry||drag||!e.isPrimary||e.button!==0)return;
+ const from=grabbedSlot(e),u=me.units[from];
  if(!u)return;
  const d={pointer:e.pointerId,touch:e.pointerType==='touch',round,from,id:u.id,star:u.star,to:null,x:e.clientX,y:e.clientY};
  if(canCarry(d))carry=d
@@ -2284,6 +2297,9 @@ window.addEventListener('pointerup',e=>{
  if(me.units===before){clear();draw()}
 });
 window.addEventListener('pointercancel',e=>{if(e.pointerId===carry?.pointer)stopCarry()});
+// The browser must not start its own text or picture drag, or scroll away from a held piece.
+board.addEventListener('dragstart',e=>{if(e.target.nodeType!==1||!e.target.closest('dialog'))e.preventDefault()});
+board.addEventListener('touchmove',e=>{if(carry&&e.cancelable)e.preventDefault()},{passive:false});
 // A touch is first captured by the tile itself. Losing that one is part of a normal lift.
 board.addEventListener('lostpointercapture',e=>{if(e.target===board&&e.pointerId===carry?.pointer)stopCarry()});
 // Releasing a drag can also produce a click. It must not select the piece underneath.

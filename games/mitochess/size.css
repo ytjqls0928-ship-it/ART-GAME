@@ -1373,6 +1373,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 #stage #field.overLimit button.temporary.on::before{background:#ffec61}
 #stage #field.overLimit #prepClock b::before{color:#ffada8}
 
+/* Names and numbers on the board are never selectable, so a drag cannot turn into a text selection. */
+#stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* Drag a piece to a tile. Empty tiles still scroll the page on small phones. */
 #stage button[data-slot][data-peek]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(hover:hover){#stage button[data-slot][data-peek]{cursor:grab}}
