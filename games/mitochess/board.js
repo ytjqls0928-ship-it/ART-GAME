@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시슬레'),'sisley']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas']]);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,8 +46,8 @@ function renaissanceEffect(from,to,kind){
 }
 function rangedEffect(kind,a,b,r,casting=false){
  const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
- const shot=kind==='titian', bow=kind==='morisot'||kind==='velazquez'||kind==='ingres';
- const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : ['morisot','fragonard','turner'].includes(kind) ? .15 : ['renoir','sisley','monet','daumier','millet','boucher','kauffman','friedrich'].includes(kind) ? .25 : kind==='watteau' ? .18 : bow ? .31 : ['caravaggio','rembrandt'].includes(kind) ? .29 : .78)-r.top)*sy;
+ const shot=kind==='titian', bow=kind==='degas'||kind==='morisot'||kind==='velazquez'||kind==='ingres';
+ const x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : ['degas','morisot','fragonard','turner'].includes(kind) ? .15 : ['renoir','sisley','monet','daumier','millet','boucher','kauffman','friedrich'].includes(kind) ? .25 : kind==='watteau' ? .18 : bow ? .31 : ['caravaggio','rembrandt'].includes(kind) ? .29 : .78)-r.top)*sy;
  const dx=(b.left+b.width*.5-r.left)*sx-x, dy=(b.top+b.height*.36-r.top)*sy-y;
  const distance=Math.hypot(dx,dy), size=a.width*sx;
  if(!distance||!size)return;
@@ -60,6 +60,7 @@ function rangedEffect(kind,a,b,r,casting=false){
  stage.append(path);
  const flight=shot?85:bow?160:kind==='daumier'?360:220;
  const trail=path.querySelector('b');
+ if(kind==='degas')trail.innerHTML='<span></span>'.repeat(4);
  if(shot)trail.style.width=(distance-start)+"px";
  const arc=bow?0:Math.min(size*.48,distance*.25)*(dx<0?1:-1);
  const positions=shot?[[start,0],[distance,0]]:[[start,0],[(start+distance)*.5,arc],[distance,0]];
@@ -74,7 +75,7 @@ function rangedEffect(kind,a,b,r,casting=false){
 }
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
- if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley'].includes(figures.get(from.id))&&reducedMotion.matches))return;
+ if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley','degas'].includes(figures.get(from.id))&&reducedMotion.matches))return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
  if(from!==to)figure.style.scale=b.left<a.left?'-1 1':'1 1';
  // Single packed image. Hold each pose until the next one, without sliding.
@@ -1910,7 +1911,7 @@ async function startBattle(automatic){
   rise.onfinish=rise.oncancel=()=>wreath.remove();
   return;
  }
- if(kind==='sisley'||kind==='morisot'||kind==='monet'||kind==='daumier'||kind==='turner'||kind==='watteau'||kind==='fragonard'||kind==='ingres'){
+ if(kind==='degas'||kind==='sisley'||kind==='morisot'||kind==='monet'||kind==='daumier'||kind==='turner'||kind==='watteau'||kind==='fragonard'||kind==='ingres'){
   if(from!==to&&!simpleEffects.checked&&!reducedMotion.matches)rangedEffect(kind,a,b,r,from.casting);
   return;
  }

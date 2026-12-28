@@ -1809,3 +1809,21 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  animation:sisleyMist 210ms ease-out 360ms
 }
 @keyframes sisleyMist{to{transform:translateY(-36%) rotate(12deg) scale(1.4);opacity:0}}
+
+.sculptor.degas{--portrait:url(sprites/degas-small-v1.webp);--poses:url(sprites/degas-v1.webp);--face-size:274%;--face-center:55% 20%}
+.paintCast.degas{color:#9de8d6;--edge:#ff9fcc;--flight:160ms}
+.paintCast.degas b{background:none;filter:drop-shadow(0 0 .018em #6ad8c8)}
+.paintCast.degas b::after{display:none}
+#stage .paintCast.degas b span{
+ width:.43em;height:.14em;right:0;top:50%;margin-top:-.07em;font-size:inherit;
+ background:linear-gradient(90deg,#96ffe1,#278e8a 30%,transparent 31%),linear-gradient(#bb9ed1,white 46%,#7997b4 54%,#ffe2ee);
+ clip-path:polygon(0 33%,28% 33%,28% 0,36% 0,36% 25%,68% 14%,100% 50%,68% 86%,36% 75%,36% 100%,28% 100%,28% 67%,0 67%);
+ animation:degasVolley var(--flight) ease-in 140ms both
+}
+#stage .paintCast.degas b span:nth-child(1){--rise:-.32em}
+#stage .paintCast.degas b span:nth-child(2){--rise:-.1em;right:.14em}
+#stage .paintCast.degas b span:nth-child(3){--rise:.1em}
+#stage .paintCast.degas b span:nth-child(4){--rise:.32em;right:.14em}
+@keyframes degasVolley{from{transform:translateY(var(--rise))}to{transform:translateY(0)}}
+.paintCast.degas.bloom b{filter:drop-shadow(0 0 .045em #ff9aca)}
+.paintCast.degas.bloom u::after{border-color:#ffc1da;transform:scale(1.4,.7) rotate(-28deg)}
