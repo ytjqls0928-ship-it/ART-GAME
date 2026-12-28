@@ -29,7 +29,7 @@
 
 - 상대가 맡은 부분은 사용자가 요청할 때만 고친다. 전투 결과에 영향을 주는 수치는 그래픽 작업에서 바꾸지 않는다.
 - 작업 시작 전과 푸시 직전에 `git fetch origin main`을 하고, 새 커밋이 있으면 먼저 받는다. 푸시가 거절되면 강제로 올리지 말고 `git merge origin/main`으로 합친 뒤 다시 검사하고 올린다.
-- 가장 자주 부딪히는 곳은 `index.html`의 `?v=` 줄이다. 양쪽 숫자 중 큰 것보다 1 크게 정한다. 지금 `board.js`·`size.css`·`picker.js`·`hall.css` 123, `artists.js` 119, `combat.js` 118.
+- 가장 자주 부딪히는 곳은 `index.html`의 `?v=` 줄이다. 양쪽 숫자 중 큰 것보다 1 크게 정한다. 지금 `board.js` 136, `size.css` 136, `picker.js` 123, `hall.css` 123, `artists.js` 119, `combat.js` 118.
 - `size.css` 맨 끝에는 양쪽이 모두 새 내용을 붙인다. 충돌이 나면 둘 다 남긴다.
 - `sprites/` 파일은 1년 동안 저장되게 설정되어 있다(`_headers`). 그림을 바꾸면 같은 이름에 덮어쓰지 말고 `-v2`, `-v3`처럼 새 이름을 쓴다.
 - 그림 형식: 동작용은 768×256 투명 webp(한 장에 자세 3개), 초상은 `-small-` 192×192. `figures`에 이름을 넣고 `size.css`에 `--portrait`·`--poses`·`--face-size`·`--face-center`를 적으면 연결된다. CSS 클래스 `sculptor`는 조각가라는 뜻이 아니라 움직이는 그림이 있는 화가 공통 이름이다.
@@ -115,6 +115,7 @@ node mito-server/tools/sim.mjs 1 decks 8
 | cf5c29c | 드랭 피격 시 공격력 +10% → +6%(최대 50 → 30%, `artists.js`의 `tankSkills`), 고흐 기술 135 → 160%, 카사트 보호막 15 → 25%(`combat.js`의 `gogh`·`cassatt`). 되돌리면 `combat.js`·`artists.js`·`board.js` 버전을 새 숫자로 올린다 |
 | 1770c72 | 야수주의 추천 덱: 와토·부셰·프라고나르를 세잔·고갱·고흐로 교체(`artists.js`의 `fauveSupport`와 `plans.야수주의`). 7레벨은 고갱·세잔, 8레벨에 고흐. 수치는 그대로다. 되돌리면 `artists.js` 버전을 새 숫자로 올린다 |
 | 68bed85 | 로비의 "수업 입장 완료" 표시를 **사조별 도감** 버튼으로 교체(`picker.js`의 `atlasSection`, `index.html`의 `#atlas`, `hall.css` 끝). 17개 사조의 화가 초상·이름·역할·코스트, 누르면 감상 포인트, 추천 덱 8명. `board.js`의 `portraitOf`로 게임과 같은 초상을 쓰므로 GPT가 새 그림을 연결하면 도감에도 저절로 나온다. 되돌리면 고친 파일들의 버전을 새 숫자로 올린다 |
+| 9368d68 | 기물 끌기 오류 수정: 그림은 칸보다 큰데 육각형만 잡혀 머리·틈을 잡으면 글자가 선택되던 문제. `board.js`의 `grabbedSlot`이 빈칸·틈에서도 그림과 이름표를 찾아 잡고, `#stage`는 글자 선택을 막는다. 다른 기물이 있는 칸을 잡으면 그 칸의 기물이 잡힌다. `ui.cjs`의 `dragging`이 마우스·손가락 끌기를 시험한다 |
 
 **되돌리기 공통(2026-12-27부터):** GPT 그래픽이 같은 파일에 들어와 보통의 `git revert`는 충돌한다. 아래 되돌리기는 모두 `git revert -X ours --no-commit <커밋>`으로 하면 GPT 그림이 남는다. 그 뒤 `size.css`에 남은 해당 부분을 손으로 지우고, `?v=`를 올리고, 검사 두 개를 돌린 뒤 커밋한다. art1과 art4는 `3755692`에서 이 방법으로 끝까지 연습해 검사와 네 화면 시험을 통과했다. 다른 커밋은 연습하지 않았다.
 
