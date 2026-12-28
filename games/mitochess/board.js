@@ -2392,7 +2392,7 @@ function draw(msg){
   enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" data-cost="'+cost(u.id)+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;

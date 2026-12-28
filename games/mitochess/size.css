@@ -1827,3 +1827,18 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 @keyframes degasVolley{from{transform:translateY(var(--rise))}to{transform:translateY(0)}}
 .paintCast.degas.bloom b{filter:drop-shadow(0 0 .045em #ff9aca)}
 .paintCast.degas.bloom u::after{border-color:#ffc1da;transform:scale(1.4,.7) rotate(-28deg)}
+
+/* Cost at a glance: a thin soft rim on the board, and slightly larger figures on the bench. */
+#stage #field [data-cost="1"]{--rim:#fffdf5}
+#stage #field [data-cost="2"]{--rim:#ffd84a}
+#stage #field [data-cost="3"]{--rim:#35ead6}
+#stage #field :is([data-cost="1"],[data-cost="2"],[data-cost="3"]) .art.sculptor{
+ filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 4px var(--rim))
+}
+#stage #field :is([data-cost="1"],[data-cost="2"],[data-cost="3"]) .unit :is(.monogram,.art:not(.sculptor)){
+ border-color:var(--rim);box-shadow:0 0 0 1px var(--rim),0 0 7px var(--rim)
+}
+html.simpleEffects #stage #field [data-cost] .unit .art.sculptor{filter:none}
+#stage #bench .unit :is(.art,.monogram){transform-origin:50% 90%}
+#stage #bench [data-cost="2"] .unit :is(.art,.monogram){scale:1.07}
+#stage #bench :is([data-cost="3"],[data-cost="4"],[data-cost="5"]) .unit :is(.art,.monogram){scale:1.14}
