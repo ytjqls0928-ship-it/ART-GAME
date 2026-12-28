@@ -1745,3 +1745,17 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.monet.bloom u{scale:1.55}
 .paintCast.monet.bloom u::before{animation:monetRipple 210ms ease-out 360ms}
 @keyframes monetRipple{from{transform:rotate(-18deg) scale(.45)}to{transform:rotate(-18deg) scale(1.35);opacity:0}}
+
+.sculptor.morisot{--portrait:url(sprites/morisot-small-v1.webp);--poses:url(sprites/morisot-v1.webp);--face-size:290%;--face-center:53% 21%}
+.paintCast.morisot{color:#ffafe6;--edge:#9d77ec;--flight:160ms}
+.paintCast.morisot b{height:.052em;margin-top:-.026em;background:linear-gradient(90deg,transparent,#cd8fff,#ffe4fa)}
+.paintCast.morisot b::after{
+ width:.23em;height:.085em;margin-top:-.043em;border-radius:50% 90% 90% 50%;
+ background:linear-gradient(90deg,#ff79ce,white);box-shadow:0 0 .055em .02em #fda2df
+}
+.paintCast.morisot.bloom b::before{
+ content:"";position:absolute;right:.04em;top:-.14em;width:90%;height:.073em;
+ border-radius:100%;background:linear-gradient(90deg,transparent,#95dbff 65%,white);
+ box-shadow:.02em 0 .045em #b4daff
+}
+.paintCast.morisot.bloom u::after{border-color:#adebff;transform:rotate(32deg) scale(1.3,.55)}
