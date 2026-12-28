@@ -1667,7 +1667,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  background:radial-gradient(circle at 25% 15%,white 3%,transparent 4%),radial-gradient(circle at 12% 38%,#7bfaff 3%,transparent 5%),radial-gradient(circle at 80% 10%,white 2%,transparent 4%)
 }
 
-.sculptor.delacroix{--portrait:url(sprites/delacroix-small-v1.webp);--poses:url(sprites/delacroix-v1.webp);--face-size:245%;--face-center:46% 44%}
+.sculptor.delacroix{--portrait:url(sprites/delacroix-small-v1.webp);--poses:url(sprites/delacroix-v2.webp);--face-size:245%;--face-center:46% 44%}
 #field .delacroixSweep{
  position:absolute;inset:-18% -8% 0;pointer-events:none;opacity:0;z-index:5;
  background:conic-gradient(transparent 4%,#b51640 25%,#fff 41%,transparent 44%);
