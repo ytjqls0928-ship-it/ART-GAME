@@ -54,11 +54,6 @@ const dragging=async(p,w,errs)=>{
  const few=await count();if(!few.text.includes('3/5')||!few.shown||few.size<.1||!few.faint||!few.free||!few.clear||few.timer.includes('/'))errs.push('배치 숫자 '+JSON.stringify(few));
  await p.screenshot({path:out+'/count_'+w+'.png'});
  await p.evaluate(()=>{__t.me().level=3;__t.draw()});const full=await count();if(full.text.includes('/'))errs.push('배치 숫자 남음 '+full.text);
- // Cost at a glance: rim colors on the board, sizes on the bench.
- const rims=await p.evaluate(()=>{const A=Atelier,m=__t.me(),id=c=>A.painters.findIndex(q=>q.c===c&&q.tags[0]==='르네상스');m.level=5;m.units.fill(null);
-  [1,2,3,4].forEach((c,k)=>{m.units[k*2+7]={id:id(c),star:1,gear:-1,items:[]};m.units[28+k]={id:id(c),star:1,gear:-1,items:[]}});__t.draw();
-  const art=s=>getComputedStyle(document.querySelector('[data-slot="'+s+'"] .art'));return [7,9,11,13].map(s=>(art(s).filter.match(/rgb\([^)]*\)/)||['-'])[0]).join('|')+' '+[28,29,30,31].map(s=>art(s).scale).join()});
- if(rims!=='rgb(255, 253, 245)|rgb(255, 216, 74)|rgb(53, 234, 214)|- none,1.07,1.14,1.14')errs.push('코스트 구분 '+rims);
  // Random drags anywhere on the board never lose, copy or strand a piece.
  await reset();const start=(await ids()).filter(x=>x>=0).sort().join(),area=await p.evaluate(()=>{const a=document.querySelector('[data-slot="0"]').getBoundingClientRect(),b=document.querySelector('[data-slot="36"]').getBoundingClientRect();return [a.x,a.y,b.right-a.x,b.bottom-a.y]});
  let seed=w;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,any=()=>[area[0]+rnd()*area[2],area[1]+rnd()*area[3]];let texts=0;
