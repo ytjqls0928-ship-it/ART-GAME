@@ -1346,7 +1346,8 @@ function sealRow(g){
  const s=pact(g);
  return '<button class="traitRow accordRow '+(s.ready?'lit':'')+'" data-accord aria-haspopup="dialog" aria-label="화해의 징표 '+s.marked.size+'/4"><span aria-hidden="true">'+glyph(5)+'</span><b>'+(s.harmony?'대화합':'화해 징표')+'</b><em>'+s.marked.size+'/4</em></button>'
 }
-const iconOf=id=>'<i class="workIcon wi'+id+'" data-piece="'+id+'" aria-hidden="true">'+Studio.all[id].icon+'</i>';
+// Studio.all order, four 96px cells per row.
+const iconOf=id=>`<i class="workIcon wi${id}" data-piece="${id}" aria-hidden="true" style="--piece:${id%4*100/3}% ${Math.floor(id/4)*10}%"></i>`;
 const amountHeld=()=>quest.gear.reduce((a,n)=>a+n,0);
 const readyWorks=()=>Studio.finished.filter(i=>Studio.can(quest.gear,i));
 // Identical ingredients need separate hit targets, even when the others stack.
