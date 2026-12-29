@@ -2045,7 +2045,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #stage .itemGrid .toolChip.kit{border-color:#7fdccb;background:linear-gradient(150deg,#235e62,#142a3b);color:#dffcf5}
 #stage .itemGrid .toolChip.kit.spent{opacity:.5;filter:saturate(.4)}
 #stage .itemGrid .toolChip.kit.on{border-color:#ffe28a;background:#7a5325}
-.kitIcon{display:block;pointer-events:none}
+.kitIcon{display:block;border-radius:14%;pointer-events:none}
 #stage .toolChip .kitIcon{width:min(70cqw,70cqh);height:min(70cqw,70cqh)}
 #itemCarry .kitIcon{width:1.7em;height:1.7em;color:#dffcf5}
 #book .workshop .workSlots .pullAll{display:inline-flex;align-items:center;gap:.35em;width:auto;padding:0 .6em;font:700 12px/1 system-ui;white-space:nowrap}
@@ -2095,7 +2095,8 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #stage .itemGrid .toolChip .workIcon{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 #stage .itemGrid .toolChip:is(.on,.pairable) .workIcon{inset:2px}
 #stage .itemGrid .toolChip .workIcon::before,#book .pieceView header .workIcon::before,#stage #traitPeek .peekRecommendations .workIcon::before{width:100%;height:100%;border-radius:inherit}
-#stage .toolChip .kitIcon{width:min(88cqw,88cqh);height:min(88cqw,88cqh)}
+#stage .itemGrid .toolChip .kitIcon{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
+#stage .itemGrid .toolChip.on .kitIcon{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
 #stage .itemGrid .toolChip b{font-size:min(38cqw,38cqh)}
 #stage #tools #traitList{flex:1;display:flex;flex-direction:column;gap:.2cqw;touch-action:pan-y}
 :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){display:flex;align-items:center;justify-content:flex-start;gap:.3em;flex:0 1 2.15cqw;min-height:1.72cqw;margin:0;padding:0 .24cqw;overflow:hidden;font-size:.915cqw;line-height:1.1}
