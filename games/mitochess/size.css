@@ -1250,9 +1250,9 @@ body.mobileArena #scene{display:none}
 #stage #prepClock[data-tone="gold"]{--accent:#ffc047}
 #stage #prepClock[data-tone="red"]{--accent:#ff675f}
 #stage #prepClock i{
- display:block;height:100%;border-radius:inherit;transform-origin:left;transform:scaleX(var(--left-time,1));
- background:linear-gradient(#ffffff88,transparent 60%),var(--accent);box-shadow:0 0 6px var(--accent);
- transition:transform .1s linear
+ /* Width, not an animated transform: a layer that comes and goes every tick makes iPhones nudge everything drawn above it. */
+ display:block;height:100%;border-radius:inherit;width:calc(var(--left-time,1)*100%);
+ background:linear-gradient(#ffffff88,transparent 60%),var(--accent);box-shadow:0 0 6px var(--accent)
 }
 #stage #prepClock b,#book[data-remaining][open]::after{
  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--accent,#ffdb91);
@@ -1269,7 +1269,6 @@ body.mobileArena #scene{display:none}
 }
 #book .museDraft [data-draft-clock]{font-variant-numeric:tabular-nums;color:#77f5d5;white-space:nowrap}
 #book .museDraft [data-draft-clock].urgent{color:#ff9482}
-@media(prefers-reduced-motion:reduce){#stage #prepClock i{transition:none}}
 
 /* Small portrait in inventory. Only deployed units use the three-frame sheet. */
 #rules .motionChoice{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer}
@@ -1866,7 +1865,7 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 /* ---- 2: slanted board, 40% theirs / 60% mine, paint lamps along both edges ---- */
 :root #stage #field{grid-template-rows:8.53fr 9.45fr 10.45fr 11.57fr 12.8fr 14.17fr 15.68fr 17.35fr}
 :root .row{transform:none;width:calc(var(--s)*100%);margin-left:calc((1 - var(--s))*50% + var(--shift)*2%*var(--s))}
-:root #stage #prepClock{top:40%;left:9%;right:6%}
+:root #stage #prepClock{top:40%;left:9%;right:8.6%}
 :root #stage:not(.playing) #field[data-vacancy]:not(.overLimit)::after{top:70%}
 :root #stage :is(#ink,#awayInk){
  display:block;overflow:visible;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none;
