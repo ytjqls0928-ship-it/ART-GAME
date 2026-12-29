@@ -47,13 +47,20 @@ const dragging=async(p,w,errs)=>{
  }
  await reset();let q=await spots(9);await pull(false,q.body,q.swap);let now=await ids();if(now[24]!==13||now[9]!==8)errs.push('자리 교환');
  // Tap a piece, then an empty tile, also works.
- await reset();q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
+ // A click right after a drop (80 ms) is ignored on purpose, so wait a moment.
+ await reset();await p.waitForTimeout(120);q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
  // Too few pieces: a large faint 4/5 on my half, away from the timer, never blocking a tile. Gone when full.
  await reset();const count=()=>p.evaluate(()=>{const f=document.querySelector('#field'),c=getComputedStyle(f,'::after'),h=f.clientHeight,t=parseFloat(c.top),half=parseFloat(c.fontSize)/2,k=document.querySelector('#prepClock');
   return {text:c.content,shown:c.display!=='none',size:parseFloat(c.fontSize)/document.querySelector('#stage').clientWidth,faint:+c.opacity<.6,free:c.pointerEvents==='none',clear:t-half>k.offsetTop+k.offsetHeight/2&&t+half<=h+2,timer:getComputedStyle(k.lastChild,'::before').content}});
  const few=await count();if(!few.text.includes('3/5')||!few.shown||few.size<.1||!few.faint||!few.free||!few.clear||few.timer.includes('/'))errs.push('배치 숫자 '+JSON.stringify(few));
  await p.screenshot({path:out+'/count_'+w+'.png'});
  await p.evaluate(()=>{__t.me().level=3;__t.draw()});const full=await count();if(full.text.includes('/'))errs.push('배치 숫자 남음 '+full.text);
+ // On the bench a tap looks and a drag moves: tapping two artists in turn must not swap them, and a double tap opens the second card.
+ const taps=await p.evaluate(async()=>{const m=__t.me();m.level=5;m.units.fill(null);[[3,7],[28,8],[30,17]].forEach(([i,id])=>m.units[i]={id,star:1,gear:-1,items:[]});__t.draw();
+  const at=()=>m.units.flatMap((u,i)=>u?[i+':'+u.id]:[]).join(' '),tap=i=>document.querySelector('#board [data-slot="'+i+'"]').click(),before=at();
+  tap(28);tap(30);tap(30);const card=!document.querySelector('#traitPeek').hidden,same=__t.me().units.flatMap((u,i)=>u?[i+':'+u.id]:[]).join(' ')===before;
+  tap(28);tap(32);const stays=!!__t.me().units[28]&&!__t.me().units[32];tap(28);tap(10);return [same,card,stays,!!__t.me().units[10]&&!__t.me().units[28]].join()});
+ if(taps!=='true,true,true,true')errs.push('대기석 누르기 '+taps);
  // Star rank at a glance: 1 star unchanged, 2 stars yellow, 3 stars soft teal; larger on the bench.
  const rims=await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[1,2,3].forEach((star,k)=>{m.units[k*2+7]={id:13,star,gear:-1,items:[]};m.units[28+k]={id:13,star,gear:-1,items:[]}});__t.draw();
   const art=s=>getComputedStyle(document.querySelector('[data-slot="'+s+'"] .art'));return [7,9,11].map(s=>(id=>id?document.getElementById(id[1])?.querySelector('feFlood')?.getAttribute('flood-color'):'-')(art(s).filter.match(/#(star\d)/))).join('|')+' '+[29,30].map(s=>(parseFloat(art(s).width)/parseFloat(art(28).width)).toFixed(2)).join()+' '+(Math.abs(parseFloat(art(28).width)/parseFloat((()=>{m.units[21]={id:13,star:1,gear:-1,items:[]};__t.draw();return art(21).width})())-1)<.12)});

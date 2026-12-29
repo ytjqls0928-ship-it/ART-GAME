@@ -28,6 +28,14 @@ const Match=(()=>{
  const raidDue=r=>r%6===5;
  // Entrance, fight and pick-up together. The same length for everyone; the server allows this much extra time.
  const raidTime=14000,raidIntro=1200,raidTicks=180;
+ // A long fight speeds up on screen, so the rest of the room is not kept waiting. The outcome is untouched.
+ // Set rate to 1 to play every fight at its normal speed.
+ const hurry={after:12000,rate:2};
+ const gameTime=ms=>ms<=hurry.after?ms:hurry.after+(ms-hurry.after)*hurry.rate;
+ const screenTime=ms=>ms<=hurry.after?ms:hurry.after+(ms-hurry.after)/hurry.rate;
+ // From the server's verdict to the next preparation: arrival, the fight, cheering, the walk home, a break-in.
+ const stageTime=3800;
+ const fightTime=(ms,raid)=>stageTime+screenTime(ms)+(raid?raidTime:0);
  function raid(r){
   const {pack}=raids[Math.ceil(r/6)-1],units=Array(37).fill(null);
   pack.forEach(([slot,hp,atk],i)=>{units[slot]={monster:true,hp,atk,boss:i===0&&r>6}});
@@ -74,7 +82,7 @@ const Match=(()=>{
    const result=tick();
    if(result){
     const winner=+(result==='패배');
-    return {winner,alive:teams[winner].filter(u=>u.hp>0).length}
+    return {winner,alive:teams[winner].filter(u=>u.hp>0).length,time:(i+1)*50}
    }
   }
   throw Error('simulation timeout')
@@ -97,8 +105,8 @@ const Match=(()=>{
     p.gifts.every((id,i)=>plan[i][0].flat().includes(id))
  }
  function pairing([a,b],seed){
-  const {winner,alive}=duel(a,b,rng(seed));
-  return {winner,loss:loss(a.round,alive),seed}
+  const {winner,alive,time}=duel(a,b,rng(seed));
+  return {winner,loss:loss(a.round,alive),seed,time}
  }
  function score(p,seed){
   const r=p.round,plan=monthlyDraft(p.season,p.seat);
@@ -117,7 +125,7 @@ const Match=(()=>{
    const other=duel(...pair,rng(seed^0xa3e601));
    hurt(pair[1-other.winner].botId,other.alive)
   }
-  return {seed,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
+  return {seed,time:result.time,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
  }
- return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,raids,raidDue,raidTime,raidIntro,raidTicks,raid,spoils,salvage,loss,duel,score}
+ return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,raids,raidDue,raidTime,raidIntro,raidTicks,gameTime,screenTime,stageTime,fightTime,raid,spoils,salvage,loss,duel,score}
 })();

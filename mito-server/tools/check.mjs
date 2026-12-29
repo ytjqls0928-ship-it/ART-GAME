@@ -33,7 +33,7 @@ assert.deepEqual([9,16,8,13,50].map(base),[[160,19],[168,21],[192,23],[216,30],[
 const lone=(id,star)=>{const u={id,star,gear:-1};return A.stats(u,[u],{units:[u],gifts:[],paint:0,level:8},0)};
 assert.deepEqual([1,2,3].map(s=>Math.round(lone(42,s).max)),[135,270,743]);
 // Inspiration time is added on top of the server's formation limit; both files must agree.
-const {formationLimit,roomSizes,joinRoom,makeRoom}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
+const {formationLimit,roomSizes,joinRoom,makeRoom,play,prepare}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
 const draftSeconds=+screen.match(/timing=\{[^}]*draft:(\d+)/)[1];
 for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0)+([6,12,18,24,30].includes(r)?M.raidTime:0),'배치 제한 '+r);
 // Monster break-ins: prizes grow every stage, and a pack that escapes costs exactly one tool (or the paint at 1-5).
@@ -55,6 +55,31 @@ assert.deepEqual([25,26,27].map(roomSizes),[[7,6,6,6],[7,7,6,6],[7,7,7,6]]);
 for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra={},cycle=n%2?n:n-1;
  for(let r=3;r<3+cycle;r++){const o=M.order(ids,r);assert.deepEqual([...o].sort(),ids);for(let i=0;i+1<n;i+=2){const k=[o[i],o[i+1]].sort().join();met[k]=(met[k]||0)+1}if(n%2)extra[o.at(-1)]=1}
  assert.equal(Object.keys(met).length,n*(n-1)/2,'상대 순환 '+n);assert(Object.values(met).every(x=>x===1));if(n%2)assert.equal(Object.keys(extra).length,n)}
+// The room's clock. The server must know how long a fight and its curtain call take on screen.
+{const n=re=>+screen.match(re)[1],curtain=n(/return (\d+)\n\}\n\/\/ After the last blow/)+n(/matches\?750:(\d+)\)/)+n(/cheerTime=(\d+)/)+n(/returnTime=(\d+)/)+60;
+ assert(curtain<=M.stageTime&&curtain>M.stageTime-200,'전투 앞뒤 시간 '+curtain);
+ for(const t of [0,50,11950,12000,20000,60000])assert.equal(M.gameTime(M.screenTime(t)),t);
+ assert.equal(M.fightTime(5000,true)-M.fightTime(5000),M.raidTime);
+ const real=Date.now;let now=1e12;Date.now=()=>now;
+ try{
+  const x=makeRoom(Array.from({length:4},(_,i)=>({uid:i+1,nick:'s'+i})),'2099-01'),me=x.games.map(g=>({technique:null,collected:0,seals:0,botDamage:[0,0,0],life:100,pic:0,level:1,units:structuredClone(g.state.units),gifts:[],ended:false,paint:4,round:1}));
+  const go=(i,action)=>{const v=structuredClone(play(x,x.games[i],action,{key:x.games[i].key,state:structuredClone(me[i])},()=>{}));return v},won=(i,v)=>{me[i].life=v.life;me[i].botDamage=v.botDamage;me[i].round++};
+  for(let r=1;r<=2;r++)for(let i=0;i<4;i++){if(r===2&&i===3)now+=9000;won(i,go(i,'fight'))}
+  // Round three opens 25 seconds after the last player is back, so nobody arrives at a clock of their own.
+  const at=[0,1,2,3].map(i=>go(i,'sync').clock);assert(at.every(c=>c.round===3&&c.ms===at[0].ms&&c.ms>=prepare.last+M.stageTime),JSON.stringify(at));
+  now+=at[0].ms;for(const i of [0,1])assert(go(i,'fight').waiting);
+  // The shop stays open after confirming: the purchase is granted, and the confirmed formation does not change.
+  {const id=A.painters.findIndex((p,j)=>p.c===1&&!p.retired&&!me.some(m=>m.units.some(u=>u?.id===j))),before=structuredClone(x.games[1].ready);
+   assert(play(x,x.games[1],'sync',{key:x.games[1].key,state:structuredClone(me[1]),claim:id,order:1},()=>{}).ok);
+   me[1].units[30]=A.unit(id);go(1,'sync');assert.deepEqual(x.games[1].ready,before);assert(x.games[1].state.units[30]);assert(go(1,'fight').waiting)}
+  // Two tablets went quiet. Their last formation fights shortly after the clock, and they see that very fight.
+  now+=prepare.grace;const v=go(0,'fight');assert(!v.waiting&&!v.mine&&v.clock.round===4);
+  const late=go(2,'fight');assert.deepEqual(late.mine.units,x.games[2].state.units);assert.equal(late.clock.ms,v.clock.ms);
+  assert.deepEqual([x.games[3].last,x.games[3].left],[3,undefined]);
+  // Back one round later without having seen the last result: nothing more is decided for this student until they have.
+  won(0,v);won(1,go(1,'fight'));won(2,late);for(const i of [0,1,2,3])go(i,'sync');now+=v.clock.ms+prepare.grace;for(const i of [0,1,2])assert(go(i,'fight').waiting);
+  won(3,go(3,'fight'));assert(!go(3,'fight').waiting);
+ }finally{Date.now=real}}
 // Late students: free seat, monster rounds and the first minute only; never the same student twice.
 {const R=n=>makeRoom(Array.from({length:n},(_,i)=>({uid:i,nick:'s'+i})),'2026-12'),x=R(7);assert(!joinRoom(x,{uid:3,nick:'a'}));assert(joinRoom(x,{uid:9,nick:'a'}));assert.equal(x.games.length,8);assert(!joinRoom(x,{uid:10,nick:'b'}));
  const y=R(6);y.games[0].round=3;assert(!joinRoom(y,{uid:9,nick:'a'}));const z=R(6);z.created-=61000;assert(!joinRoom(z,{uid:9,nick:'a'}));assert(!joinRoom(R(1),{uid:9,nick:'a'}))}

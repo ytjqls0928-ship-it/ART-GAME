@@ -145,7 +145,7 @@ function sync(exit=false,claim=null,commit=null){
   }
   if(exit||!active())return;
   if(data.closed){if(!me.ended&&!battle&&!link.starting)endRun('랭크게임 종료',round-1);return}
-  link.connected=true;
+  link.connected=true;heed(data.clock);
   const next=data.peers;
   const changed=JSON.stringify(next)!==JSON.stringify(peers);
   const departed=peers.filter(p=>living(p)&&next.some(q=>q.seat===p.seat&&!living(q))).length;
@@ -261,6 +261,14 @@ function startCountdown(phase){
  countdown={phase,duration,end:Date.now()+duration,retry:0,timer:setInterval(tickCountdown,100)};
  tickCountdown()
 }
+// In a ranked room the server keeps one clock, so everyone's preparation ends together.
+// The earliest estimate is the best one: a slow reply only makes the end look later.
+function heed(clock){
+ if(!clock)return;
+ const old=channel.clock?.round===clock.round?channel.clock.end:0,end=Date.now()+clock.ms;
+ channel.clock={round:clock.round,busy:clock.busy,end:clock.busy?0:old?Math.min(old,end):end}
+}
+const roomClock=()=>channel.ranked&&channel.clock?.round===round?channel.clock:null;
 function startPreparation(){
  if(!needsExhibition()&&choices[gifts.length]!==round)startCountdown('prepare')
 }
@@ -268,8 +276,12 @@ function tickCountdown(){
  const clock=countdown;
  if(!clock)return;
  if(board.hidden||me.ended||battle)return stopCountdown();
- const now=Date.now(),ms=Math.max(0,clock.end-now),seconds=Math.ceil(ms/1000);
- const text=seconds+'초';
+ const now=Date.now(),room=clock.phase==='prepare'?roomClock():null;
+ // Someone is still choosing or fighting. Go on arranging; the time starts when everybody is back.
+ if(room?.busy)clock.end=now+clock.duration;
+ else if(room&&clock.end!==room.end){clock.duration=Math.max(1000,room.end-now);clock.end=room.end}
+ const ms=Math.max(0,clock.end-now),seconds=Math.ceil(ms/1000);
+ const text=room?.busy?'다른 참가자 '+room.busy+'명 진행 중':seconds+'초';
  if(clock.phase==='draft'){
   const badge=book.querySelector('[data-draft-clock]');
   if(badge){
@@ -1776,12 +1788,12 @@ function fillFormation(){
  }
  return added
 }
-// Waiting for other players locks the board except the item rail.
+// Waiting for other players locks the board except the item rail and the shop.
 function lockNonItemTools(locked){
  for(const el of toolPanel.querySelectorAll(':scope > div:first-child,[data-gear]'))el.inert=locked
 }
 function lockFormation(locked){
- for(const el of $('#stage').children)if(el!==toolPanel)el.inert=locked;
+ for(const el of $('#stage').children)if(el!==toolPanel&&el.id!=='dock')el.inert=locked;
  lockNonItemTools(locked)
 }
 $('#fight').onclick=()=>startBattle(false);
@@ -1804,22 +1816,27 @@ async function startBattle(automatic){
  prepClock.hidden=true;
  const fight=$('#fight'),labelBeforeStart=fight.textContent;
  fight.textContent='준비 중…';
- let verdict=null;
+ let verdict=null,told=false,locked=null;
  try{
   await sync();
   if(!current.connected||current!==channel||board.hidden||me.ended)return;
   if(book.open&&!book.querySelector('.workshop'))return;
   if(current.ranked){
    const packet={key,state:snapshotState({...me,paint,round})};
+   // Anything bought from now on goes to the bench and counts from the next fight.
+   current.locked=packet.state;
    do{
     verdict=await classroom('fight',packet);
     if(current!==channel||board.hidden)return;
     if(verdict.closed)return endRun('대전 종료',round-1);
     if(!verdict.waiting)break;
-    fight.textContent='상대 대기 중';
-    say('배치 확정 · '+verdict.waiting+'명 준비 중');
-    await new Promise(resolve=>setTimeout(resolve,950))
+    // Only somebody who is ready early waits here, so tell them when the fight starts.
+    const left=Math.ceil(((roomClock()?.end||0)-Date.now())/1000);
+    fight.textContent=left>0?left+'초 뒤 시작':'상대 대기 중';
+    if(left>2&&!told){told=true;say('배치 확정 · '+verdict.waiting+'명 준비 중')}
+    await new Promise(resolve=>setTimeout(resolve,400))
    }while(!board.hidden&&current===channel);
+   heed(verdict.clock);
    if(verdict.rival)rival=verdict.rival
   }
   if(current!==channel||board.hidden)return;
@@ -1833,11 +1850,20 @@ async function startBattle(automatic){
   if(e.status===401||e.status===409)return disconnect();
   return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
  }finally{
-  current.starting=false;
+  current.starting=false;locked=current.locked;current.locked=null;
   if(current===channel)lockFormation(false);
   if(current===channel)fight.textContent=labelBeforeStart
  }
- clash(rival,verdict)
+ // Show the formation the server fought with: the one confirmed here, or its last known one if this came too late.
+ const mine=verdict?.mine||locked;
+ if(!mine)return clash(rival,verdict);
+ const own={units:me.units,gifts:me.gifts,technique:me.technique,level:me.level,seals:me.seals},money=paint;
+ try{
+  for(const k in own)me[k]=mine[k];
+  paint=mine.paint;
+  if(verdict.mine){if(!rival.monster)current.opponent=rival;draw()}
+  clash(rival,verdict)
+ }finally{current.opponent=null;Object.assign(me,own);paint=money}
 };
 // Plays one fight on the board as it is drawn now. `raid` marks the monsters that break in after a duel.
 function clash(rival,verdict,raid){
@@ -1868,7 +1894,7 @@ function clash(rival,verdict,raid){
    return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
- const state=battle={falls:0,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
+ const state=battle={falls:0,steps:0,rush:false,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  const tick=Combat.create(teams,{
  phantom(u,source){
@@ -1916,6 +1942,7 @@ function clash(rival,verdict,raid){
  },
  heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
+ if(state.rush)return; // Blows nobody saw need no sparks.
  if(figures.has(from.id))figureStrike(from,to);
  if(from.id===sculptor)return;
  const side=from.side^mine;
@@ -2074,13 +2101,13 @@ function clash(rival,verdict,raid){
  state.entry=raid?raid.start+Match.raidIntro:performance.now()+(rival.monster?0:arrive(teams[1-mine]));
  if(raid)breakIn(teams[1-mine]);refreshRoad();
  state.timer=setInterval(()=>{
-  if(performance.now()<state.entry)return;
-  let result=tick();
-  if(raid){
-   raid.ticks++;
-   // A slow or hidden tab catches up, so the visit ends on time with a fair result.
-   while(!result&&raid.ticks<Match.raidTicks&&performance.now()>state.entry+Match.raidTicks*50+400){result=tick();raid.ticks++}
-   if(!result&&raid.ticks>=Match.raidTicks)result='시간 종료'
+  // The fight follows the clock, not the screen: a slow or hidden tablet catches up and ends on time with everyone else.
+  const due=Match.gameTime(performance.now()-state.entry)/50,late=due-state.steps>20;
+  let result;
+  for(;!result&&state.steps<=due;){
+   state.rush=late&&due-state.steps>8;
+   result=tick();state.steps++;
+   if(!result&&raid&&state.steps>=Match.raidTicks)result='시간 종료'
   }
   for(const u of state.fighters){
    if(!u.hp){
@@ -2272,7 +2299,7 @@ function startRaid(text,from){
  const rival=Match.raid(round);
  channel.opponent=rival;draw(text);channel.opponent=null;
  prepClock.hidden=true;
- clash(rival,null,{text,from,loot,dropped:0,ticks:0,start:performance.now()})
+ clash(rival,null,{text,from,loot,dropped:0,start:performance.now()})
 }
 function raidBanner(title,note){
  let box=$('#raidBanner');
@@ -2483,6 +2510,14 @@ board.addEventListener('click',e=>{
  peek.style.left=100*x/stage.width+'%';peek.style.top=100*y/stage.height+'%';
  peekTimer=setTimeout(hidePeek,3000)
 },true);
+// Inside the bench a tap only looks: it picks the tapped artist, and a double tap opens their card.
+// Artists change places there by dragging.
+function tapSlot(i){
+ if(view||gear>=0||selected<28||i<28||i===selected)return move(i);
+ const other=me.units[i];
+ clear();if(other)selected=i;
+ draw(other?'':'대기석 안에서는 끌어서 옮겨요')
+}
 function move(i){
  if(view)return;
  let a=me.units;
@@ -2685,7 +2720,7 @@ function receive(id,purchase=null){
  const ids=a.map((u,j)=>u?.id===id&&u.star===star?j:-1).filter(j=>j>=0);
  if(ids.length<3)break;
  const first=a[ids[0]];top=++first.star;for(const j of ids.slice(1,3)){Studio.transfer(quest.gear,a[j],first);if(a[j].seal)first.seal=true;a[j]=null}
- msg=names[id]+' ★'.repeat(1)+' '+first.star+'레벨 합성 완료'+(battle?' · 다음 전투부터 적용':'')
+ msg=names[id]+' ★'.repeat(1)+' '+first.star+'레벨 합성 완료'+(battle||channel.starting?' · 다음 전투부터 적용':'')
  }
  a.length=37;
  if(top)sfx('star'+top);
@@ -2709,16 +2744,16 @@ const rowWidth=[.72,.7546,.7929,.8352,.8821,.934,.9914,1.055];
 function draw(msg){
  const pending=temporarySlots();
  const news=unlock();if(news)msg=news;
- if(!battle&&!me.ended)msg=transformItems()||msg;
+ if(!battle&&!me.ended&&!channel.starting)msg=transformItems()||msg;
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
  const all=players(),p=all[view],// Scouting shows only the other player, across from me as in the real fight. My own pieces stay on my board.
-  enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):me.units,active=a.slice(0,28).filter(Boolean);
+  enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):channel.locked?[...channel.locked.units.slice(0,28),...me.units.slice(28)]:me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const pulling=gear===kits.tongs.gear;
  const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
  const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
- if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
+ if(!battle&&!view&&!channel.starting&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
  if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="--shift:'+(r%2?1:-1)+';--s:'+rowWidth[r]+'">'+list(7,c=>r<4?slot(guests[27-r*7-c],27-r*7-c,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
  if(!battle){
@@ -2794,7 +2829,7 @@ board.addEventListener('click',e=>{
  if(d.tool&&e.detail===0)return selectKit(d.tool);
  if(d.studio!=null)return workAction(d);
  if(battle&&(d.gear!=null||+d.slot<28))return;
- if(d.slot!=null)return move(+d.slot);
+ if(d.slot!=null)return tapSlot(+d.slot);
  if(d.gear!=null){
   const active=gear===+d.gear;
   clear();if(!active)gear=+d.gear;

@@ -14,6 +14,42 @@ const pool = poolTools(painters, unit, inspirationRounds, () => 1);
 // So does the monster break-in that ends the round before; it takes the same time for everyone.
 export const formationLimit = (round) =>
   90000 + (inspirationRounds.includes(round) ? 25000 : 0) + (Match.raidDue(round - 1) ? Match.raidTime : 0);
+// One clock for the whole room, so everyone's preparation ends together and nobody waits for a longer fight,
+// a slower choice or a slower device: the last player gets `last`, and the first one at least `first`.
+// Shortly after that, a formation that never arrived is taken from what the player last had on the board.
+// One slow choice holds the clock for `hold` at most.
+export const prepare = { last: 25000, first: 30000, grace: 2500, hold: 45000 };
+const choosing = (round) => inspirationRounds.includes(round) || round % 6 === 0;
+function startTime(room, r) {
+  const clocks = (room.clocks ??= {});
+  const now = Date.now();
+  // Someone out of reach must not hold the clock.
+  const here = room.games.filter((g) => !g.ai && live(g) && now - g.seen < 10000);
+  const busy = here.filter((g) => g.free?.round !== r).length;
+  const at = here.filter((g) => g.free?.round === r).map((g) => g.free.at);
+  // Late students may still be on the first monsters when the others reach round three.
+  const hold = prepare.hold + (r === 3 && room.late ? 30000 : 0);
+  if (!clocks[r] && at.length && (!busy || now > Math.min(...at) + hold))
+    clocks[r] = Math.max(Math.max(...at, busy ? now : 0) + prepare.last, Math.min(...at) + prepare.first);
+  return { at: clocks[r], busy };
+}
+function roomClock(room, g) {
+  if (!room.ranked || g.round < 3 || !live(g)) return undefined;
+  const { at, busy } = startTime(room, g.round);
+  return at ? { round: g.round, ms: at - Date.now() } : { round: g.round, busy };
+}
+// Fight with the last known formation. Only for a player who has seen every earlier result.
+function standIn(q, r, season) {
+  const s = q.state;
+  if (q.ai || !(s.round === r || (s.round === r - 1 && q.got === r - 1))) return;
+  const units = [...s.units];
+  // An exhibition artist may still stand on one tile too many.
+  for (let i = 27, over = units.slice(0, 28).filter(Boolean).length - s.level; i >= 0 && over > 0; i--)
+    if (units[i]) { units[i] = null; over--; }
+  if (!units.slice(0, 28).some(Boolean)) return;
+  q.ready = { ...structuredClone(s), units, round: r, life: q.life, botDamage: q.botDamage, season };
+  q.stood = true;
+}
 function validate(input, g, reward) {
   const {
     round,
@@ -100,6 +136,7 @@ function newGame({ uid, nick }) {
       life: 100,
       botDamage: [0, 0, 0],
       seen: Date.now(),
+      free: { round: 1, at: Date.now() },
       supply: painters.map((_, i) => +(i === first)),
       order: 0,
       collected: [],
@@ -322,11 +359,9 @@ function sync(room, g, s, { claim, order }) {
     requireOk(order > g.order);
   } else if (claim != null)
     requireOk(typeof claim === 'object' && claim.round === s.round && !(s.round % 6) && !s.ended);
-  if (g.ready) {
-    requireOk(claim == null);
-    s = structuredClone(g.ready);
-  }
-  if (room.ranked && g.last === s.round) {
+  // The confirmed formation is kept apart in g.ready, so the shop stays open while others get ready.
+  if (g.ready) requireOk(claim == null || buying);
+  if (room.ranked && s.round < g.round) {
     s.life = g.life;
     if (!g.life) s.ended = true;
   }
@@ -339,7 +374,10 @@ function sync(room, g, s, { claim, order }) {
     left.every((n) => n >= 0),
     '카드 수량이 일치하지 않아요.',
   );
-  const reply = { peers, ok: true };
+  if (choosing(s.round) && g.round === s.round && g.free?.round !== s.round &&
+    (s.round % 6 === 0 ? g.collected.includes(s.round) : s.gifts.length === inspirationRounds.indexOf(s.round) + 1))
+    g.free = { round: s.round, at: Date.now() };
+  const reply = { peers, ok: true, clock: roomClock(room, g) };
   if (s.round % 6 === 0 && s.life && !s.ended) reply.exhibition = exhibition(room, g, s, left, claim);
   if (buying) {
     reply.ok = left[claim] > 0 && !!s.life && !s.ended && s.reserved == null;
@@ -363,7 +401,14 @@ function finish(g, r, result) {
     round: r + 1,
     finished: result.ended,
   });
+  // An inspiration or an exhibition comes before preparation; sync() notes when that choice is made.
+  if (!choosing(r + 1)) g.free = { round: r + 1, at: Date.now() + Match.fightTime(result.time, Match.raidDue(r)) };
+  if (g.stood) {
+    const { units, gifts, technique, level, seals, paint } = g.ready;
+    result.mine = { units, gifts, technique, level, seals, paint };
+  }
   delete g.ready;
+  delete g.stood;
 }
 function fight(room, g, s, score) {
   const r = s.round;
@@ -408,7 +453,10 @@ function fight(room, g, s, score) {
   }
   g.ready ??= s;
   const deadline = (room.deadlines[r] ??= Date.now() + formationLimit(r) + (r === 3 && room.late ? 60000 : 0));
-  const waiting = room.games.filter((q) => live(q) && q.ready?.round !== r);
+  const missing = () => room.games.filter((q) => live(q) && q.ready?.round !== r);
+  const { at } = startTime(room, r);
+  if (at && Date.now() >= at + prepare.grace) for (const q of missing()) standIn(q, r, room.season);
+  const waiting = missing();
   if (waiting.length && Date.now() < deadline)
     return { waiting: waiting.length, seconds: Math.ceil((deadline - Date.now()) / 1000) };
   for (const q of waiting) q.left = true;
@@ -431,6 +479,7 @@ function fight(room, g, s, score) {
         player,
         {
           seed: n,
+          time: result.time,
           rival: side ? a.ready : b.ready,
           reverse: !!side,
           won,
@@ -451,6 +500,10 @@ function fight(room, g, s, score) {
   }
   return g.result;
 }
+function verdict(room, g) {
+  g.got = g.last;
+  return { ...g.result, clock: roomClock(room, g) };
+}
 export function play(room, g, action, d, score) {
   expire(room);
   requireOk(g && g.key === d.key, '이미 끝난 게임이에요.', 409);
@@ -464,11 +517,15 @@ export function play(room, g, action, d, score) {
   const reward = action === 'sync' && int(round, 30, 1) && round % 6 === 0 &&
     room.shows[showKey(room, g, round)]?.cards.find(c => c.owner === g.key.slice(0, 10))?.receipt;
   const s = validate(d.state, g, reward);
-  if (action === 'fight' && s.round === g.last) return g.result;
+  if (action === 'fight' && s.round === g.last) return verdict(room, g);
   if (g.finished && s.round !== g.last) return { closed: true };
-  requireOk(!room.ranked || s.round === g.round || s.round === g.last, '라운드가 일치하지 않아요.', 409);
+  // While a late screen still shows one fight, the next one may already have been fought for it.
+  requireOk(!room.ranked || s.round === g.round || s.round === g.last || (s.round === g.last - 1 && g.got === s.round), '라운드가 일치하지 않아요.', 409);
   g.seen = Date.now();
-  if (action === 'fight') return fight(room, g, s, score);
+  if (action === 'fight') {
+    const result = fight(room, g, s, score);
+    return result === g.result ? verdict(room, g) : result;
+  }
   requireOk(action === 'sync');
   return sync(room, g, s, d);
 }
