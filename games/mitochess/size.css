@@ -2036,7 +2036,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #field .boss .unit{scale:1.32;transform-origin:50% 85%}
 #stage #field button.loot{position:absolute;z-index:45;translate:0 0;--w:clamp(38px,4.3cqw,78px);width:var(--w);height:var(--w);min-height:0;margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);opacity:1;filter:none;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #ffe5a0;background:radial-gradient(circle at 38% 30%,#7b6aa8,#2b2147 75%);color:#fff3cf;box-shadow:0 .25cqw .6cqw #0009;cursor:pointer;touch-action:manipulation;transform:none;clip-path:none}
 #stage #field button.loot .workIcon{font:normal calc(var(--w)*.55)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-#stage #field button.loot svg{width:66%;height:66%}
+#stage #field button.loot :is(svg,.kitIcon){width:66%;height:66%}
 #stage #field button.loot.paint{border:0;background:none;box-shadow:none}
 #stage #field button.loot.paint svg{width:62%;height:78%;filter:drop-shadow(0 2px 2px #000a)}
 #stage #field button.loot.work{border-color:#ffc94b;background:radial-gradient(circle at 38% 30%,#d8944f,#5a2c30 75%)}

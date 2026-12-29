@@ -1363,8 +1363,8 @@ function studioRail(){
 }
 // Two tools beside the items. Tongs take everything off one artist; a reforger rerolls one stored piece.
 const kits={
- tongs:{gear:sealTool+1,name:'집게',use:'장비를 뺄 화가',icon:'<svg class="kitIcon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="5" r="2.4"/><path d="M14 7C6 12 6 20 11 28l3.5-1.5M18 7c8 5 8 13 3 21l-3.5-1.5"/></svg>'},
- reforge:{gear:sealTool+2,name:'재조합기',use:'바꿀 재료나 완성 장비',icon:'<svg class="kitIcon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14A11.5 11.5 0 0 1 25.5 9.5M27 18A11.5 11.5 0 0 1 6.5 22.5M26 3v7h-7M6 29v-7h7"/><path d="m16 11 1.7 3.3L21 16l-3.3 1.7L16 21l-1.7-3.3L11 16l3.3-1.7Z" fill="currentColor" stroke="none"/></svg>'}
+ tongs:{gear:sealTool+1,name:'집게',use:'장비를 뺄 화가',icon:'<img class="kitIcon" alt="" draggable="false" src="sprites/tongs-v1.webp">'},
+ reforge:{gear:sealTool+2,name:'재조합기',use:'바꿀 재료나 완성 장비',icon:'<img class="kitIcon" alt="" draggable="false" src="sprites/reforge-v1.webp">'}
 };
 const kitChips=()=>Object.entries(kits).map(([key,{gear:id,name,use,icon}])=>{
  const n=quest[key],label=name+' '+n+'개 · '+(key==='tongs'?'한 화가의 장비를 모두 빼요':'보관함의 재료나 완성 장비 하나를 다른 것으로 바꿔요');
