@@ -14,11 +14,12 @@ const pool = poolTools(painters, unit, inspirationRounds, () => 1);
 // So does the monster break-in that ends the round before; it takes the same time for everyone.
 export const formationLimit = (round) =>
   90000 + (inspirationRounds.includes(round) ? 25000 : 0) + (Match.raidDue(round - 1) ? Match.raidTime : 0);
-// One clock for the whole room, so everyone's preparation ends together and nobody waits for a longer fight,
-// a slower choice or a slower device: the last player gets `last`, and the first one at least `first`.
-// Shortly after that, a formation that never arrived is taken from what the player last had on the board.
-// One slow choice holds the clock for `hold` at most.
-export const prepare = { last: 25000, first: 30000, grace: 2500, hold: 45000 };
+// One clock for the whole room. After the longest duel everyone walks home together, prepares for the same `time`
+// and starts the next fight together. Shortly after that, a formation that never arrived is taken from what
+// the player last had on the board. One slow choice holds the clock for `hold` at most.
+// The first two monsters are fought alone, so their preparation is short: `monster`, and `late` for a student who came late.
+// Otherwise whoever starts early waits for the others at round three.
+export const prepare = { time: 25000, monster: 20000, late: 15000, grace: 2500, hold: 45000 };
 const choosing = (round) => inspirationRounds.includes(round) || round % 6 === 0;
 function startTime(room, r) {
   const clocks = (room.clocks ??= {});
@@ -27,14 +28,13 @@ function startTime(room, r) {
   const here = room.games.filter((g) => !g.ai && live(g) && now - g.seen < 10000);
   const busy = here.filter((g) => g.free?.round !== r).length;
   const at = here.filter((g) => g.free?.round === r).map((g) => g.free.at);
-  // Late students may still be on the first monsters when the others reach round three.
-  const hold = prepare.hold + (r === 3 && room.late ? 30000 : 0);
-  if (!clocks[r] && at.length && (!busy || now > Math.min(...at) + hold))
-    clocks[r] = Math.max(Math.max(...at, busy ? now : 0) + prepare.last, Math.min(...at) + prepare.first);
+  if (!clocks[r] && at.length && (!busy || now > Math.min(...at) + prepare.hold))
+    clocks[r] = Math.max(...at, busy ? now : 0) + prepare.time;
   return { at: clocks[r], busy };
 }
 function roomClock(room, g) {
-  if (!room.ranked || g.round < 3 || !live(g)) return undefined;
+  if (!room.ranked || !live(g)) return undefined;
+  if (g.round < 3) return g.free && { round: g.round, ms: g.free.at + (g.late ? prepare.late : prepare.monster) - Date.now() };
   const { at, busy } = startTime(room, g.round);
   return at ? { round: g.round, ms: at - Date.now() } : { round: g.round, busy };
 }
@@ -200,7 +200,7 @@ export function roomSizes(n) {
 export function joinRoom(room, player) {
   if (!room.ranked || !(Date.now() - room.created < 60000) || room.games.length >= roomLimit) return false;
   if (room.games.some((g) => g.uid === player.uid || g.round > 2) || !room.games.some((g) => !g.ai && live(g))) return false;
-  room.games.push(newGame(player));
+  room.games.push({ ...newGame(player), late: true });
   room.late = true;
   return true;
 }
@@ -293,7 +293,7 @@ function exhibition(room, g, s, left, claim) {
       if (orderFor(k)) continue;
       if (t.turn !== k) {
         t.turn = k;
-        t.until = now + 15000;
+        t.until = now + 10000;
       }
       const c =
         now >= t.until || !active.has(k)
@@ -348,7 +348,7 @@ function exhibition(room, g, s, left, claim) {
   if (answers[key]) return phase('answered', start + 15000);
   return phase(now < start ? 'start' : 'question', start + 15000, { question, order });
 }
-function sync(room, g, s, { claim, order }) {
+function sync(room, g, s, { claim, order, done }) {
   const buying = Number.isInteger(claim);
   if (buying) {
     requireOk(card(claim) && int(order, 10000000, 1));
@@ -377,7 +377,11 @@ function sync(room, g, s, { claim, order }) {
   if (choosing(s.round) && g.round === s.round && g.free?.round !== s.round &&
     (s.round % 6 === 0 ? g.collected.includes(s.round) : s.gifts.length === inspirationRounds.indexOf(s.round) + 1))
     g.free = { round: s.round, at: Date.now() };
+  // After a break-in everyone leaves together, as soon as the last one has picked up the prizes.
+  if (done && done === g.last) g.done = done;
   const reply = { peers, ok: true, clock: roomClock(room, g) };
+  if (g.done && g.done === g.last)
+    reply.together = room.games.every((q) => q.ai || !live(q) || Date.now() - q.seen > 10000 || q.done === g.last || q.last !== g.last);
   if (s.round % 6 === 0 && s.life && !s.ended) reply.exhibition = exhibition(room, g, s, left, claim);
   if (buying) {
     reply.ok = left[claim] > 0 && !!s.life && !s.ended && s.reserved == null;
@@ -392,7 +396,8 @@ function sync(room, g, s, { claim, order }) {
   g.state = s;
   return reply;
 }
-function finish(g, r, result) {
+// `longest` is the longest duel in the room: everyone stays until it is over.
+function finish(g, r, result, longest = result.time) {
   Object.assign(g, {
     last: r,
     result,
@@ -402,7 +407,8 @@ function finish(g, r, result) {
     finished: result.ended,
   });
   // An inspiration or an exhibition comes before preparation; sync() notes when that choice is made.
-  if (!choosing(r + 1)) g.free = { round: r + 1, at: Date.now() + Match.fightTime(result.time, Match.raidDue(r)) };
+  g.back = Date.now() + Match.fightTime(longest);
+  if (!choosing(r + 1)) g.free = { round: r + 1, at: g.back };
   if (g.stood) {
     const { units, gifts, technique, level, seals, paint } = g.ready;
     result.mine = { units, gifts, technique, level, seals, paint };
@@ -492,17 +498,19 @@ function fight(room, g, s, score) {
     }
   }
   const over = outcomes.filter(([, v]) => v.life > 0).length < 2;
+  // Nobody waits for a duel whose players are all out.
+  const longest = Math.max(...outcomes.map(([q, v]) => (q.ai || v.ended ? 0 : v.time)));
   for (const [q, v] of outcomes) {
     if (over) v.ended = true;
     if (!q.ai) score(q.uid, q.key, r, +v.won, q.ready.level);
-    finish(q, r, v);
+    finish(q, r, v, longest);
     if (q.ai && live(q)) growAI(room, q, r + 1);
   }
   return g.result;
 }
 function verdict(room, g) {
   g.got = g.last;
-  return { ...g.result, clock: roomClock(room, g) };
+  return { ...g.result, back: g.back - Date.now(), clock: roomClock(room, g) };
 }
 export function play(room, g, action, d, score) {
   expire(room);

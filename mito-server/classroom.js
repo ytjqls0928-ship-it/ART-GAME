@@ -554,6 +554,7 @@ export class MitoSchool extends DurableObject {
       if (ranked && game?.entering && !game.left && now - game.seen < 60000) {
         game.entering = false;
         game.seen = now;
+        if (game.free) game.free.at = now; // The first preparation starts when the board opens.
         this.saveRoom(s.room, current);
         return { key: game.key, first: game.first, season: current.season, draftSeed: current.draftSeed, ghostAI: current.games.some(q => q.ai) };
       }

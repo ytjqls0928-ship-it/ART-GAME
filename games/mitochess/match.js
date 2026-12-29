@@ -29,13 +29,16 @@ const Match=(()=>{
  // Entrance, fight and pick-up together. The same length for everyone; the server allows this much extra time.
  const raidTime=14000,raidIntro=1200,raidTicks=180;
  // A long fight speeds up on screen, so the rest of the room is not kept waiting. The outcome is untouched.
- // Set rate to 1 to play every fight at its normal speed.
- const hurry={after:12000,rate:2};
- const gameTime=ms=>ms<=hurry.after?ms:hurry.after+(ms-hurry.after)*hurry.rate;
- const screenTime=ms=>ms<=hurry.after?ms:hurry.after+(ms-hurry.after)/hurry.rate;
- // From the server's verdict to the next preparation: arrival, the fight, cheering, the walk home, a break-in.
+ // Even the longest one, a minute of blows, ends within thirty seconds. Set every rate to 1 for normal speed.
+ // Each step: [seconds on screen where it starts, speed from there on].
+ const hurry=[[0,1],[12,2],[24,4]];
+ const steps=hurry.map(([at,rate],i)=>({at:at*1000,rate,game:1000*hurry.slice(0,i).reduce((sum,[t,r],k)=>sum+(hurry[k+1][0]-t)*r,0)}));
+ const stepAt=(key,ms)=>steps.filter(s=>ms>=s[key]).pop()||steps[0];
+ const gameTime=ms=>{const s=stepAt('at',ms);return s.game+(ms-s.at)*s.rate};
+ const screenTime=ms=>{const s=stepAt('game',ms);return s.at+(ms-s.game)/s.rate};
+ // From the server's verdict to the walk home and back: arrival, the fight, cheering, the return. A break-in comes after it.
  const stageTime=3800;
- const fightTime=(ms,raid)=>stageTime+screenTime(ms)+(raid?raidTime:0);
+ const fightTime=ms=>stageTime+screenTime(ms);
  function raid(r){
   const {pack}=raids[Math.ceil(r/6)-1],units=Array(37).fill(null);
   pack.forEach(([slot,hp,atk],i)=>{units[slot]={monster:true,hp,atk,boss:i===0&&r>6}});

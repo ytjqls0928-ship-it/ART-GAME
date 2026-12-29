@@ -133,7 +133,7 @@ function sync(exit=false,claim=null,commit=null){
   if(link.solo){if(commit&&!owner.ended)commit(stock()[claim]>0);return}
   const state=exit?null:{...owner,paint,round,seat:session.slice(0,10)};
   const order=Number.isInteger(claim)?++link.order:undefined;
-  const body=JSON.stringify({key:session,state,claim,order});
+  const body=JSON.stringify({key:session,state,claim,order,done:link.done});
   let data;
   try{
    data=await postPractice(body,exit)
@@ -145,7 +145,7 @@ function sync(exit=false,claim=null,commit=null){
   }
   if(exit||!active())return;
   if(data.closed){if(!me.ended&&!battle&&!link.starting)endRun('랭크게임 종료',round-1);return}
-  link.connected=true;heed(data.clock);
+  link.connected=true;heed(data.clock);link.together=!!data.together;
   const next=data.peers;
   const changed=JSON.stringify(next)!==JSON.stringify(peers);
   const departed=peers.filter(p=>living(p)&&next.some(q=>q.seat===p.seat&&!living(q))).length;
@@ -1836,7 +1836,7 @@ async function startBattle(automatic){
     if(left>2&&!told){told=true;say('배치 확정 · '+verdict.waiting+'명 준비 중')}
     await new Promise(resolve=>setTimeout(resolve,400))
    }while(!board.hidden&&current===channel);
-   heed(verdict.clock);
+   heed(verdict.clock);verdict.home=performance.now()+(verdict.back||0);
    if(verdict.rival)rival=verdict.rival
   }
   if(current!==channel||board.hidden)return;
@@ -2237,14 +2237,30 @@ function arrive(guests){
 // After the last blow: the survivors cheer, then everyone goes home before the next round is set up.
 const cheerTime=1500,returnTime=700;
 function curtainCall(state,title,layout,mine){
- const end=()=>{if(state===battle)finish(title)};
- if(simpleEffects.checked||reducedMotion.matches)return end();
+ const calm=simpleEffects.checked||reducedMotion.matches;
+ const end=()=>{if(state===battle)finish(title)},home=()=>{if(state===battle)calm?end():walkHome(state,layout,mine,end)};
+ if(calm)return awaitRoom(state,title,home);
  const won=title.includes('승리'),lost=title.includes('패배');
  $('#field').classList.add('curtain');
  const winners=state.fighters.filter(u=>u.hp>0&&(u.side===mine?won:lost));
  cheer(winners);
  if(won)sfx('cheer');
- setTimeout(()=>{if(state===battle)walkHome(state,layout,mine,end)},winners.length?cheerTime:250)
+ setTimeout(()=>awaitRoom(state,title,home),winners.length?cheerTime:250)
+}
+// In a ranked room everybody walks home together, once the longest duel is over. The shop stays open meanwhile.
+function awaitRoom(state,title,home){
+ const at=(state.verdict?.home||0)-returnTime-60,from=performance.now();
+ if(state.rival.monster||state.verdict?.ended||at-from<250)return home();
+ say(title.replace('랭크게임 ','')+'! 다른 결투가 끝나면 함께 돌아가요');
+ clearInterval(state.timer);
+ state.timer=setInterval(()=>{
+  const left=at-performance.now();
+  if(left<=0){clearInterval(state.timer);prepClock.hidden=true;return home()}
+  prepClock.hidden=false;prepClock.dataset.tone='jade';
+  prepClock.style.setProperty('--left-time',left/(at-from));
+  const text='다른 결투 진행 중 · '+Math.ceil(left/1000)+'초';
+  if(prepClock.lastChild.textContent!==text)prepClock.lastChild.textContent=text
+ },100)
 }
 function cheer(winners){
  winners.forEach((u,i)=>{
@@ -2385,9 +2401,14 @@ function endRaid(state,cleared,layout,mine){
  }
  const still=simpleEffects.checked||reducedMotion.matches,close=raid.start+Match.raidTime-(still?0:returnTime+60),rested=performance.now()+cheerTime;
  state.timer=setInterval(()=>{
-  const left=close-performance.now(),waiting=raid.loot.some(d=>!d.got);
-  // Practice has nobody to wait for, so it moves on once everything is picked up.
-  if(left>0&&(waiting||raid.from.verdict||performance.now()<rested))return void raidBanner(cleared?'먹물 괴물을 물리쳤어요!':'괴물이 달아났어요',(waiting?'보상을 눌러 주워요 · ':'다음 라운드까지 ')+Math.ceil(left/1000)+'초'+(cleared?'':' · 보상 일부를 놓쳤어요'));
+  // Move on once everything is picked up; in a ranked room, once everybody has. One idle student must not
+  // hold the room, so there the prizes left on the floor come by themselves after a few seconds.
+  const ranked=!!raid.from.verdict,now=performance.now(),left=close-now,pick=ranked?Math.min(left,rested+2500-now):left;
+  if(pick<=0)raid.loot.forEach(d=>pickLoot(d));
+  const waiting=raid.loot.some(d=>!d.got);
+  if(!waiting)channel.done=round;
+  const others=ranked&&!(channel.done===round&&channel.together);
+  if(left>0&&(waiting||others||now<rested))return void raidBanner(cleared?'먹물 괴물을 물리쳤어요!':'괴물이 달아났어요',(waiting?'보상을 눌러 주워요 · ':others?'모두 끝나면 다음 라운드 · ':'다음 라운드까지 ')+Math.ceil((waiting?pick:left)/1000)+'초'+(cleared?'':' · 보상 일부를 놓쳤어요'));
   clearInterval(state.timer);
   raid.loot.forEach(d=>pickLoot(d));
   const end=()=>{if(state===battle)finish('난입 종료')};
