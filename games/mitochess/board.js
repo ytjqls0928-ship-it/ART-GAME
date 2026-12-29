@@ -531,6 +531,8 @@ function example(i){
  page('<small>8인 편성 예시 · 모두 1성 기준</small><h2>'+name+'</h2><h4>미술사 이야기</h4><p>'+story.learn+'</p><p>🔍 '+story.look+'</p><h4>운영 방법</h4><p>'+desc+'</p>'+(i>=3?badge(name,g)+'<p>'+effects[name][2]+'</p>'+partners(name):'')+'<h4>활성 조합</h4>'+tags.map(t=>t+' '+measure(t,count(g,t))).join('　')+'<h4>추천 미술가</h4>'+cards(ids)+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
 }
 // Where this round sits in the stage, and when the monsters come.
+// The break-in mark of the stage tracker. The banner over the board shows the monster itself.
+const raidMark='<svg class="raidMark" viewBox="0 0 80 72" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41ZM19 33Q29 55 34 39ZM61 33Q51 55 46 39Z"/></svg>';
 const roadIcons={
  monster:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 5C24 5 27 12 27 18V27L23 24L19.5 27L16 24L12.5 27L9 24L5 27V18C5 12 8 5 16 5ZM12 13A2.3 2.7 0 1 0 12 18.4A2.3 2.7 0 1 0 12 13ZM20 13A2.3 2.7 0 1 0 20 18.4A2.3 2.7 0 1 0 20 13Z"/></svg>',
  duel:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 5 22 21M26 5 10 21M17 24l7-7M15 24l-7-7M22 22l5 5M10 22l-5 5"/></svg>',
