@@ -1,9 +1,9 @@
 // Music and effects. Everything here was synthesised for this game by mito-server/tools/score.py and effects.py.
 // The game never waits for sound: board.js calls Sound.play(name) and any failure stays silent.
 window.Sound=(()=>{
- const files={music:'sound/music-v1.mp3',effects:'sound/fx-v1.mp3'};
+ const files={music:'sound/music-v1.mp3',effects:'sound/fx-v2.mp3'};
  // Start and length of each effect inside the single effects file, in seconds.
- const clips={arrive:[.15,2.3],step:[2.6,.2],place:[2.95,.42],kill:[3.5,1.5],star2:[5.15,1.6],star3:[6.9,3],xp:[10.05,.8],roll:[11,.62],cheer:[11.75,1.7],unlock:[13.6,2.4]};
+ const clips={arrive:[.15,2.3],step:[2.6,.2],place:[2.95,.42],kill:[3.5,1.5],star2:[5.15,1.6],star3:[6.9,1.55],xp:[8.6,.8],roll:[9.55,.62],cheer:[10.3,1.7],unlock:[12.15,1.35]};
  const gain={arrive:.9,step:.3,place:.7,kill:.75,star2:.8,star3:.95,xp:.75,roll:.7,cheer:.75,unlock:.8};
  const apart={step:.1,kill:.07}; // Shortest pause between two of the same effect.
  const loop={from:.1,length:80}; // The file repeats its edges, so any point works as the joint.

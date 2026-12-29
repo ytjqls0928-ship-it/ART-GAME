@@ -39,14 +39,17 @@ hzm=lambda m:440*2**((m-69)/12)
 x=np.zeros(int(1.6*SR))
 for i,m in enumerate((74,78,81)):add(x,.1*i,ring(hzm(m),1.2,soft),.6+.1*i);add(x,.1*i,ring(hzm(m+12),.9,bell),.16)
 add(x,0,sweep(.5,900,6000,lambda p:np.sin(np.pi*p)**2),.1);add(x,0,drum(.7,70,80,8,1),.75);add(x,.12,shimmer(.8,.09));C['star2']=(room(x,1,.35,7000),.8)
-x=np.zeros(int(3*SR))
-for i,m in enumerate((62,66,69,74,78,81,86)):add(x,.075*i,ring(hzm(m),2.2,soft),.5);add(x,.075*i,ring(hzm(m+12),1.4,bell),.12)
-u=T(2.3)
-for m in(50,57,62,66,69,74):
-    f=hzm(m);add(x,.55,sum(np.sin(2*np.pi*f*k*u*(1+c)+k*c*900)/k**1.3*np.exp(-k*f/2600) for k in range(1,14) for c in(-.002,.0021))*np.minimum(1,u/.05)*np.exp(-u*1.7),.17)
-add(x,.55,drum(1.3,55,90,3.6,1.4),.85)
-for i in range(14):add(x,.6+.09*i+rng.random()*.03,ring(hzm(rng.choice([86,90,93,98,102])),.7,[(1,1,7),(2.7,.3,12)]),.1*(1-i/18))
-C['star3']=(room(x,1.8,.42,7000),.92)
+# Three stars: a spray of glints, then one heavy blow with a long rumble and light rising out of it.
+# The two brightest sounds have their own random stream, so changing them leaves every other clip as it was.
+glint=lambda f,d=.09,q=30:ring(f,d,[(1,1,q),(1.002,.35,q*1.2),(2.01,.08,q*2)],.003)
+shared,rng=rng,np.random.default_rng(31)
+x=np.zeros(int(1.55*SR))
+for t,f,g in((0,4699,.8),(.03,7902,.25),(.05,5920,.4),(.062,7040,.7),(.075,3520,.35),(.088,4699,.5),(.1,5274,.35)):add(x,t,glint(f,.12,24),g*.8)
+add(x,.115,drum(1.2,46,120,9,2.6),.95);n=int(1.1*SR);p=np.linspace(0,1,n);r=lp(noise(n),330,3);add(x,.115,r/abs(r).max()*(1-p)**2.8*np.minimum(1,p*60)*(.85+.15*np.sin(2*np.pi*9*p)),1.25)
+add(x,.112,hp(lp(noise(int(.3*SR)),11000),900)*np.exp(-T(.3)*17),.36)
+for i,f in enumerate((5920,7040,7902,9397,10548)):add(x,.3+.045*i,glint(f,.75,6),.1)
+add(x,.12,ring(587,1.2,soft),.16);add(x,.12,ring(880,1.2,soft),.12);add(x,.25,shimmer(.9,.1));C['star3']=(room(x,1.2,.32,6500),.95)
+shared.bit_generator.advance(164261);rng=shared
 # Experience: a warm rising glow. Reroll: cards flicking past, then a coin.
 x=np.zeros(int(.8*SR));u=T(.42);x[:len(u)]+=.4*np.sin(2*np.pi*np.cumsum(330*2**(u/.42*1.0))/SR)*np.sin(np.pi*u/.42)**2;
 for i,m in enumerate((69,76,81)):add(x,.07*i,ring(hzm(m),.6,[(1,1,7),(2,.35,10),(3,.15,14)]),.5)
@@ -62,10 +65,13 @@ for t,d,ms,g in((0,.16,(62,69,74),.6),(.17,.16,(62,69,74),.6),(.34,1.2,(66,69,74
         f=hzm(m);add(x,t,sum(np.sin(2*np.pi*f*k*u*(1+c)+k)/k**1.05*np.exp(-k*f/2300*(1+1.5*np.exp(-u[0]*9))) for k in range(1,14) for c in(-.0018,.0018))*np.minimum(1,u/.018)*np.exp(-np.maximum(0,u-d*.55)*6),g*.2)
     add(x,t,drum(.5,72,85,8,1.3),.55)
 add(x,.34,shimmer(1,.08));C['cheer']=(room(x,1.2,.32,6000),.8)
-# An artist is unlocked: a slow glassy bloom that opens upward.
-x=np.zeros(int(2.4*SR));add(x,0,sweep(.7,300,5200,lambda p:p**1.6*(1-np.clip((p-.9)/.1,0,1))),.22);add(x,.55,drum(1.1,50,95,4,1.2),.8)
-for i,m in enumerate((62,69,74,76,81,86)):add(x,.5+.05*i,ring(hzm(m),1.9,soft),.5);add(x,.5+.05*i,ring(hzm(m+12),1.5,bell),.12)
-add(x,.55,shimmer(1.3,.12));C['unlock']=(room(x,1.7,.4,7500),.88)
+# An artist is unlocked: quick glints scatter over a soft low breath and settle into one clear high interval.
+rng=np.random.default_rng(32);x=np.zeros(int(1.35*SR))
+for t,fs,g in((0,(3520,9397),.75),(.022,(4699,),.8),(.052,(7902,9397),.75),(.085,(7040,5920),.85),(.118,(7040,),.7),(.145,(5274,5920),.8),(.185,(10548,7902),.5),(.2,(5920,4699),.45)):
+    for f in fs:add(x,t,glint(f,.12,26),g*.5)
+for f,g in((7040,.36),(9397,.26),(3520,.1),(1760,.07)):add(x,.262,glint(f,1,6.5),g)
+n=int(.42*SR);r=lp(noise(n),420,2);add(x,0,r/abs(r).max()*np.sin(np.pi*np.linspace(0,1,n)**.45)**1.5,.55)
+add(x,0,ring(1175,.5,[(1,1,9),(1.5,.6,11)]),.14);add(x,.02,shimmer(.6,.05));C['unlock']=(room(x,.9,.26,9500),.85)
 full=[];at={};pos=.15
 for k,(x,g) in C.items():
     n=len(x);x=x*g/abs(x).max();f=int(.06*SR) if n>SR*.5 else int(.02*SR);x[-f:]*=np.linspace(1,0,f)

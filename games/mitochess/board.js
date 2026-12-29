@@ -2500,7 +2500,8 @@ function move(i){
  let returned=false;
  for(const j of [selected,i])if(copy[j]&&(j>=28||copy[j].temporary==='open'))delete copy[j].temporary;
  for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
- if(selected!==i)sfx('place');me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
+ // Tidying the bench is silent; setting a piece on the board is not.
+ if(selected!==i&&Math.min(selected,i)<28)sfx('place');me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
 }
 // Dragging is a second way to call move(). Tapping a piece and then a tile still works.
 let carry=null,ignoreClick=0;
