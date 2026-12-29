@@ -1009,13 +1009,13 @@ function shopPool(tier,left){
 function inventoryPage(){
  const left=stock(),row=odds[me.level-1];
  const groups=pools.map((ids,t)=>{
-  const share=shares(shopPool(t,left),left,me.level);
+  const share=shares(shopPool(t,left),left);
   return '<h4>'+ (t+1)+'포인트 · 미술가당 '+stockRules.limits[t]+'장</h4>'+ids.map(id=>{
    const chance=row[t]*(share.get(id)||0);
    return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)||chance?chance.toFixed(2)+'%':'잠김')+'</em></button>'
   }).join('')
  }).join('');
- page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / '+players().length+'</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 바로 상점으로 돌아가요. 확률은 상점 한 칸 기준이에요. 카드가 남아 있는 같은 코스트 화가는 모두 같은 확률로 나와요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
+ page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / '+players().length+'</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 바로 상점으로 돌아가요. 확률은 상점 한 칸 기준이에요. 같은 코스트에서는 모든 사조가 같은 확률로 나오고, 한 사조에 화가가 여럿이면 그 안에서 똑같이 나눠요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
 }
 function unlockStatus(id){
  if(!availableCard(id))return '🔒';
@@ -1037,7 +1037,7 @@ function patron(g){
  if(r<.45){const n=(r<.3?3:5)+bonus*2;paint+=n;text='물감 +'+n}
  else if(r<.70){
   const left=stock(),pool=pools[bonus+Math.floor(Math.random()*2)].filter(availableCard);
-  const id=drawArtist(pool,left,me.level);
+  const id=drawArtist(pool,left);
   if(id==null){paint+=2;text='물감 +2'}
   else{
    text='카드 선물 추첨';
@@ -1072,7 +1072,7 @@ function showOdds(){
  page('<small>Lv. '+me.level+'</small><h2>상점 등장 확률</h2>'+
   '<table class="odds" aria-label="코스트별 상점 등장 확률"><thead><tr>'+header+'</tr></thead>'+
   '<tbody>'+rows+'</tbody></table>'+
-  '<p>상점 한 칸 기준이에요. 1~3레벨은 같은 코스트에서 사조별로 기회를 고르게 나눠요. 4레벨부터는 같은 코스트의 화가가 모두 같은 확률로 나와요. 이 표는 레벨에 따라서만 달라지고, 남은 카드 수나 다른 참가자 때문에 바뀌지 않아요. 해금한 화가가 모두 팔린 코스트에서는 아직 잠긴 화가가 대신 나와요. 해금 보장 카드는 별도예요.</p>'+
+  '<p>상점 한 칸 기준이에요. 같은 코스트에서는 모든 사조가 같은 확률로 나와요. 이 표는 레벨에 따라서만 달라지고, 남은 카드 수나 다른 참가자 때문에 바뀌지 않아요. 해금한 화가가 모두 팔린 코스트에서는 아직 잠긴 화가가 대신 나와요. 해금 보장 카드는 별도예요.</p>'+
   '<footer><button data-stock>공동 카드 재고</button><button data-close>닫기</button></footer>')
 }
 function roll(nextRound=false){
@@ -1088,7 +1088,7 @@ function roll(nextRound=false){
   if(id==null){
    let n=Math.random()*100;
    const tier=odds[me.level-1].findIndex(w=>(n-=w)<0);
-   id=drawArtist(shopPool(tier,left),left,me.level);
+   id=drawArtist(shopPool(tier,left),left);
    if(id==null)return null
   }
   left[id]--;return id
@@ -2702,7 +2702,7 @@ function replaceSold(i){
  const left=stock(),id=shop[i];
  if(id==null)return;
  left[id]=0;
- const alt=drawArtist(shopPool(cost(id)-1,left),left,me.level);
+ const alt=drawArtist(shopPool(cost(id)-1,left),left);
  if(alt==null)return say('이 등급의 카드가 모두 소진됐어요. 물감은 그대로예요.');
  shop[i]=alt;
  draw('마지막 장이 팔려 같은 등급 카드로 교체했어요. 물감은 그대로예요.')
@@ -2753,7 +2753,7 @@ function receive(id,purchase=null){
   const left=stock();
   shop.forEach((k,i)=>{
    if(k!==id||purchase?.shop===shop&&purchase.i===i)return;
-   const next=drawArtist(shopPool(cost(id)-1,left),left,me.level);
+   const next=drawArtist(shopPool(cost(id)-1,left),left);
    shop[i]=next??null;
    if(next!=null)left[next]--;
   })

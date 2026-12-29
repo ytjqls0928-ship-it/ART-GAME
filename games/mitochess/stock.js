@@ -25,16 +25,17 @@ function availableStock(group){
  painters.forEach((p,id)=>{if(p.retired)left[id]=0});
  return left
 }
-// Everyone who can appear in a tier has the same chance, however many copies are left. Levels 1-3 share it by school.
-function shares(ids,left,level){
+// Every movement in a tier has the same chance, however many artists it has or copies are left (the teacher's rule).
+// Artists of one movement and tier split that chance evenly.
+function shares(ids,left){
  const open=ids.filter(id=>left[id]>0),sizes={},school=id=>painters[id].tags[0];
  for(const id of open)sizes[school(id)]=(sizes[school(id)]||0)+1;
- const raw=open.map(id=>level<=3?1/sizes[school(id)]:1),total=raw.reduce((a,b)=>a+b,0);
+ const raw=open.map(id=>1/sizes[school(id)]),total=raw.reduce((a,b)=>a+b,0);
  return new Map(open.map((id,i)=>[id,raw[i]/total]))
 }
 // Undefined only when no copy is left at all.
-function drawArtist(ids,left,level,random=Math.random){
- const all=[...shares(ids,left,level)];
+function drawArtist(ids,left,random=Math.random){
+ const all=[...shares(ids,left)];
  let n=random();
  return (all.find(([,w])=>(n-=w)<0)??all.at(-1))?.[0]
 }
