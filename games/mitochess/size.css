@@ -2114,6 +2114,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){
  :root #stage #tools{--need:6;--wide:3.45cqw;--head:2.3cqw;width:14.9cqw}
  #stage .itemGrid.many{--wide:2.3cqw;--rows:max(6,var(--third));grid-template-columns:repeat(3,var(--cell))}
+ #stage .itemGrid>i:nth-child(n+13){display:none} /* six rows, so the player's own panel below stays free */
  :root #stage #tools>div:first-child{margin-top:min(2.35cqw,5.1dvh)}
  :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.08cqw;min-height:2.2cqw;flex-basis:2.3cqw}
  :root #stage #tools .traitRow span{display:none}
