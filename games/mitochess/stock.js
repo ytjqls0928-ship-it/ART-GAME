@@ -1,6 +1,6 @@
 function poolTools(painters,unit,choices,getRound){
 // Each limit is per artist. The practice server reads the same table.
-const stockRules={"limits":[48,30,21,15,10],"decks":[[9,15,8,11,20,16,7,6],[16,2,21,20,22,23,0,1],[16,15,19,12,20,18,7,6]]};
+const stockRules={"limits":[48,30,21,10,10],"decks":[[9,15,8,11,20,16,7,6],[16,2,21,20,22,23,0,1],[16,15,19,12,20,18,7,6]]};
 // One row per player level. Columns are 1 through 5 paint per card.
 // The table is a promise: stock, unlocks and other players never change it (the teacher's rule).
 const odds=[
@@ -8,12 +8,12 @@ const odds=[
  [100, 0, 0, 0, 0],
  [ 75,25, 0, 0, 0],
  [ 55,30,15, 0, 0],
- [ 45,33,20, 2, 0],
- [ 30,40,25, 5, 0],
- [ 16,30,43,10, 1],
- [ 16,21,32,29, 2],
- [ 14,22,30,30, 4],
- [ 10,16,28,38, 8]
+ [ 45,33,21, 1, 0],
+ [ 31,40,26, 3, 0],
+ [ 19,33,42, 5, 1],
+ [ 20,29,38,10, 3],
+ [ 16,26,36,14, 8],
+ [ 11,20,33,20,16]
 ];
 function copies(u){return 3**(u.star-1)}
 function availableStock(group){

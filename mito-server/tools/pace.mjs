@@ -38,7 +38,7 @@ async function student(room,g,i){
     v=await sync(c)}}
   await sync();
   const own=now+30000,from=now;me.level=Math.min(9,1+Math.floor(round/2.6));
-  for(let k=0;k<3;k++){const have=me.units.filter(Boolean),id=have.length>=me.level?have[R(have.length)].id:R(60);if(A.painters[id].retired||A.painters[id].c>1+round/4)continue;
+  for(let k=0;k<3;k++){const have=me.units.filter(Boolean),id=have.length>=me.level?have[R(have.length)].id:R(A.painters.length);if(A.painters[id].retired||A.painters[id].c>1+round/4)continue;
    if(!(await sync(id,++order)).ok)continue;let q=A.unit(id);for(;;){const same=me.units.flatMap((u,j)=>u&&u.id===id&&u.star===q.star&&q.star<3?[j]:[]);if(same.length<2)break;same.slice(0,2).forEach(j=>me.units[j]=null);q={...q,star:q.star+1}}
    const on=me.units.slice(0,28).filter(Boolean).length,to=on<me.level?[...Array(28).keys()].map(j=>(j*11+3)%28).find(j=>!me.units[j]):me.units.indexOf(null,28);if(to>=0)me.units[to]=q}
   // Keep arranging until the clock runs out: the room's clock if there is one, else thirty seconds of one's own.

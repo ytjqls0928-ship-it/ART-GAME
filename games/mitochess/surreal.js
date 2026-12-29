@@ -47,7 +47,7 @@ const Dream=(()=>{
   return {round,offers}
  }
  // Keep locked artists out of the communal exhibition, even if one player has unlocked one.
- const exclusions=[24,6,27,28,29,30,42,47,51];
+ const exclusions=[24,6,27,28,29,30,42,47,51,3];
  // Special-round question bank. The three choices are shuffled for each game.
  // Each row contains the question, the correct answer and two alternatives.
  const questions=[

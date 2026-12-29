@@ -17,7 +17,7 @@ const extra=async(p,w,errs)=>{
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  // Tuned artists: the cards show the live numbers.
- for(const [id,t] of [[3,'공격력 160% 피해'],[28,'최대 체력의 25%만큼 보호막'],[46,'최대 30%까지']]){
+ for(const [id,t] of [[3,'공격력 135% 피해'],[63,'주는 피해가 25% 줄어요'],[64,'최대 체력의 15%만큼 보호막'],[65,'마나를 15 잃어요'],[66,'공격 속도가 40% 빨라져요'],[73,'마나를 10 잃어요'],[74,'공격력의 200%'],[48,'800'],[49,'600'],[28,'최대 체력의 25%만큼 보호막'],[46,'최대 30%까지']]){
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }
@@ -28,6 +28,18 @@ const extra=async(p,w,errs)=>{
   if(n===8)await p.screenshot({path:out+'/fauve_'+w+'.png'});
   await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  }
+ // The redesign: the Dada deck, the unlock rule for Van Gogh, two founders for one seal, and the new sub synergy.
+ {const r=await p.evaluate(()=>{const d=()=>[...document.querySelectorAll('dialog[open]')].pop(),out=[],see=(what,...words)=>{const t=d().innerText;for(const x of words)if(!t.includes(x))out.push(what+' '+x);if(/undefined|NaN|null/.test(t))out.push(what+' 빈 값');if(d().scrollWidth>d().clientWidth+1)out.push(what+' 넘침')};
+   const A=Atelier;for(const [name,ids] of A.builds){document.querySelector('#library').click();const at=[...d().querySelectorAll('button')].find(b=>b.innerText.includes(name)&&(b.dataset.build!=null||b.dataset.style));if(!at){out.push('덱 없음 '+name);d().close();continue}at.click();[...d().querySelectorAll('[data-size]')].pop()?.click();see('덱 '+name,...ids.map(i=>A.names[i]));d().close()}
+   const m=__t.me();m.level=9;m.units.fill(null);[4,5,70,71,72,73,74,76].forEach((id,i)=>m.units[7+i]={id,star:id===4?2:1,gear:-1,items:[]});__t.unlock();__t.draw();
+   if(!__t.q().open.has(3))out.push('고흐 해금');if(m.seals!==1)out.push('징표 '+m.seals);
+   // The item column, with the seal button below it, never covers the player's own panel.
+   const low=Math.max(...[...document.querySelectorAll('.itemGrid>*,#tools .token')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect().bottom)),home=document.querySelector('#homePlayer').getBoundingClientRect();if(low>home.top)out.push('아이템 칸이 내 정보를 가림 '+Math.round(low-home.top));
+   const row=t=>[...document.querySelectorAll('.traitRow')].find(r=>r.querySelector('b').textContent===t);
+   for(const [t,g] of [['다다이즘','은'],['콜라주',null],['후기인상주의','동']]){const x=row(t);if(!x||g&&x.dataset.rank!==g){out.push(t+' 줄 '+x?.dataset.rank);continue}x.click();see(t,...(t==='다다이즘'?['소음시','레디메이드']:t==='콜라주'?['포토몽타주']:['징표']));d().close()}
+   return out});
+  errs.push(...r);await p.evaluate(()=>[...document.querySelectorAll('.traitRow')].find(r=>r.querySelector('b').textContent==='다다이즘').click());await p.waitForTimeout(150);await p.screenshot({path:out+'/dada_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
+  await p.screenshot({path:out+'/redesign_'+w+'.png'});await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());__t.me().units.fill(null)});await p.waitForTimeout(2600)}
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);

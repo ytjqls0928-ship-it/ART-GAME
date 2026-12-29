@@ -3,7 +3,14 @@ const Combat=(()=>{
  // Boucher watches over the ally with the highest attack, healers aside.
  const patron={id:22,mana:10,below:.7,shield:.15};
  // Personal skill strengths: Van Gogh's area damage, Cassatt's shield.
- const gogh={id:3,power:1.6},cassatt={id:28,shield:.25};
+ const gogh={id:3,power:1.35},cassatt={id:28,shield:.25};
+ // Houdon's gaze weakens the enemy he hits. Constable's clouds shield the two weakest allies.
+ // Falconet hushes the enemies next to him. Hals paints faster after a skill.
+ // Hausmann's sound poem drains mana. Heartfield's photo tears the shield off first.
+ const houdon={id:63,power:1.6,weaken:.25,time:3000},constable={id:64,shield:.15,allies:2};
+ const falconet={id:65,mana:15},hals={id:66,power:1.8,haste:.4,time:3000};
+ const hausmann={id:73,mana:10},heartfield={id:74,power:2};
+ const drain=(u,n)=>{u.mana=Math.max(0,u.mana-n)};
  const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
  function favorite(allies){
   const group=allies.filter(u=>u.role!=='수호요정'&&!u.illusion);
@@ -65,7 +72,7 @@ const Combat=(()=>{
   for(const u of units){
    const [range,step,speed,cap]=roles[u.role];
    Object.assign(u,{range,step,period:1000/speed,cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
-    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,evaded:false,double:false})
+    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,briskUntil:0,evaded:false,double:false})
    u.equip??={};
    if(u.equip.cathedral)u.shield+=Math.round(u.max*u.equip.cathedral);
    u.recovery=1;u.saved=false;u.casting=false;
@@ -81,6 +88,7 @@ const Combat=(()=>{
    b.struck=true;
    const res=b.res*(time<b.fracturedUntil?1-b.weakness:1)*(a.id===18 ? .5 : 1-(a.pierce||0));
    const tempo=paceAt(size,time);
+   if(time<a.weakUntil){amount*=1-houdon.weaken;piercing*=1-houdon.weaken}
    piercing*=tempo;
    amount*=tempo*(1+(a.passion||0)*Math.min(1,2*(1-a.hp/a.max)));
    // Skills and basic hits keep separate resistances. True damage bypasses both.
@@ -129,7 +137,7 @@ const Combat=(()=>{
    if(a.role==='탱커')return a.max*.25;
    if(a.role==='수호요정')return a.atk*1.8;
    if(a.role==='마법사')return a.atk*(a.id===gogh.id?gogh.power:1.35);
-   return a.atk*(a.shotPower||(a.role==='전사'?1.6:1.8))
+   return a.atk*(a.shotPower||(a.id===heartfield.id?heartfield.power:a.role==='전사'?1.6:1.8))
   }
   // A print is a single effect. Never recast the skill or copy its area.
   function imprint(a,original,friends,foes){
@@ -155,6 +163,7 @@ const Combat=(()=>{
    a.mana=0;
    if(a.role==='탱커'){
     a.shield=Math.max(a.shield,skillPower(a));
+    if(a.id===falconet.id)for(const t of foes)if(distance(a.pos,t.pos)===1)drain(t,falconet.mana);
     if(a.tank?.dome)for(const ally of friends){
      if(distance(a.pos,ally.pos)===1)ally.shield=Math.max(ally.shield,ally.max*a.tank.dome)
     }
@@ -177,6 +186,8 @@ const Combat=(()=>{
     t.hp=Math.min(t.max,t.hp+skillPower(a)*t.recovery);
     if(a.id===1&&t.hp>before)t.hasteUntil=time+2000;
     if(a.id===cassatt.id&&before<t.max)t.shield=Math.max(t.shield,t.max*cassatt.shield);
+    if(a.id===constable.id)for(const q of [...friends].sort((p,q)=>p.hp/p.max-q.hp/q.max).slice(0,constable.allies))
+     q.shield=Math.max(q.shield,q.max*constable.shield);
     hooks.heal(a,t.hp-before);return t
    }else if(a.gridPower){
     // Use the logical 7 × 8 board even though odd rows are offset on screen.
@@ -187,12 +198,16 @@ const Combat=(()=>{
     for(const t of foes)if(distance(t.pos,b.pos)<=1){
      const power=skillPower(a);
      damage(a,t,power);
+     if(a.id===hausmann.id)drain(t,hausmann.mana);
      if(a.id===0||a.melting)t.slowUntil=time+2000;
      if(a.id===26&&alive(t))damage(a,t,power*.35)
     }
    }else{
     const power=skillPower(a);
-    damage(a,b,power,a.id===29?power:0)
+    if(a.id===heartfield.id)b.shield=0;
+    damage(a,b,power,a.id===29?power:0);
+    if(a.id===houdon.id)b.weakUntil=time+houdon.time;
+    if(a.id===hals.id)a.briskUntil=time+hals.time
    }
   }
   function sidestep(a,b,occupied){
@@ -211,7 +226,8 @@ const Combat=(()=>{
     // Change cooldown progress by 10% of a 50 ms step. Recasts refresh duration.
     if(u.ready>time-50){
      if(time<=u.slowUntil)u.ready+=5;
-     if(time<=u.hasteUntil)u.ready-=5
+     if(time<=u.hasteUntil)u.ready-=5;
+     if(time<=u.briskUntil)u.ready-=50*hals.haste
     }
     if(u.move&&time>=u.move.end){u.pos=u.move.dest;u.move=null}
     occupied.add(u.pos);
@@ -290,5 +306,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance,pace,paceAt,gogh,cassatt,patron,patronTarget}
+ return {create,roles,distance,pace,paceAt,gogh,cassatt,houdon,constable,falconet,hals,hausmann,heartfield,patron,patronTarget}
 })();

@@ -24,7 +24,7 @@ async function play(s){await wait(s.i>=N-LATE?37000+Math.random()*15000:Math.ran
   if(LATE&&round<=3)await wait(s.i>=N-LATE?33000:15000+Math.random()*20000);
   // grow: buy random artists; combine to 2 and 3 stars
   me.level=Math.min(9,1+Math.floor(round/2.6));
-  for(let k=0;k<2;k++){const own=me.units.filter(Boolean),id=own.length>=me.level&&own.length?own[Math.floor(Math.random()*own.length)].id:Math.floor(Math.random()*60);if(A.painters[id].retired||A.painters[id].c>1+round/4)continue;
+  for(let k=0;k<2;k++){const own=me.units.filter(Boolean),id=own.length>=me.level&&own.length?own[Math.floor(Math.random()*own.length)].id:Math.floor(Math.random()*A.painters.length);if(A.painters[id].retired||A.painters[id].c>1+round/4)continue;
    const b=(await sync(round,id,++order)).j;if(!b.ok)continue;let q={...A.unit(id),star:1};const add=()=>{const same=me.units.map((u,i)=>u&&u.id===id&&u.star===q.star&&q.star<3?i:-1).filter(i=>i>=0);if(same.length>=2){same.slice(0,2).forEach(i=>me.units[i]=null);q.star++;return add()}
      const f=me.units.slice(0,28).filter(Boolean).length;const free=[...Array(28).keys()].map(i=>(i*11+3)%28).find(i=>!me.units[i]);const bench=me.units.indexOf(null,28);if(f<me.level)me.units[free]=q;else if(bench>=0)me.units[bench]=q;};add();rep=(await sync(round)).j}
   if(round%6===0){let g=await sync(round,{round,enter:true});for(let n=0;n<160;n++){const x=g.j.exhibition;if(!x)break;if(x.receipt){s.ex=(s.ex||0)+1;stats.ex++;me.collected=round;const b=me.units.indexOf(null,28);if(x.receipt.count&&b>=0)me.units[b]={...A.unit(x.receipt.id),star:1};(s.cards??=[]).push(round+':'+x.offers.map(o=>o.id).join(','));break}

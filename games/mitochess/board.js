@@ -385,7 +385,7 @@ function allianceSummary(g){
  const pair=s.pair?'✓ 쇠라·시냐크':'쇠라·시냐크';
  const guests=[...s.marked].map(id=>names[id]).join(' · ');
  return '<div class="accord"><header><strong>'+ (s.harmony?'대화합':'화해의 징표')+'</strong><b>사용 '+s.marked.size+'/4</b></header>'+
-  '<div>세 명 출전 +1개　·　첫 2성 +2개　·　둘째 2성 +1개</div>'+
+  '<div>두 명 출전 1개　·　세 명 중 2성 하나 3개　·　2성 둘 4개</div>'+
   '<div class="accordGoals"><span class="'+(s.pair?'done':'')+'">'+pair+' 모두 장착<br><b>공격력 +5%p</b></span>'+
   '<span class="'+(s.harmony?'done':'')+'">'+(s.harmony?'✓ ':'')+'2성 이상 '+s.stars+'/3명 · 징표 4개<br><b>대화합 +5%p</b></span></div>'+
   (guests?'<div class="guestList">징표　'+guests+(s.ready?'':' · 효과 대기')+'</div>':'')+'</div>'
@@ -401,6 +401,13 @@ function displayGrade(t,g,n=count(g,t)){
  if(schools.has(t)&&steps.length===3)return ['','동','은','금'][steps.filter(k=>n>=k).length];
  return synergyGrade(t,g,n)
 }
+// What a movement gives on top of its main number.
+function extraEffect(t,n){
+ if(t==='낭만주의'&&n>=5)return ' · 피해 감소 20%';
+ if(t==='사실주의'&&n>=Atelier.realism.full)return ' · 최대 체력 +'+Atelier.realism.life+'%';
+ const tier=thresholds('다다이즘').filter(k=>n>=k).length-1;
+ return t==='다다이즘'&&tier>=0?' · 마나 −'+Atelier.dada.mana[tier]+' · 보호막 '+Math.round(100*Atelier.dada.shield[tier])+'%':''
+}
 function badge(t,g){
  const n=count(g,t),[label,rates]=effects[t],rank=displayGrade(t,g,n);
  const header='<button class="tagline" data-rank="'+rank+'" data-tag="'+t+'"><b>'+t+' · '+measure(t,n)+' · '+(rank||'대기')+'</b>';
@@ -413,9 +420,9 @@ function badge(t,g){
  if(t==='예술후원가')return header+'<span>1명 · 출전 1~2라운드마다 선물</span></button>';
  if(t==='로코코'){
  const amount=view?players()[view].paint:(battle?.paint??paint);
- return header+'<span>10물감당 치명타 확률　1명 +2%p / 2명 +5%p / 3명 +8%p</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
+ return header+'<span>10물감당 치명타 확률　'+thresholds(t).map((k,i)=>k+'명 +'+rates[i]+'%p').join(' / ')+'</span><span>'+(battle?'전투 시작 시 ':'현재 ')+amount+'물감 · 로코코 +'+rococo(g,amount,true)+'%p · 다른 아군 +'+rococo(g,amount,false)+'%p</span></button>'
  }
- return header+'<em>'+effectAmount(t,value(t,n))+'</em><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+(t==='낭만주의'&&n>=4?' · 피해 감소 20%':t==='사실주의'&&n>=4?' · 최대 체력 +15%':'')+'</span></button>'
+ return header+'<em>'+effectAmount(t,value(t,n))+'</em><span>'+label+' · '+thresholds(t).map((k,i)=>measure(t,k)+' '+effectAmount(t,rates[i])).join(' / ')+extraEffect(t,n)+'</span></button>'
 }
 function cards(ids,formation,showRoles=false,showMovement=false){
  const fielded=formation && new Set(formation.map(u=>u.id));
@@ -434,7 +441,7 @@ function signatureInfo(i){
  const skill=i===modern.mondrian?'대상과 같은 행 또는 열의 적에게 공격력 '+modern.gridPower+'% 피해':
   power?'한 적에게 공격력 '+power+'% 추가 타격':
   i===Combat.patron.id?'주력 또는 가장 다친 아군을 공격력 180%만큼 회복하고 주력을 보호':
-  i===Combat.gogh.id?basic.replace('135%',Math.round(100*Combat.gogh.power)+'%'):basic;
+  i===Combat.heartfield.id?basic.replace('180%',Math.round(100*Combat.heartfield.power)+'%'):basic;
  const details='<p>사거리 '+range+'칸 · 초당 '+speed+'회 · 마나 '+cap+'<br>'+skill+'</p>';
  if(!signature[i])return details;
  const [name,text]=signature[i],p=painters[i];
@@ -463,7 +470,7 @@ function progress(t,g){
 function deckLinks(){
  const recent=builds.map(([t],i)=>plans[t]?'<button class="deckLink" data-build="'+i+'" data-style="'+t+'"><b>'+t+'</b><span>'+plans[t].title+'</span></button>':'').join('');
  const other=builds.map(([t],i)=>plans[t]?'':'<button data-build="'+i+'">'+t+'</button>').join('');
- return '<div class="deckLinks">'+recent+other+'<button class="modernLink" data-tag="추상"><b>입체주의 · 추상</b><span>보상과 피카소 해금　›</span></button><button class="modernLink dadaLink" data-collection><b>다다이즘 · 뒤샹</b><span>퀴즈와 작품 교환　›</span></button>'+Bonds.link()+'</div>'
+ return '<div class="deckLinks">'+recent+other+'<button class="modernLink" data-tag="추상"><b>입체주의 · 추상</b><span>보상과 피카소 해금　›</span></button><button class="modernLink dadaLink" data-collection><b>뒤샹의 보관함</b><span>퀴즈와 작품 교환　›</span></button>'+Bonds.link()+'</div>'
 }
 function bondAlbum(){page(Bonds.album(view?[]:groupNow(),quest))}
 function diagram(spots,g,t){
@@ -610,7 +617,7 @@ function artGuide(g){
  const pic=modern.picasso;
  page('<article class="guide modern" data-style="추상"><small>서브 시너지　/　현재 출전</small><h2>입체주의 · 추상</h2>'+
   progress('추상',g)+'<p>'+effects.추상[2]+'</p>'+cards(members('추상'),g,true,true)+
-  '<h4>두 자리를 활용하는 법</h4><p>칸딘스키는 장비를, 몬드리안은 무료 새로고침을 줘요. 한 명만 출전해도 보상을 쌓아요.</p>'+
+  '<h4>두 자리를 활용하는 법</h4><p>1코 아르프와 2코 피카비아로 일찍 시작할 수 있어요. 5코 칸딘스키는 장비를, 몬드리안은 무료 새로고침을 줘요. 한 명만 출전해도 보상을 쌓아요.</p>'+
   artMeters()+'<p>각자 깎은 적 체력만 세요. 전투 후 보상을 받고 남은 피해량은 다음 라운드로 넘겨요.</p>'+
   '<button data-info="'+pic+'" class="tagline"><b>피카소 · 5코</b><em>'+unlockStatus(pic)+'</em><span>'+goals()[pic][1]+'<br>해금 후 7레벨 이상이고 재고가 있는 다음 라운드 상점에 나와요.</span></button>'+
   '<h4>입체주의 2명 · 적 방어 약화</h4><p>4코 브라크를 앞에, 피카소를 뒤에 두세요. '+effects.입체주의[2]+'</p>'+
@@ -969,7 +976,7 @@ const pools=list(5,i=>painters.flatMap((p,j)=>p.c===i+1&&!p.retired?[j]:[]));
 let quest;
 const income=n=>7+[10,20,30,40,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;
-const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
+const locks=[24,6,27,28,29,30,42,fauveQuest.id,modern.picasso,Atelier.vanGogh.id];
 function resetQuest(){
  quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,realism:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),tongs:3,reforge:0,transformed:0,art:{note:0,grid:0},log:[]}
 }
@@ -979,6 +986,7 @@ function goals(){
  return {
  24:Atelier.workshopGoal(g),
  [modern.picasso]:Atelier.picassoGoal(quest.stars),
+ [Atelier.vanGogh.id]:Atelier.vanGoghGoal(g,quest.stars),
  6:[star(24)&&quest.heal>=2000,(star(24)?'✓ ':'')+'베로키오 2성 · 르네상스 회복 '+Math.floor(quest.heal)+'/2000'],
  27:[star(0),'모네 2성 달성'],
  28:[star(27),'드가 2성 달성'],
@@ -1643,7 +1651,7 @@ function workAction(d){
 }
 
 function tools(active,a){
- const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣'];
+ const symbols=['','','','♛','⚖','✎','◆','▧','△','⬡','♡','◐','☀','✿','〽','▤','◎','❀','➤','◉','▥','❖','◎','✦','♨','✹','⠿','◩','⠶','♪','▦','◇','◫','D','✧','▣','✧','✹','❏'];
  const keys=Object.keys(effects);
  const row=t=>{
   const i=keys.indexOf(t),n=count(active,t),grade=displayGrade(t,active,n),lit=!!grade;
@@ -2508,8 +2516,8 @@ board.addEventListener('click',e=>{
   if(t==='형태력'&&stack.excess)effect='활력 포함 체력 +'+stack.life+'%';
   if(t==='공간구성'&&stack.overlap)effect='조각가 포함 피해 감소 '+stack.reduction+'%';
   if(t==='신인상주의')effect=neoEffect(g);
-  if(t==='낭만주의'&&n===4)effect+=' · 피해 감소 20%';
-  if(t==='사실주의'&&n===4)effect+=' · 최대 체력 +15%';
+  if(t==='다다이즘')effect='우연 +'+v+'%';
+  effect+=extraEffect(t,n);
   if(t==='예술후원가')effect='선물 지급';
   if(Dada.traits.includes(t))effect=effects[t][0];
   if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:battle?.paint??paint,true)+'%p';
@@ -2855,7 +2863,7 @@ board.addEventListener('click',e=>{
   clear();if(!active)gear=+d.gear;
   if(gear!==sealTool)return draw();
   const s=pact(me.units);
-  return draw(!s.ready?'세잔·고갱·고흐가 모두 있어야 징표가 활성화돼요':s.marked.size===me.seals?'징표를 받은 화가를 누르면 회수해요':'빛나는 아군을 누르면 징표를 주거나 회수해요')
+  return draw(!s.ready?'세잔·고갱·고흐 중 두 명이 있어야 징표가 활성화돼요':s.marked.size===me.seals?'징표를 받은 화가를 누르면 회수해요':'빛나는 아군을 누르면 징표를 주거나 회수해요')
  }
  if(d.answer!=null)return giveAnswer(b);
  if(d.showShop!=null){quest.dada.folded=true;clear();draw();guardShop();return}

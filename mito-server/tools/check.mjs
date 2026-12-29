@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import {Atelier as A,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
 const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크');
-assert(P.length===64-0||P.length===63);assert.equal(L,40);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
+assert.equal(P.length,77);assert.equal(L,40);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
 const live=P.filter(p=>!p.retired);assert(live.every(p=>sub(p).length<=2));
 assert.deepEqual(P[N.indexOf('마네')].tags.slice(0,2),['인상주의','사실주의']);
 const c={};live.forEach(p=>p.tags.forEach(t=>c[t]=(c[t]||0)+1));
@@ -13,7 +13,7 @@ const left=tool.availableStock([{life:100,units:[{id:40,star:1},{id:0,star:2}]}]
 for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40));
 // Shop odds depend on the player's level alone. Every movement in a tier has the same chance, however few copies are left.
 {const {odds,drawArtist,shares}=tool,five=P.flatMap((p,i)=>p.c===5?[i]:[]);
- assert(odds.length===10&&odds.every(r=>r.length===5&&r.reduce((a,b)=>a+b,0)===100));assert.deepEqual(odds.map(r=>r[4]),[0,0,0,0,0,0,1,2,4,8]);
+ assert(odds.length===10&&odds.every(r=>r.length===5&&r.reduce((a,b)=>a+b,0)===100));assert.deepEqual(odds.map(r=>r[4]),[0,0,0,0,0,0,1,3,8,16]);
  for(const few of [10,1])for(let c=1;c<=5;c++){const ids=P.flatMap((p,i)=>p.c===c&&!p.retired?[i]:[]),l=P.map((_,i)=>i%3?10:few),by={};
   for(const [i,w] of shares(ids,l)){by[P[i].tags[0]]=(by[P[i].tags[0]]||0)+w}
   const v=Object.values(by);assert(v.every(w=>Math.abs(w-1/v.length)<1e-9),c+'코 사조별 확률 '+JSON.stringify(by))}
@@ -26,7 +26,28 @@ for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40
 // unlock workshop
 const G=(ids,st=2)=>{const w=Array(37).fill(null);ids.forEach((id,j)=>w[j]={id,star:st,gear:-1});return w};
 assert.equal(A.workshopGoal(G([8,9,7,10]))[0],true);assert.equal(A.workshopGoal(G([8,9,7]))[0],false);
-// handoff regression: 사실주의 1 / 3 / 4, 인상 1
+// Every movement: the steps, and what gold is worth. One card copy more or less would also be refused by the server.
+assert.deepEqual(P.slice(63).map(p=>p.name+p.c),['우동5','컨스터블5','팔코네4','할스3','페르메이르1','고야1','에이킨스1','아르프1','만 레이2','피카비아2','하우스만4','하트필드5','샤갈2','해밀턴2']);
+assert.deepEqual(['세잔','고갱','고흐','칸딘스키','몬드리안'].map(n=>P[N.indexOf(n)].c),[3,4,5,5,5]);
+assert.deepEqual([0,11,14,42,29].map(id=>left[id]+(id===0?3:0)),[48,30,21,10,10]);
+for(const [t,steps,values,gold] of [['르네상스',[1,3,5,7,9],[5,7,10,15,25],38],['바로크',[1,4,10,13,18],[10,17,24,32,45],32],['로코코',[1,2,3,4],[2,3,5,8],24],['신고전주의',[2,3,4],[12,15,19],26],['낭만주의',[2,3,5],[25,42,55],42],['사실주의',[1,3,5],[20,40,60],40],['인상주의',[2,4,6],null,38],['후기인상주의',[2,3],[15,20],38],['야수주의',[2,3,5],[10,20,22],38],['초현실주의',[1,3,5],[50,150,220],38],['팝아트',[2,3,5],[1,2,3],40],['다다이즘',[2,4,6],[30,55,90],40]]){
+ assert.deepEqual([...A.thresholds(t)],steps,t);if(values)assert.deepEqual([...A.effects[t][1]],values,t);assert.equal(A.gradeRate(t,'금',9),gold,t);
+ // Every movement reaches gold at eight players, and only the two long ones go on to prism.
+ const all=A.members(t).map(id=>({id,star:3}));assert.equal(A.synergyGrade(t,all),['르네상스','바로크'].includes(t)?'프리즘':'금',t)}
+assert.deepEqual([...A.thresholds('콜라주')],[2,4]);assert.equal(Object.keys(A.effects).at(-1),'콜라주');
+// The alliance: two founders give one seal; the pair and harmony bonuses still need all three.
+{const e=(...x)=>A.pact(G([]).map((_,i)=>x[i]?{id:x[i][0],star:x[i][1]}:null)).earned;assert.deepEqual([e([4,1]),e([4,2],[5,1]),e([4,1],[5,1],[3,1]),e([4,2],[5,1],[3,1]),e([4,2],[5,2],[3,1]),e([4,2],[5,2],[3,2])],[0,1,1,3,4,4])}
+// Van Gogh: Cezanne at two stars with Gauguin on the field. Picasso: Braque at two stars.
+assert.equal(A.vanGoghGoal(G([5]),new Set([4]))[0],true);assert.equal(A.vanGoghGoal(G([5]),new Set())[0],false);assert.equal(A.vanGoghGoal(G([4]),new Set([4]))[0],false);
+assert.deepEqual([50,48,49].map(id=>P[id].name+A.picassoGoal(new Set([id]))[0]),['브라크true','칸딘스키false','몬드리안false']);
+// Locked artists: the same list on the screen and in the communal exhibition.
+{const src=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8'),ids=new Function('fauveQuest','modern','Atelier','return '+src.match(/const locks=(\[.*?\]);/)[1])(A.fauveQuest,A.modern,A);
+ assert.deepEqual([...Dream.exclusions].sort(),[...ids].sort())}
+// Dada's chance: three equally likely cards, nothing for other artists.
+{const mk=o=>({atk:100,first:0,crit:0,extra:0,mana:20,max:1000,shield:0,hp:1000,turns:0,equip:{},...o}),run=(d,r)=>{const f=mk({dada:d}),t=mk({}),hits=[];A.strike(f,t,[],(a,b,n)=>hits.push(n),()=>r);return [Math.round(hits[0]),t.mana,f.shield]};
+ const six=A.dadaCards([70,71,72,52,55,73].map(id=>({id,star:1})));assert.deepEqual([six.power,six.mana,six.shield],[.9,9,.05]);
+ assert.deepEqual([0,.4,.99].map(r=>run(six,r)),[[190,20,0],[100,11,0],[100,20,50]]);assert.deepEqual(run(undefined,0),[100,20,0])}
+// handoff regression: 사실주의 1 / 3 / 5, 인상 1
 for(const [n,g,b,pi] of [[1,'활성',0,20],[3,'은',null,40],[4,'금',45,60]]){const u=[39,37,38,29].slice(0,n).map(id=>({id,star:1,gear:-1}));console.log('사실',n,A.synergyGrade('사실주의',u),A.mainRate('사실주의',u),A.value('사실주의',n));}
 console.log('인상1',JSON.stringify(A.synergyGrade('인상주의',[{id:0,star:1}])));
 // saved board containing the retired artist still fights
@@ -38,7 +59,8 @@ for(const b of A.builds)if(!A.plans[b[0]])assert(b[3]?.learn&&b[3]?.look,b[0]+' 
 import fs from 'node:fs';import vm from 'node:vm';
 const B=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/bonds.js',import.meta.url),'utf8')+';Bonds',{Atelier:A});
 for(const x of B.list)assert(x.ids.every(i=>i>=0&&!P[i].retired)&&Object.values(x).every(k=>k!=null),x.title);
-console.log('영향 관계',B.list.length);
+assert(B.list.length>=16);
+for(const [name,ids] of A.builds)assert.equal(new Set(ids).size,8,name);for(const [t,p] of Object.entries(A.plans))for(const s of [p.early,p.middle,p.seven,p.spots].filter(Boolean)){assert.equal(new Set(s.map(x=>x[0])).size,s.length,t);assert.equal(new Set(s.map(x=>x[1])).size,s.length,t)}
 const base=i=>[P[i].baseHp,P[i].baseAtk];
 assert.deepEqual([0,11,14,42,29].map(base),[[100,19],[105,21],[120,25],[135,30],[160,38]]);
 assert.deepEqual([9,16,8,13,50].map(base),[[160,19],[168,21],[192,23],[216,30],[270,30]]);
@@ -122,12 +144,12 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
 {const {Combat:C}=await import('../engine.gen.js'),near=(a,b)=>assert(Math.abs(a-b)<1e-3,a+' '+b);
  [[3,.9],[5,.75],[8,.55],[12,.55]].forEach(([n,v])=>near(C.paceAt(n,0),v));for(let n=1;n<=8;n++)assert(C.paceAt(n,0)<=C.paceAt(n-1,0));
  near(C.paceAt(8,15000),.55);near(C.paceAt(8,25000),.99)}
-assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의','금',5),A.gradeRate('팝아트','금',5)],[22,38,45]);
-// Van Gogh hits for 160%, other mages 135%; Cassatt shields a hurt ally for 25%.
+assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의','금',5),A.gradeRate('팝아트','금',5)],[22,38,40]);
+// Van Gogh hits like other mages, 135%; Cassatt shields a hurt ally for 25%.
 {const {Combat:C}=await import('../engine.gen.js');assert.deepEqual([P[C.gogh.id].name,P[C.cassatt.id].name],['고흐','카사트']);
  const mk=(side,pos,o)=>({side,pos,id:0,star:1,hp:1000,max:1000,atk:0,res:0,crit:0,first:0,extra:0,execute:0,heal:0,equip:{},...o});
  const first=id=>{let d=0;const a=mk(0,28,{id,role:'마법사',atk:100,startMana:40}),b=mk(1,21,{role:'괴물'}),t=C.create([[a],[b]],{move(){},effect(){},heal(){},attack(){},damage(x,y,n){d||=n}},()=>.9);for(let i=0;i<4;i++)t();return d};
- assert.deepEqual([first(3),first(26)],[160,135]);
+ assert.deepEqual([first(3),first(26)],[135,135]);
  const a=mk(0,28,{id:28,role:'수호요정',atk:10,startMana:40}),h=mk(0,35,{id:21,role:'명사수',hp:500}),t=C.create([[a,h],[mk(1,21,{role:'괴물'})]],{move(){},effect(){},heal(){},attack(){}},()=>.9);for(let i=0;i<4;i++)t();
  assert.equal(h.shield,250);assert.equal(A.tankSkills[46].bonus.rage,.06)}
 // The Fauvism plan is backed by the Post-Impressionists, with two gold movements at eight.

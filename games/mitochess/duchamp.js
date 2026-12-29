@@ -2,7 +2,7 @@
 // Each answer awards a named work. The review history survives a trade.
 const Dada=(()=>{
  const id=Atelier.names.indexOf('뒤샹'),trades=new Map([[3,5],[5,10]]);
- const traits=['다다이즘','반예술','레디메이드'];
+ const traits=['반예술','레디메이드'];
  // [artist, work, prompt, answer, distractor, distractor]
  const questions=[
   ['뒤샹','샘','뒤샹이 〈샘〉으로 출품한 물건은?','소변기','자전거 바퀴','병걸이'],
