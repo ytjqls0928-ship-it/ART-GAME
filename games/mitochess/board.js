@@ -956,7 +956,7 @@ book.onclick=e=>{
 window.addEventListener('keydown',e=>{if(!board.hidden&&e.key==='Escape'){stopDrag();e.stopImmediatePropagation()}},true);
 $('#library').onclick=library;
 const stages=5,perStage=6,last=stages*perStage,choices=[perStage+1,2*perStage+2,3*perStage+2];
-const {starter,drawArtist,stockRules,odds,shopWeights,copies,availableStock,weightedArtist,botRoster}=poolTools(painters,unit,choices,()=>round);
+const {starter,drawArtist,shares,stockRules,odds,copies,availableStock,botRoster}=poolTools(painters,unit,choices,()=>round);
 const label=r=>Math.ceil(r/perStage)+'-'+((r-1)%perStage+1);
 const minLevel=id=>odds.findIndex(row=>row[cost(id)-1]>0)+1;
 const req=[0,2,2,4,6,20,30,46,62,90,0];
@@ -1001,16 +1001,21 @@ function unlock(){
 }
 const availableCard=i=>!locks.includes(i)||quest.open.has(i);
 const shopEligible=id=>availableCard(id)&&!quest.completed.has(id);
+// Who can fill a slot of this tier. Artists still locked step in once the open ones are sold out, so a tier never runs dry.
+function shopPool(tier,left){
+ const ids=pools[tier].filter(id=>left[id]>0&&!quest.completed.has(id)),open=ids.filter(availableCard);
+ return open.length?open:ids
+}
 function inventoryPage(){
- const left=stock(),row=weights(left);
+ const left=stock(),row=odds[me.level-1];
  const groups=pools.map((ids,t)=>{
-  const total=ids.reduce((s,id)=>s+(shopEligible(id)?left[id]:0),0);
+  const share=shares(shopPool(t,left),left,me.level);
   return '<h4>'+ (t+1)+'포인트 · 미술가당 '+stockRules.limits[t]+'장</h4>'+ids.map(id=>{
-   const chance=total?row[t]*left[id]/total:0;
-   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)?chance.toFixed(2)+'%':'잠김')+'</em></button>'
+   const chance=row[t]*(share.get(id)||0);
+   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)||chance?chance.toFixed(2)+'%':'잠김')+'</em></button>'
   }).join('')
  }).join('');
- page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / 4</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 반환돼요. 확률은 현재 일반 추첨 첫 칸 기준이에요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
+ page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / '+players().length+'</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 바로 상점으로 돌아가요. 확률은 상점 한 칸 기준이에요. 카드가 남아 있는 같은 코스트 화가는 모두 같은 확률로 나와요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
 }
 function unlockStatus(id){
  if(!availableCard(id))return '🔒';
@@ -1032,7 +1037,7 @@ function patron(g){
  if(r<.45){const n=(r<.3?3:5)+bonus*2;paint+=n;text='물감 +'+n}
  else if(r<.70){
   const left=stock(),pool=pools[bonus+Math.floor(Math.random()*2)].filter(availableCard);
-  const id=weightedArtist(pool,left);
+  const id=drawArtist(pool,left,me.level);
   if(id==null){paint+=2;text='물감 +2'}
   else{
    text='카드 선물 추첨';
@@ -1050,14 +1055,9 @@ function patron(g){
  logEvent('페기의 선물 · '+text);return text
 }
 
-function weights(left=stock()){
- const available=pools.map(ids=>ids.some(id=>shopEligible(id)&&left[id]>0));
- return shopWeights(me.level,available)
-}
 const oddsPercent=w=>Number(w.toFixed(1))+'%';
 function levelPanel(){
- // Match the "현재" row and the ordinary shop draw, including locked and sold-out tiers.
- const rates=weights().map((w,i)=>'<span class="rollRate" data-cost="'+(i+1)+'"><span>'+(i+1)+'코</span> <strong>'+oddsPercent(w)+'</strong></span>').join('');
+ const rates=odds[me.level-1].map((w,i)=>'<span class="rollRate" data-cost="'+(i+1)+'"><span>'+(i+1)+'코</span> <strong>'+oddsPercent(w)+'</strong></span>').join('');
  const exp=me.level===10?'최고 레벨':'XP '+xp+' / '+req[me.level];
  return '<div class="col levelCol">'+
   '<button id="prob" aria-haspopup="dialog" aria-label="레벨 '+me.level+' · 전체 확률표">Lv. '+me.level+'</button><small>'+exp+'</small>'+
@@ -1068,11 +1068,11 @@ function levelPanel(){
 function showOdds(){
  const cells=row=>row.map(w=>'<td>'+oddsPercent(w)+'</td>').join('');
  const header=['레벨','1코','2코','3코','4코','5코'].map(t=>'<th scope="col">'+t+'</th>').join('');
- const rows=odds.map((row,i)=>'<tr'+(i+1===me.level?' aria-current="true"':'')+'><th scope="row">Lv. '+(i+1)+'</th>'+cells(row)+'</tr>').join('');
+ const rows=odds.map((row,i)=>'<tr'+(i+1===me.level?' class="effective" aria-current="true"':'')+'><th scope="row">Lv. '+(i+1)+'</th>'+cells(row)+'</tr>').join('');
  page('<small>Lv. '+me.level+'</small><h2>상점 등장 확률</h2>'+
   '<table class="odds" aria-label="코스트별 상점 등장 확률"><thead><tr>'+header+'</tr></thead>'+
-  '<tbody><tr class="effective"><th scope="row">현재</th>'+cells(weights())+'</tr></tbody><tbody>'+rows+'</tbody></table>'+
-  '<p>상점 한 칸 기준이에요. 1~3레벨은 같은 코스트에서 사조별로 기회를 고르게 나눠요. 재고가 줄면 그만큼 덜 나와요. 한 코스트가 모두 잠기거나 품절되면 그 확률을 1~3코에 나눠요. 해금 보장 카드는 별도예요.</p>'+
+  '<tbody>'+rows+'</tbody></table>'+
+  '<p>상점 한 칸 기준이에요. 1~3레벨은 같은 코스트에서 사조별로 기회를 고르게 나눠요. 4레벨부터는 같은 코스트의 화가가 모두 같은 확률로 나와요. 이 표는 레벨에 따라서만 달라지고, 남은 카드 수나 다른 참가자 때문에 바뀌지 않아요. 해금한 화가가 모두 팔린 코스트에서는 아직 잠긴 화가가 대신 나와요. 해금 보장 카드는 별도예요.</p>'+
   '<footer><button data-stock>공동 카드 재고</button><button data-close>닫기</button></footer>')
 }
 function roll(nextRound=false){
@@ -1087,9 +1087,9 @@ function roll(nextRound=false){
   }
   if(id==null){
    let n=Math.random()*100;
-   const row=weights(left),tier=row.findIndex(w=>(n-=w)<0);
-   if(tier<0)return null;
-   id=drawArtist(pools[tier].filter(shopEligible),left,me.level)
+   const tier=odds[me.level-1].findIndex(w=>(n-=w)<0);
+   id=drawArtist(shopPool(tier,left),left,me.level);
+   if(id==null)return null
   }
   left[id]--;return id
  })
@@ -2702,7 +2702,7 @@ function replaceSold(i){
  const left=stock(),id=shop[i];
  if(id==null)return;
  left[id]=0;
- const alt=drawArtist(pools[cost(id)-1].filter(shopEligible),left,me.level);
+ const alt=drawArtist(shopPool(cost(id)-1,left),left,me.level);
  if(alt==null)return say('이 등급의 카드가 모두 소진됐어요. 물감은 그대로예요.');
  shop[i]=alt;
  draw('마지막 장이 팔려 같은 등급 카드로 교체했어요. 물감은 그대로예요.')
@@ -2750,10 +2750,10 @@ function receive(id,purchase=null){
   quest.completed.add(id);
   quest.queue=quest.queue.filter(k=>k!==id);
   // Replace remaining copies immediately, including a roll made during a purchase.
-  const left=stock(),pool=pools[cost(id)-1].filter(shopEligible);
+  const left=stock();
   shop.forEach((k,i)=>{
    if(k!==id||purchase?.shop===shop&&purchase.i===i)return;
-   const next=drawArtist(pool,left,me.level);
+   const next=drawArtist(shopPool(cost(id)-1,left),left,me.level);
    shop[i]=next??null;
    if(next!=null)left[next]--;
   })

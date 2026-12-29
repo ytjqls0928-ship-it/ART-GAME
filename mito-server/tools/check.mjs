@@ -11,6 +11,16 @@ const tool=poolTools(P,A.unit,[7,14,20],()=>9);
 for(let i=0;i<5000;i++)assert.notEqual(tool.starter(),40);
 const left=tool.availableStock([{life:100,units:[{id:40,star:1},{id:0,star:2}]}]);assert.equal(left[40],0);assert.equal(left[0],45);assert.equal(left[2],48);
 for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40));
+// Shop odds depend on the player's level alone, and everyone in a tier has the same chance however few copies are left.
+{const {odds,drawArtist,shares}=tool,five=P.flatMap((p,i)=>p.c===5?[i]:[]);
+ assert(odds.length===10&&odds.every(r=>r.length===5&&r.reduce((a,b)=>a+b,0)===100));assert.deepEqual(odds.map(r=>r[4]),[0,0,0,0,0,0,1,2,4,8]);
+ for(const few of [10,1]){const l=P.map(()=>10);l[57]=few;assert([...shares([57,62,29],l,9).values()].every(w=>Math.abs(w-1/3)<1e-9))}
+ // Untaken artists keep coming: once the open ones are sold out, the locked ones of that tier step in.
+ const src=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8'),body=src.match(/function shopPool\(tier,left\)\{[\s\S]*?\n\}/)[0];
+ const pick=(l,done=[])=>new Function('pools','quest','availableCard','return '+body)([[],[],[],[],five],{completed:new Set(done)},id=>id===57||id===62||id===29)(4,l);
+ const l=P.map(()=>10);assert.deepEqual(pick(l),[29,57,62]);assert.deepEqual(pick(l,[29]),[57,62]);l[57]=l[62]=0;assert.deepEqual(pick(l,[29]),[6,47,51]);assert(five.includes(drawArtist(pick(l,[29]),l,9)));
+ // A student who is out, or who left, gives every card back at once.
+ const out={life:0,ended:true,units:[{id:57,star:3}]},gone={life:40,ended:true,units:[{id:62,star:3}]};assert.equal(tool.availableStock([out])[57],10);assert.equal(tool.availableStock([gone])[62],10);assert.equal(tool.availableStock([{...out,life:5,ended:false}])[57],1)}
 // unlock workshop
 const G=(ids,st=2)=>{const w=Array(37).fill(null);ids.forEach((id,j)=>w[j]={id,star:st,gear:-1});return w};
 assert.equal(A.workshopGoal(G([8,9,7,10]))[0],true);assert.equal(A.workshopGoal(G([8,9,7]))[0],false);
