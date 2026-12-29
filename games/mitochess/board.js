@@ -949,7 +949,7 @@ function unlock(){
  const gain=awardSeals(me);
  if(gain)logEvent('화해의 징표 +'+gain+'개 · 총 '+me.seals+'개');
  for(const i of locks)if(!quest.open.has(i)&&checks[i][0]){
-  quest.open.add(i);quest.queue.push(i);news.push(names[i]+(me.level<minLevel(i)?' (Lv. '+minLevel(i)+')':''));logEvent(names[i]+' 해금')
+  quest.open.add(i);quest.queue.push(i);unveiled.push(i);news.push(names[i]+(me.level<minLevel(i)?' (Lv. '+minLevel(i)+')':''));logEvent(names[i]+' 해금')
  }
  return [gain?'화해의 징표 +'+gain+'개 · 왼쪽 화해 버튼을 눌러요':'',news.length?news.join(' · ')+' 해금 · 조건 충족 시 다음 라운드 보장':''].filter(Boolean).join('　')
 }
@@ -1055,7 +1055,7 @@ function gain(n){
 }
 function startRun(ranked,first,season,draftSeed){
  channel={tail:Promise.resolve(),waiting:0,refresh:false,connected:false,order:0,solo:false,ranked,season,draftSeed,orders:new Set()};
- resetQuest();
+ resetQuest();unveiled=[];hideUnlocked();
  me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
  me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw();startPreparation()
 }
@@ -1603,7 +1603,7 @@ function meter(p,enemy,scout){
 function scoutBoard(i){view=i;clear();draw()}
 function finish(result){
  if(!battle)return;
- hidePeek();clear();const state=battle;clearInterval(battle.timer);battle=null;
+ hidePeek();clear();const state=battle;clearInterval(battle.timer);battle=null;$('#field').classList.remove('curtain');
  $('#stage').classList.remove('playing');
  $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
  $('#fight').disabled=false;$('#fight').textContent='⚔ 전투 시작';
@@ -1730,7 +1730,7 @@ async function startBattle(automatic){
   if(current===channel)fight.textContent=labelBeforeStart
  }
  const random=verdict?Match.rng(verdict.seed):Math.random;
- stopCountdown();
+ stopCountdown();hideUnlocked();
  $('#stage').classList.add('playing');
  $('#fight').disabled=true;$('#fight').textContent='⚔ 전투 중';
 
@@ -1753,7 +1753,7 @@ async function startBattle(automatic){
    el.classList.add('fighter');
    Object.assign(el.style,layout[pos]);
    el.insertAdjacentHTML('beforeend','<span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment" aria-hidden="true"></span>');
-   return {el,side,pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
+   return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
  const state=battle={falls:0,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
@@ -1984,7 +1984,8 @@ async function startBattle(automatic){
    state.allies=teams[mine].filter(u=>u.hp>0).length;
    state.survivors=teams[1-mine].filter(u=>u.hp>0).length;
    clearInterval(state.timer);
-   setTimeout(()=>{if(state===battle)finish(verdict?'랭크게임 '+(verdict.won?'승리':'패배'):'연습 전투 '+result)},750)
+   const title=verdict?'랭크게임 '+(verdict.won?'승리':'패배'):'연습 전투 '+result;
+   setTimeout(()=>{if(state===battle)curtainCall(state,title,layout,mine)},simpleEffects.checked||reducedMotion.matches?750:350)
   }
  },50)
 
@@ -2083,6 +2084,72 @@ function arrive(guests){
  }
  return 1170
 }
+// After the last blow: the survivors cheer, then everyone goes home before the next round is set up.
+const cheerTime=1500,returnTime=700;
+function curtainCall(state,title,layout,mine){
+ const end=()=>{if(state===battle)finish(title)};
+ if(simpleEffects.checked||reducedMotion.matches)return end();
+ const won=title.includes('승리'),lost=title.includes('패배');
+ $('#field').classList.add('curtain');
+ const winners=state.fighters.filter(u=>u.hp>0&&(u.side===mine?won:lost));
+ winners.forEach((u,i)=>{
+  const figure=u.el.querySelector('.sculptor'),delay=i*70%210;
+  u.el.style.transition='none';
+  u.el.animate([
+   {translate:'0 0',scale:'1',easing:'ease-out'},
+   {translate:'0 0',scale:'1.07 .9',offset:.2,easing:'cubic-bezier(.2,.7,.4,1)'},
+   {translate:'0 -24%',scale:'.96 1.06',rotate:(i%2?5:-5)+'deg',offset:.55,easing:'cubic-bezier(.6,0,.8,.4)'},
+   {translate:'0 0',scale:'1.05 .93',offset:.88},
+   {translate:'0 0',scale:'1'}
+  ],{delay,duration:430,iterations:3});
+  // Raise the brush on the way up and lower it on landing.
+  figure?.animate([
+   {backgroundPosition:'0% 0',easing:'steps(1,end)'},
+   {backgroundPosition:'50% 0',offset:.3,easing:'steps(1,end)'},
+   {backgroundPosition:'0% 0',offset:.88},{backgroundPosition:'0% 0'}
+  ],{delay,duration:430,iterations:3});
+  const spark=document.createElement('span');
+  spark.className='cheerSpark';spark.setAttribute('aria-hidden','true');spark.textContent=i%2?'♪':'✦';
+  u.el.append(spark)
+ });
+ if(won)sfx('cheer');
+ setTimeout(()=>{
+  if(state!==battle)return;
+  for(const u of state.fighters){
+   if(u.side!==mine||u.illusion){
+    // The visitors leave the way they came.
+    if(u.hp>0)u.el.animate([{translate:'0 0',opacity:1},{translate:'0 -70%',scale:'.7',opacity:0}],{duration:returnTime*.6,fill:'forwards',easing:'ease-in'});
+    continue
+   }
+   const spot=layout[u.home],figure=u.el.querySelector('.sculptor');
+   if(figure)figure.style.scale='';
+   if(u.hp>0){
+    u.el.style.transition='left '+returnTime+'ms cubic-bezier(.4,0,.3,1), top '+returnTime+'ms cubic-bezier(.4,0,.3,1)';
+    if(u.pos!==u.home)u.el.animate([{translate:'0 0'},{translate:'0 -18%'},{translate:'0 0'}],{duration:returnTime,easing:'ease-in-out'})
+   }else{
+    // A fallen artist steps back onto the starting tile.
+    u.el.style.transition='none';u.el.hidden=false;
+    u.el.animate([{translate:'0 -45%',opacity:0},{translate:'0 0',opacity:1}],{duration:returnTime*.75,delay:returnTime*.2,fill:'backwards',easing:'cubic-bezier(.3,.7,.4,1)'})
+   }
+   Object.assign(u.el.style,spot)
+  }
+  setTimeout(()=>{if(state===battle)sfx('place');end()},returnTime+60)
+ },winners.length?cheerTime:250)
+}
+// Newly unlocked artists appear as cards over the middle of the board, once no window covers it.
+let unveiled=[],unveilTimer=0;
+function unveil(){
+ if(!unveiled.length||unveilTimer||battle||book.open||board.hidden||me.ended)return;
+ const ids=unveiled.splice(0,3),box=document.createElement('div');
+ box.id='unlocked';box.setAttribute('role','status');
+ box.innerHTML=ids.map((id,i)=>'<div class="unlockCard" data-cost="'+cost(id)+'" style="--turn:'+i+'"><div>'+art(id)+'<span><small>해금했어요!</small><b>'+names[id]+'</b><em>'+painters[id].tags[0]+' · '+cost(id)+'코</em></span></div></div>').join('');
+ $('#stage').append(box);sfx('unlock');
+ unveilTimer=setTimeout(()=>{hideUnlocked();unveil()},2300)
+}
+function hideUnlocked(){
+ clearTimeout(unveilTimer);unveilTimer=0;$('#unlocked')?.remove()
+}
+book.addEventListener('close',()=>setTimeout(unveil,120));
 // Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
 const roleItems={
  탱커:[10,29,11,30,8,26],    // Max HP scales shields and regeneration.
@@ -2467,7 +2534,8 @@ function draw(msg){
  meter(me,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
  if(!battle&&!me.ended){
   if(!channel.starting)$('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
-  promptRewards()
+  promptRewards();
+  if(unveiled.length)setTimeout(unveil,150)
  }
 }
 board.addEventListener('click',e=>{

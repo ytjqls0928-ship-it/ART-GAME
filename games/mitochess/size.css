@@ -2001,3 +2001,30 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  #stage #sound{top:var(--bar-top);height:var(--bar-height)}
  #stage #soundPanel{top:calc(var(--bar-top) + var(--bar-height) + 4px)}
 }
+/* End of a fight: health bars leave, the winners hop. */
+#stage #field.curtain .fighter>:is(.hp,.mana,.pigment){opacity:0;transition:opacity .25s}
+#stage .cheerSpark{position:absolute;z-index:8;left:50%;bottom:92%;color:#ffe48a;font-size:clamp(12px,2cqw,26px);line-height:1;text-shadow:0 0 6px #ff9d3c;pointer-events:none;animation:cheerSpark .72s ease-out 2 both}
+@keyframes cheerSpark{0%{opacity:0;transform:translate(-50%,60%) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1.15)}}
+/* Unlocked artists over the board. */
+#stage #unlocked{position:absolute;z-index:30;left:0;right:0;top:7.5%;display:flex;justify-content:center;gap:1.6%;pointer-events:none}
+#stage .unlockCard{--rim:#b9c3cf;--deep:#39424f;width:min(17%,27dvh);min-width:92px;aspect-ratio:.7;filter:drop-shadow(0 6px 14px #000b) drop-shadow(0 0 10px var(--rim));animation:unlockCard 2.3s calc(var(--turn)*110ms) both}
+#stage .unlockCard[data-cost="2"]{--rim:#58d68d;--deep:#12482c}
+#stage .unlockCard[data-cost="3"]{--rim:#5cb4ff;--deep:#143b69}
+#stage .unlockCard[data-cost="4"]{--rim:#ef7bff;--deep:#571468}
+#stage .unlockCard[data-cost="5"]{--rim:#ffd65c;--deep:#694309}
+#stage .unlockCard,#stage .unlockCard>div{container-type:inline-size}
+#stage .unlockCard::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#fff,var(--rim) 35%,var(--deep) 75%,var(--rim))}
+#stage .unlockCard::before,#stage .unlockCard>div{clip-path:polygon(0 7%,50% 0,100% 7%,100% 88%,50% 100%,0 88%)}
+#stage .unlockCard>div{position:absolute;inset:4px;background:radial-gradient(circle at 50% 34%,#fff5,transparent 46%),linear-gradient(#27324a 58%,var(--deep) 62%)}
+#stage .unlockCard .art,#stage .unlockCard .monogram{position:absolute;left:50%;top:2.5%;translate:-50% 0;width:min(88cqw,168px);height:min(88cqw,168px);border-radius:0;border:0}
+#stage .unlockCard .monogram{top:11%;width:66cqw;height:66cqw;display:grid;place-items:center;font-size:36cqw;border-radius:50%}
+/* The 256px pose sheet stays sharp where the 192px portrait would be stretched. No scaling or turning in the entrance either. */
+#stage .unlockCard .art.sculptor{background:var(--poses,url(sprites/michelangelo-v1.webp)) 0 0/300% 100% no-repeat}
+#stage .unlockCard div>span:last-child{position:absolute;left:0;right:0;bottom:12%;display:grid;gap:1.5cqw;text-align:center;color:#fff;line-height:1.15}
+#stage .unlockCard small{font-size:max(10px,9cqw);color:#ffeec2}
+#stage .unlockCard b{font-size:max(13px,14cqw);white-space:nowrap}
+#stage .unlockCard em{font:500 max(9px,8.4cqw)/1.2 system-ui;color:#e6dcf5}
+@keyframes unlockCard{0%{opacity:0;translate:0 34%;animation-timing-function:cubic-bezier(.2,.9,.3,1)}13%{opacity:1;translate:0 -3%}20%{translate:none}84%{opacity:1;translate:none}100%{opacity:0;translate:0 -8%}}
+.simpleEffects #stage .unlockCard{animation-name:unlockFade}
+@keyframes unlockFade{0%,100%{opacity:0}10%,88%{opacity:1}}
+@media(max-aspect-ratio:13/10) and (max-width:700px){#stage #unlocked{top:23%}}
