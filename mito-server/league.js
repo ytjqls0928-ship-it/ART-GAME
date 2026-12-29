@@ -17,9 +17,10 @@ export const formationLimit = (round) =>
 // One clock for the whole room. After the longest duel everyone walks home together, prepares for the same `time`
 // and starts the next fight together. Shortly after that, a formation that never arrived is taken from what
 // the player last had on the board. One slow choice holds the clock for `hold` at most.
-// The first two monsters are fought alone, so their preparation is short: `monster`, and `late` for a student who came late.
-// Otherwise whoever starts early waits for the others at round three.
-export const prepare = { time: 25000, monster: 20000, late: 15000, grace: 2500, hold: 45000 };
+// The first two monsters are fought alone, after `monster` at most. Nobody gets less than thirty seconds (the teacher's rule).
+// `time` is also timing.prepare in board.js. A student who came late may still be on the monsters when the others
+// reach round three, so there the clock may be held for `late` longer.
+export const prepare = { time: 35000, monster: 30000, grace: 2500, hold: 45000, late: 30000 };
 const choosing = (round) => inspirationRounds.includes(round) || round % 6 === 0;
 function startTime(room, r) {
   const clocks = (room.clocks ??= {});
@@ -28,13 +29,13 @@ function startTime(room, r) {
   const here = room.games.filter((g) => !g.ai && live(g) && now - g.seen < 10000);
   const busy = here.filter((g) => g.free?.round !== r).length;
   const at = here.filter((g) => g.free?.round === r).map((g) => g.free.at);
-  if (!clocks[r] && at.length && (!busy || now > Math.min(...at) + prepare.hold))
+  if (!clocks[r] && at.length && (!busy || now > Math.min(...at) + prepare.hold + (r === 3 && room.late ? prepare.late : 0)))
     clocks[r] = Math.max(...at, busy ? now : 0) + prepare.time;
   return { at: clocks[r], busy };
 }
 function roomClock(room, g) {
   if (!room.ranked || !live(g)) return undefined;
-  if (g.round < 3) return g.free && { round: g.round, ms: g.free.at + (g.late ? prepare.late : prepare.monster) - Date.now() };
+  if (g.round < 3) return g.free && { round: g.round, ms: g.free.at + prepare.monster - Date.now() };
   const { at, busy } = startTime(room, g.round);
   return at ? { round: g.round, ms: at - Date.now() } : { round: g.round, busy };
 }
@@ -200,7 +201,7 @@ export function roomSizes(n) {
 export function joinRoom(room, player) {
   if (!room.ranked || !(Date.now() - room.created < 60000) || room.games.length >= roomLimit) return false;
   if (room.games.some((g) => g.uid === player.uid || g.round > 2) || !room.games.some((g) => !g.ai && live(g))) return false;
-  room.games.push({ ...newGame(player), late: true });
+  room.games.push(newGame(player));
   room.late = true;
   return true;
 }

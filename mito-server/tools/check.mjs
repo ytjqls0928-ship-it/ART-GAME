@@ -64,8 +64,11 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
  try{
   const x=makeRoom(Array.from({length:4},(_,i)=>({uid:i+1,nick:'s'+i})),'2099-01'),me=x.games.map(g=>({technique:null,collected:0,seals:0,botDamage:[0,0,0],life:100,pic:0,level:1,units:structuredClone(g.state.units),gifts:[],ended:false,paint:4,round:1}));
   const go=(i,action)=>{const v=structuredClone(play(x,x.games[i],action,{key:x.games[i].key,state:structuredClone(me[i])},()=>{}));return v},won=(i,v)=>{me[i].life=v.life;me[i].botDamage=v.botDamage;me[i].round++};
-  // The two monsters are fought alone, on a short clock; a late student gets a shorter one.
-  assert.equal(go(0,'sync').clock.ms,prepare.monster);x.games[0].late=true;assert.equal(go(0,'sync').clock.ms,prepare.late);x.games[0].late=false;
+  // Nobody prepares for less than thirty seconds, and the screen counts the same time as the server.
+  assert(prepare.time>=30000&&prepare.monster>=30000);assert.equal(+screen.match(/prepare:(\d+)\}/)[1]*1000,prepare.time);
+  // The last-resort limit comes after the clock at its slowest, so no one is dropped while time is left.
+  for(let r=3;r<=30;r++)assert(prepare.hold+prepare.time+prepare.grace<formationLimit(r)-5000,'배치 제한 '+r);assert(prepare.hold+prepare.late+prepare.time+prepare.grace<formationLimit(3)+60000-5000);
+  assert.equal(go(0,'sync').clock.ms,prepare.monster);
   for(let r=1;r<=2;r++)for(let i=0;i<4;i++){if(r===2&&i===3)now+=9000;won(i,go(i,'fight'))}
   // Round three opens a full preparation after the last player is back, so nobody arrives at a clock of their own.
   const at=[0,1,2,3].map(i=>go(i,'sync').clock);assert(at.every(c=>c.round===3&&c.ms===at[0].ms&&c.ms>=prepare.time+M.stageTime),JSON.stringify(at));
@@ -81,7 +84,10 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
   assert.equal(late.back,v.back);assert.equal(v.back,M.fightTime(Math.max(...x.games.map(g=>g.result.time))));assert.equal(v.clock.ms,v.back+prepare.time);
   assert.deepEqual([x.games[3].last,x.games[3].left],[3,undefined]);
   // Back one round later without having seen the last result: nothing more is decided for this student until they have.
-  won(0,v);won(1,go(1,'fight'));won(2,late);for(const i of [0,1,2,3])go(i,'sync');now+=v.clock.ms+prepare.grace;for(const i of [0,1,2])assert(go(i,'fight').waiting);
+  won(0,v);won(1,go(1,'fight'));won(2,late);
+  // Real screens report every second; a minute of silence means that the student has left.
+  for(const part of [v.clock.ms/2,v.clock.ms/2+prepare.grace]){for(const i of [0,1,2,3])go(i,'sync');now+=part}
+  for(const i of [0,1,2])assert(go(i,'fight').waiting);
   won(3,go(3,'fight'));assert(!go(3,'fight').waiting);
   // After a break-in everyone leaves as soon as the last one has picked up the prizes; someone out of reach does not count.
   {const y=makeRoom([1,2,3].map(uid=>({uid,nick:'s'})),'2099-01');y.games=y.games.filter(g=>!g.ai);for(const g of y.games){g.round=6;g.last=5;g.seen=now}
