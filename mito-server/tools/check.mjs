@@ -59,7 +59,7 @@ for(const b of A.builds)if(!A.plans[b[0]])assert(b[3]?.learn&&b[3]?.look,b[0]+' 
 import fs from 'node:fs';import vm from 'node:vm';
 const B=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/bonds.js',import.meta.url),'utf8')+';Bonds',{Atelier:A});
 for(const x of B.list)assert(x.ids.every(i=>i>=0&&!P[i].retired)&&Object.values(x).every(k=>k!=null),x.title);
-assert(B.list.length>=16);
+assert.equal(B.list.length,21);
 for(const [name,ids] of A.builds)assert.equal(new Set(ids).size,8,name);for(const [t,p] of Object.entries(A.plans))for(const s of [p.early,p.middle,p.seven,p.spots].filter(Boolean)){assert.equal(new Set(s.map(x=>x[0])).size,s.length,t);assert.equal(new Set(s.map(x=>x[1])).size,s.length,t)}
 const base=i=>[P[i].baseHp,P[i].baseAtk];
 assert.deepEqual([0,11,14,42,29].map(base),[[100,19],[105,21],[120,25],[135,30],[160,38]]);
