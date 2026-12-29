@@ -1984,3 +1984,20 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 }
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="2"] .unit.unit.unit :is(.monogram,.art:not(.sculptor)){box-shadow:0 0 4px #edf4ff8c}
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit.unit.unit :is(.monogram,.art:not(.sculptor)){box-shadow:0 0 4px #50e4d58c}
+/* Sound button between the title and the fight button, with its small volume panel. */
+#stage #sound{position:absolute;left:10.7%;top:.9%;width:4.6%;height:5.4%;padding:0;display:grid;place-items:center;font-size:clamp(13px,1.7cqw,22px);line-height:1;touch-action:manipulation;z-index:6}
+#stage #soundPanel{position:absolute;left:2%;top:8.2%;width:clamp(250px,30%,360px);z-index:40;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;padding:12px;border:1px solid #d9ab63;border-radius:10px;background:#241832f7;color:#ffe9c4;box-shadow:0 8px 24px #000a;font-size:14px}
+#stage #soundPanel[hidden]{display:none}
+#stage #soundPanel b{white-space:nowrap}
+#stage #soundPanel span{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#stage #soundPanel button{position:static;min-width:0;min-height:36px;padding:0;font-size:13px;white-space:nowrap;touch-action:manipulation}
+#stage #soundPanel [aria-pressed="true"]{background:#f0c377;color:#2a1a10;font-weight:700}
+#stage #soundPanel [data-volume="all"]{grid-column:1/-1}
+@media(max-aspect-ratio:13/10){
+ #stage #sound{left:23%;top:.5%;width:7.4%;height:4%;font-size:15px}
+ #stage #soundPanel{top:5.4%}
+}
+@media(pointer:coarse) and (min-aspect-ratio:1301/1000){
+ #stage #sound{top:var(--bar-top);height:var(--bar-height)}
+ #stage #soundPanel{top:calc(var(--bar-top) + var(--bar-height) + 4px)}
+}

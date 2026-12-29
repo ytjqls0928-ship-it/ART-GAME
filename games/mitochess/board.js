@@ -2,6 +2,8 @@
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
 const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas']]);
+// Sound is optional: the game runs the same when it is off or fails to load.
+const sfx=(name,options)=>window.Sound?.play(name,options);
 const simpleEffects=$('#simpleEffects');
 const motionKey='mitochess.simpleEffects';
 simpleEffects.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1754,7 +1756,7 @@ async function startBattle(automatic){
    return {el,side,pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
- const state=battle={verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
+ const state=battle={falls:0,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  const tick=Combat.create(teams,{
  phantom(u,source){
@@ -1796,6 +1798,7 @@ async function startBattle(automatic){
   layer.animate([{opacity:0},{opacity:1,offset:.16},{opacity:.84,offset:.55},{opacity:0}],550).onfinish=()=>layer.remove()
  },
  move(u,dest){
+  sfx('step',{rate:.9+.2*Math.random()});
   u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
   Object.assign(u.el.style,layout[dest])
  },
@@ -1961,7 +1964,14 @@ async function startBattle(automatic){
   if(performance.now()<state.entry)return;
   const result=tick();
   for(const u of state.fighters){
-   if(!u.hp){u.el.hidden=true;continue}
+   if(!u.hp){
+    if(!u.fallen){
+     u.fallen=true;
+     // Each defeated opponent rings a little higher than the one before.
+     if(u.side^mine)sfx('kill',{rate:2**(Math.min(7,state.falls++)/12)})
+    }
+    u.el.hidden=true;continue
+   }
    if(u===peekRage)showRage(u);
    u.el.querySelector('.hp span').style.width=100*u.hp/u.max+'%';
    u.el.querySelector('.hp i').style.width=100*u.shield/u.max+'%';
@@ -2052,6 +2062,8 @@ function burnRing(field){
 // The ring ignites on the far half and the pieces leap out of it. Returns the wait before the fight (ms).
 function arrive(guests){
  const field=$('#field');
+ // The last drum hit of the clip is timed to the landing.
+ sfx('arrive',{skip:simpleEffects.checked?.6:0});
  if(simpleEffects.checked){
   for(const u of guests)u.el.animate([{opacity:0},{opacity:1}],{duration:350,fill:'backwards'});
   return 450
@@ -2191,7 +2203,7 @@ function move(i){
  let returned=false;
  for(const j of [selected,i])if(copy[j]&&(j>=28||copy[j].temporary==='open'))delete copy[j].temporary;
  for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
- me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
+ if(selected!==i)sfx('place');me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
 }
 // Dragging is a second way to call move(). Tapping a piece and then a tile still works.
 let carry=null,ignoreClick=0;
@@ -2360,14 +2372,15 @@ function receive(id,purchase=null){
  const a=me.units,slot=a.indexOf(null,28);
  if(slot<0&&a.filter(u=>u?.id===id&&u.star===1).length<2)return '';
  a[slot<0?37:slot]=unit(id);
- let msg=names[id]+' · 대기석에 추가했어요';
+ let msg=names[id]+' · 대기석에 추가했어요',top=0;
  for(let star=1;star<=2;star++){
  const ids=a.map((u,j)=>u?.id===id&&u.star===star?j:-1).filter(j=>j>=0);
  if(ids.length<3)break;
- const first=a[ids[0]];first.star++;for(const j of ids.slice(1,3)){Studio.transfer(quest.gear,a[j],first);if(a[j].seal)first.seal=true;a[j]=null}
+ const first=a[ids[0]];top=++first.star;for(const j of ids.slice(1,3)){Studio.transfer(quest.gear,a[j],first);if(a[j].seal)first.seal=true;a[j]=null}
  msg=names[id]+' ★'.repeat(1)+' '+first.star+'레벨 합성 완료'+(battle?' · 다음 전투부터 적용':'')
  }
  a.length=37;
+ if(top)sfx('star'+top);
  if(a.some(u=>u?.id===id&&u.star===3)&&!quest.completed.has(id)){
   quest.completed.add(id);
   quest.queue=quest.queue.filter(k=>k!==id);
@@ -2489,8 +2502,8 @@ board.addEventListener('click',e=>{
   return buy(+d.buy)
  }
  switch(b.id){
- case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz'))quest.dada.folded=true;shop=roll();break;
- case 'xp':if(me.level===10)return say('최고 레벨입니다');if(spendable()<4)return say('물감이 부족해요');paint-=4;gain(4);break;
+ case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz'))quest.dada.folded=true;shop=roll();sfx('roll');break;
+ case 'xp':if(me.level===10)return say('최고 레벨입니다');if(spendable()<4)return say('물감이 부족해요');paint-=4;gain(4);sfx('xp');break;
  case 'sell':{
   const sold=me.units[selected];
   if(!sold||battle&&selected<28)return;
