@@ -1829,7 +1829,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 .paintCast.degas.bloom u::after{border-color:#ffc1da;transform:scale(1.4,.7) rotate(-28deg)}
 
 /* Star rank at a glance: 1 star is unchanged, 2 stars a thin yellow rim, 3 stars a neon green rim; larger figures on the bench. */
-#stage #field [data-star="2"]{--rim:#ffd84a;--halo:4px}
+#stage #field [data-star="2"]{--rim:#edf4ff;--halo:4px}
 #stage #field [data-star="3"]{--rim:#50e4d5;--halo:7px}
 #stage #field :is([data-star="2"],[data-star="3"]) .art.sculptor{
  filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 var(--halo) var(--rim))
@@ -1852,7 +1852,7 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #bench .unit{container-type:size}
 :root #stage #bench .unit .art.sculptor{width:min(128cqh,142cqw);bottom:-7cqh}
 :root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){height:78cqh;width:78cqh;max-width:86cqw;aspect-ratio:1}
-:root #stage #bench [data-star="2"]{--rim:#ffd84a;--halo:4px}
+:root #stage #bench [data-star="2"]{--rim:#edf4ff;--halo:4px}
 :root #stage #bench [data-star="3"]{--rim:#50e4d5;--halo:7px}
 :root:not(.simpleEffects) #stage #bench :is([data-star="2"],[data-star="3"]) .art.sculptor{
  filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 var(--halo) var(--rim))}
@@ -1944,7 +1944,7 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 }
 /* Phones: keep the rows tall enough to tap. */
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #tools .traitRow{padding-block:.3cqw}}
-/* Star rank: gold edge and soft teal glow (filters #star2 and #star3 are in index.html). */
+/* Star rank: soft silver and teal glows (filters #star2 and #star3 are in index.html). */
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="2"] .unit .art.sculptor.sculptor{filter:url(#star2)}
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit .art.sculptor.sculptor{filter:url(#star3)}
 :root #stage :is(#field,#bench) :is([data-star="2"],[data-star="3"]) .unit.unit.unit :is(.monogram,.art:not(.sculptor)){border:1px solid var(--rim);box-shadow:none}
@@ -1981,4 +1981,5 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  :root #stage{background-size:185% 155%;background-position:center 30%}
  :root #stage #field .row button::before{background-size:calc(100% - 2px) calc(100% - 2px)}
 }
+:root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="2"] .unit.unit.unit :is(.monogram,.art:not(.sculptor)){box-shadow:0 0 4px #edf4ff8c}
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit.unit.unit :is(.monogram,.art:not(.sculptor)){box-shadow:0 0 4px #50e4d58c}

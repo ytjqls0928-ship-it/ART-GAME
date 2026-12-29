@@ -57,7 +57,7 @@ const dragging=async(p,w,errs)=>{
  // Star rank at a glance: 1 star unchanged, 2 stars yellow, 3 stars soft teal; larger on the bench.
  const rims=await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[1,2,3].forEach((star,k)=>{m.units[k*2+7]={id:13,star,gear:-1,items:[]};m.units[28+k]={id:13,star,gear:-1,items:[]}});__t.draw();
   const art=s=>getComputedStyle(document.querySelector('[data-slot="'+s+'"] .art'));return [7,9,11].map(s=>(id=>id?document.getElementById(id[1])?.querySelector('feFlood')?.getAttribute('flood-color'):'-')(art(s).filter.match(/#(star\d)/))).join('|')+' '+[29,30].map(s=>(parseFloat(art(s).width)/parseFloat(art(28).width)).toFixed(2)).join()+' '+(Math.abs(parseFloat(art(28).width)/parseFloat((()=>{m.units[21]={id:13,star:1,gear:-1,items:[]};__t.draw();return art(21).width})())-1)<.12)});
- if(rims!=='-|#ffd84a|#50e4d5 1.07,1.13 true')errs.push('별 등급 구분 '+rims);
+ if(rims!=='-|#edf4ff|#50e4d5 1.07,1.13 true')errs.push('별 등급 구분 '+rims);
  // Random drags anywhere on the board never lose, copy or strand a piece.
  await reset();const start=(await ids()).filter(x=>x>=0).sort().join(),area=await p.evaluate(()=>{const a=document.querySelector('[data-slot="0"]').getBoundingClientRect(),b=document.querySelector('[data-slot="36"]').getBoundingClientRect();return [a.x,a.y,b.right-a.x,b.bottom-a.y]});
  let seed=w;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,any=()=>[area[0]+rnd()*area[2],area[1]+rnd()*area[3]];let texts=0;
