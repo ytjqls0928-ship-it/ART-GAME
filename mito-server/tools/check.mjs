@@ -17,10 +17,10 @@ for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40
  for(const few of [10,1])for(let c=1;c<=5;c++){const ids=P.flatMap((p,i)=>p.c===c&&!p.retired?[i]:[]),l=P.map((_,i)=>i%3?10:few),by={};
   for(const [i,w] of shares(ids,l)){by[P[i].tags[0]]=(by[P[i].tags[0]]||0)+w}
   const v=Object.values(by);assert(v.every(w=>Math.abs(w-1/v.length)<1e-9),c+'코 사조별 확률 '+JSON.stringify(by))}
- // Untaken artists keep coming: once the open ones are sold out, the locked ones of that tier step in.
- const src=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8'),body=src.match(/function shopPool\(tier,left\)\{[\s\S]*?\n\}/)[0];
- const pick=(l,done=[])=>new Function('pools','quest','availableCard','return '+body)([[],[],[],[],five],{completed:new Set(done)},id=>id===57||id===62||id===29)(4,l);
- const l=P.map(()=>10);assert.deepEqual(pick(l),[29,57,62]);assert.deepEqual(pick(l,[29]),[57,62]);l[57]=l[62]=0;assert.deepEqual(pick(l,[29]),[6,47,51]);assert(five.includes(drawArtist(pick(l,[29]),l)));
+ // Locked artists never appear, not even when every open one of the tier is sold out.
+ const src=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8'),body=src.match(/const shopPool=(.*);/)[1];
+ const pick=(l,done=[])=>new Function('pools','shopEligible','return '+body)([[],[],[],[],five],id=>[57,62,29].includes(id)&&!done.includes(id))(4,l);
+ const l=P.map(()=>10);assert.deepEqual(pick(l),[29,57,62]);assert.deepEqual(pick(l,[29]),[57,62]);l[57]=l[62]=0;assert.deepEqual(pick(l,[29]),[]);assert.equal(drawArtist([],l),undefined);
  // A student who is out, or who left, gives every card back at once.
  const out={life:0,ended:true,units:[{id:57,star:3}]},gone={life:40,ended:true,units:[{id:62,star:3}]};assert.equal(tool.availableStock([out])[57],10);assert.equal(tool.availableStock([gone])[62],10);assert.equal(tool.availableStock([{...out,life:5,ended:false}])[57],1)}
 // unlock workshop

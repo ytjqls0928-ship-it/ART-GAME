@@ -1001,18 +1001,16 @@ function unlock(){
 }
 const availableCard=i=>!locks.includes(i)||quest.open.has(i);
 const shopEligible=id=>availableCard(id)&&!quest.completed.has(id);
-// Who can fill a slot of this tier. Artists still locked step in once the open ones are sold out, so a tier never runs dry.
-function shopPool(tier,left){
- const ids=pools[tier].filter(id=>left[id]>0&&!quest.completed.has(id)),open=ids.filter(availableCard);
- return open.length?open:ids
-}
+// Who can fill a slot of this tier. Locked artists never appear. A tier that is sold out leaves the slot undefined ("품절"),
+// because raising the other tiers would change the odds. A bought slot is null.
+const shopPool=(tier,left)=>pools[tier].filter(id=>left[id]>0&&shopEligible(id));
 function inventoryPage(){
  const left=stock(),row=odds[me.level-1];
  const groups=pools.map((ids,t)=>{
   const share=shares(shopPool(t,left),left);
   return '<h4>'+ (t+1)+'포인트 · 미술가당 '+stockRules.limits[t]+'장</h4>'+ids.map(id=>{
    const chance=row[t]*(share.get(id)||0);
-   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)||chance?chance.toFixed(2)+'%':'잠김')+'</em></button>'
+   return '<button class="tagline" data-info="'+id+'"><b>'+names[id]+' · '+left[id]+'장 남음</b><em>'+(quest.completed.has(id)?'3성 완성':availableCard(id)?chance.toFixed(2)+'%':'잠김')+'</em></button>'
   }).join('')
  }).join('');
  page('<small data-inventory>공동 카드 재고</small><h2>생존 '+players().filter(living).length+' / '+players().length+'</h2><p>전장과 대기석의 1·2·3성은 각각 1·3·9장을 사용해요. 판매하거나 탈락하면 바로 상점으로 돌아가요. 확률은 상점 한 칸 기준이에요. 같은 코스트에서는 모든 사조가 같은 확률로 나오고, 한 사조에 화가가 여럿이면 그 안에서 똑같이 나눠요.</p>'+groups+'<footer><button data-close>닫기</button></footer>')
@@ -1072,7 +1070,7 @@ function showOdds(){
  page('<small>Lv. '+me.level+'</small><h2>상점 등장 확률</h2>'+
   '<table class="odds" aria-label="코스트별 상점 등장 확률"><thead><tr>'+header+'</tr></thead>'+
   '<tbody>'+rows+'</tbody></table>'+
-  '<p>상점 한 칸 기준이에요. 같은 코스트에서는 모든 사조가 같은 확률로 나와요. 이 표는 레벨에 따라서만 달라지고, 남은 카드 수나 다른 참가자 때문에 바뀌지 않아요. 해금한 화가가 모두 팔린 코스트에서는 아직 잠긴 화가가 대신 나와요. 해금 보장 카드는 별도예요.</p>'+
+  '<p>상점 한 칸 기준이에요. 같은 코스트에서는 모든 사조가 같은 확률로 나와요. 이 표는 레벨에 따라서만 달라지고, 남은 카드 수나 다른 참가자 때문에 바뀌지 않아요. 잠긴 화가는 나오지 않고, 한 코스트가 모두 팔리면 그 칸은 품절로 비어요. 해금 보장 카드는 별도예요.</p>'+
   '<footer><button data-stock>공동 카드 재고</button><button data-close>닫기</button></footer>')
 }
 function roll(nextRound=false){
@@ -1089,7 +1087,7 @@ function roll(nextRound=false){
    let n=Math.random()*100;
    const tier=odds[me.level-1].findIndex(w=>(n-=w)<0);
    id=drawArtist(shopPool(tier,left),left);
-   if(id==null)return null
+   if(id==null)return
   }
   left[id]--;return id
  })
@@ -2754,7 +2752,7 @@ function receive(id,purchase=null){
   shop.forEach((k,i)=>{
    if(k!==id||purchase?.shop===shop&&purchase.i===i)return;
    const next=drawArtist(shopPool(cost(id)-1,left),left);
-   shop[i]=next??null;
+   shop[i]=next;
    if(next!=null)left[next]--;
   })
  }
@@ -2819,7 +2817,7 @@ function draw(msg){
   sale.append(warning)
  }
  $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · <b></b>의 전투판이에요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
- levelPanel()+(dadaQuiz()||shop.map((id,i)=>id===null?'<button disabled>구매 완료</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
+ levelPanel()+(dadaQuiz()||shop.map((id,i)=>id==null?'<button disabled>'+(id===null?'구매 완료':'품절')+'</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
  $('#library').textContent='덱 도감 · '+label(p.round||round);refreshRoad();
  if(!view){
  if(channel.orders.size)showOrders();
