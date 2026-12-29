@@ -2399,18 +2399,19 @@ function endRaid(state,cleared,layout,mine){
   sfx('cheer');
   if(!simpleEffects.checked&&!reducedMotion.matches){$('#field').classList.add('curtain');cheer(state.fighters.filter(u=>u.hp>0&&u.side===mine))}
  }
- const still=simpleEffects.checked||reducedMotion.matches,close=raid.start+Match.raidTime-(still?0:returnTime+60),rested=performance.now()+cheerTime;
+ const still=simpleEffects.checked||reducedMotion.matches,close=raid.start+Match.raidTime-(still?0:returnTime+60),auto=performance.now()+cheerTime+2500;
+ let rested=performance.now()+cheerTime;
  state.timer=setInterval(()=>{
-  // Move on once everything is picked up; in a ranked room, once everybody has. One idle student must not
-  // hold the room, so there the prizes left on the floor come by themselves after a few seconds.
-  const ranked=!!raid.from.verdict,now=performance.now(),left=close-now,pick=ranked?Math.min(left,rested+2500-now):left;
-  if(pick<=0)raid.loot.forEach(d=>pickLoot(d));
+  // Prizes left on the floor fly into the paint and the items by themselves after a few seconds. Move on once
+  // everything is picked up; in a ranked room, once everybody has.
+  const ranked=!!raid.from.verdict,now=performance.now(),left=close-now,pick=Math.min(left,auto-now),rest=raid.loot.filter(d=>!d.got);
+  if(pick<=0&&rest.length){rest.forEach(d=>pickLoot(d));raid.auto=rest.length;rested=now+500;draw()}
   const waiting=raid.loot.some(d=>!d.got);
   if(!waiting)channel.done=round;
   const others=ranked&&!(channel.done===round&&channel.together);
-  if(left>0&&(waiting||others||now<rested))return void raidBanner(cleared?'먹물 괴물을 물리쳤어요!':'괴물이 달아났어요',(waiting?'보상을 눌러 주워요 · ':others?'모두 끝나면 다음 라운드 · ':'다음 라운드까지 ')+Math.ceil((waiting?pick:left)/1000)+'초'+(cleared?'':' · 보상 일부를 놓쳤어요'));
+  if(raid.auto&&now<rested)return void raidBanner('보상을 모두 챙겼어요!','남은 '+raid.auto+'개는 저절로 들어왔어요');
+  if(now<rested||left>0&&(waiting||others))return void raidBanner(cleared?'먹물 괴물을 물리쳤어요!':'괴물이 달아났어요',(waiting?'보상을 눌러 주워요 · ':others?'모두 끝나면 다음 라운드 · ':'다음 라운드까지 ')+Math.max(0,Math.ceil((waiting?pick:left)/1000))+'초'+(cleared?'':' · 보상 일부를 놓쳤어요'));
   clearInterval(state.timer);
-  raid.loot.forEach(d=>pickLoot(d));
   const end=()=>{if(state===battle)finish('난입 종료')};
   still?end():walkHome(state,layout,mine,end)
  },100)

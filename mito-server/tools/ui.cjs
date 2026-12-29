@@ -96,6 +96,11 @@ const raid=async(p,errs)=>{
  console.log('난입과 도구',errs.length?errs:'정상')
 };
 // Lobby atlas: the old badge is gone; every active artist appears with portrait and role, and nothing overflows.
+ // Nobody touches the rest: it is in the paint and the items a few seconds later, on screen too, and the round moves on at once.
+ const won=Date.now();
+ await p.waitForFunction(()=>/저절로/.test(document.querySelector('#raidBanner span')?.textContent),null,{timeout:6000});
+ const got=await p.evaluate(()=>({paint:__t.paint(),bag:__t.q().gear.reduce((a,b)=>a+b),shown:+document.querySelector('#dock .col b').textContent.replace(/\D/g,''),chips:[...document.querySelectorAll('.itemGrid [data-item]')].reduce((n,e)=>n+(+e.querySelector('b')?.textContent||1),0)}));
+ if(got.paint!==before+3||got.shown!==got.paint||got.bag!==4||got.chips!==4)errs.push('난입 자동 줍기 '+JSON.stringify([before,got]));
 const atlas=async(p,w,errs)=>{
  await p.screenshot({path:out+'/lobby_'+w+'.png'});
  const phone=w<500;await p.locator(phone?'#shortcuts button:text-is("사조별 도감")':'#atlasOpen').click();await p.waitForTimeout(400);
