@@ -1,6 +1,6 @@
 // Rule regression check. Run after `node mito-server/prepare.mjs`; the last line must be OK.
 import assert from 'node:assert';
-import {Atelier as A,Match as M,Dream,poolTools} from '../engine.gen.js';
+import {Atelier as A,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
 const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크');
 assert(P.length===64-0||P.length===63);assert.equal(L,40);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
 const live=P.filter(p=>!p.retired);assert(live.every(p=>sub(p).length<=2));
@@ -35,7 +35,19 @@ assert.deepEqual([1,2,3].map(s=>Math.round(lone(42,s).max)),[135,270,743]);
 // Inspiration time is added on top of the server's formation limit; both files must agree.
 const {formationLimit,roomSizes,joinRoom,makeRoom}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
 const draftSeconds=+screen.match(/timing=\{[^}]*draft:(\d+)/)[1];
-for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0),'배치 제한 '+r);
+for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0)+([6,12,18,24,30].includes(r)?M.raidTime:0),'배치 제한 '+r);
+// Monster break-ins: prizes grow every stage, and a pack that escapes costs exactly one tool (or the paint at 1-5).
+{const tally=r=>['base','work','kit','paint'].map(k=>M.spoils(r).filter(x=>x===k).length);
+ assert.deepEqual([5,11,17,23,29].map(tally),[[1,0,0,3],[1,0,1,4],[2,0,1,5],[0,1,1,6],[1,1,2,8]]);
+ assert.deepEqual(Array.from({length:30},(_,i)=>i+1).filter(M.raidDue),[5,11,17,23,29]);
+ for(const r of [11,17,23,29])assert.equal(M.salvage(M.spoils(r)).length,M.spoils(r).length-1);
+ assert.deepEqual(M.salvage(M.spoils(5)),['base']);
+ for(const r of [5,11,17,23,29])assert(M.raid(r).units.filter(Boolean).every(u=>u.monster&&u.hp>0&&u.atk>0));
+ assert(M.raidIntro+M.raidTicks*50+2500<M.raidTime);
+ // A reforger keeps the class, always changes the piece, and never creates or loses one.
+ const bag=Studio.ids.map(()=>0);bag[3]=1;bag[20]=1;
+ for(let i=0,a=3,b=20;i<300;i++){const x=Studio.reforge(bag,a),y=Studio.reforge(bag,b);assert(x!==a&&x<8&&y!==b&&y>=8);a=x;b=y;assert.equal(bag.reduce((p,q)=>p+q),2)}
+ assert.equal(Studio.reforge(bag,bag.indexOf(0)),-1)}
 // Ranked rooms: nobody is left over from four students up, and rooms stay even.
 for(let n=4;n<=40;n++){const s=roomSizes(n);assert.equal(s.reduce((a,b)=>a+b),n);assert(Math.min(...s)>=4&&Math.max(...s)<=8&&s[0]-s.at(-1)<=1,'방 나누기 '+n);assert(n===8||Math.max(...s)<=7,'늦은 학생 자리 '+n)}
 assert.deepEqual([25,26,27].map(roomSizes),[[7,6,6,6],[7,7,6,6],[7,7,7,6]]);

@@ -11,7 +11,9 @@ const card = (id) => int(id, painters.length - 1);
 const inspirationRounds = [7, 14, 20];
 const pool = poolTools(painters, unit, inspirationRounds, () => 1);
 // Wait for a missing formation after the first one arrives. Choosing an inspiration gets its own time on top.
-export const formationLimit = (round) => 90000 + (inspirationRounds.includes(round) ? 25000 : 0);
+// So does the monster break-in that ends the round before; it takes the same time for everyone.
+export const formationLimit = (round) =>
+  90000 + (inspirationRounds.includes(round) ? 25000 : 0) + (Match.raidDue(round - 1) ? Match.raidTime : 0);
 function validate(input, g, reward) {
   const {
     round,

@@ -387,7 +387,7 @@ function mainBonus(id,g){
  return Math.max(0,...painters[id].tags.map(t=>mainRate(t,g)))
 }
 function stats(u,g,owner,slot,amount=owner.paint){
- if(u.monster)return {hp:48,max:48,atk:11,crit:0,first:0,extra:0,res:0,heal:0,execute:0};
+ if(u.monster)return {hp:u.hp||48,max:u.hp||48,atk:u.atk||11,crit:0,first:0,extra:0,res:0,heal:0,execute:0};
  const p=painters[u.id],bonus=t=>p.tags.includes(t)?value(t,count(g,t)):0,buff=t=>bonus(t)/100;
  const sum=label=>p.tags.reduce((s,t)=>s+(effects[t][0]===label?buff(t):0),0);
  const muse=Muse.bonuses(owner,slot);
@@ -621,9 +621,11 @@ const Studio=(()=>{
   if(id>=8&&worn.includes(id))return '같은 완성 장비는 한 개만 착용해요';
   worn.push(id);bag[id]--;return ''
  }
- function remove(bag,u,i){
-  if(!u?.items?.hasOwnProperty(i))return;
-  bag[u.items.splice(i,1)[0]]++
+ // A reforger turns one stored piece into another of the same class.
+ function reforge(bag,id,rng=Math.random){
+  if(!(bag[id]>0))return -1;
+  const next=pick((id<8?base:finished).filter(i=>i!==id),rng);
+  bag[id]--;bag[next]++;return next
  }
  function transfer(bag,from,to){
   for(const id of from.items||[]){
@@ -647,7 +649,7 @@ const Studio=(()=>{
   for(const id of u.items||[])for(const [key,val] of Object.entries(all[id].mods))e[key]=(e[key]||0)+val;
   return e
  }
- return {all,ids,base,finished,pick,open,recipe,can,craft,equip,remove,transfer,shift,bonuses}
+ return {all,ids,base,finished,pick,open,recipe,can,craft,equip,reforge,transfer,shift,bonuses}
 })();
 
 // Art inspirations. A card's numeric id is its motif plus 24 times its tier.

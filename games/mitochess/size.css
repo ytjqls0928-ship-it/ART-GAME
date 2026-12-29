@@ -2028,3 +2028,58 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 .simpleEffects #stage .unlockCard{animation-name:unlockFade}
 @keyframes unlockFade{0%,100%{opacity:0}10%,88%{opacity:1}}
 @media(max-aspect-ratio:13/10) and (max-width:700px){#stage #unlocked{top:23.2%;left:21%;gap:2%}#stage .unlockCard{min-width:0;width:29%}}
+/* Monster break-in: banner, prizes on the floor, tongs and reforger, stage tracker. */
+#raidBanner{position:absolute;z-index:60;left:50%;top:3.2%;translate:-50% 0;display:grid;grid-template-columns:auto auto;column-gap:.7cqw;align-items:center;padding:.5cqw 1.5cqw .55cqw 1.1cqw;border:1px solid #b48bff;border-radius:.7cqw;background:linear-gradient(160deg,#2a1746f2,#120c26f2);color:#f4ecff;box-shadow:0 .4cqw 1.4cqw #0009;pointer-events:none;white-space:nowrap}
+#raidBanner .raidMark{grid-row:1/3;width:2.9cqw;color:#c79bff}
+#raidBanner b{font:800 1.5cqw/1.2 system-ui}
+#raidBanner span{font:600 max(.95cqw,10px)/1.3 system-ui;color:#ffe08a;font-variant-numeric:tabular-nums}
+#field .boss .unit{scale:1.32;transform-origin:50% 85%}
+#stage #field button.loot{position:absolute;z-index:45;translate:0 0;--w:clamp(38px,4.3cqw,78px);width:var(--w);height:var(--w);min-height:0;margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);opacity:1;filter:none;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #ffe5a0;background:radial-gradient(circle at 38% 30%,#7b6aa8,#2b2147 75%);color:#fff3cf;box-shadow:0 .25cqw .6cqw #0009;cursor:pointer;touch-action:manipulation;transform:none;clip-path:none}
+#stage #field button.loot .workIcon{font:normal calc(var(--w)*.55)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#stage #field button.loot svg{width:66%;height:66%}
+#stage #field button.loot.paint{border:0;background:none;box-shadow:none}
+#stage #field button.loot.paint svg{width:62%;height:78%;filter:drop-shadow(0 2px 2px #000a)}
+#stage #field button.loot.work{border-color:#ffc94b;background:radial-gradient(circle at 38% 30%,#d8944f,#5a2c30 75%)}
+#stage #field button.loot.kit{border-color:#8ff0dc;background:radial-gradient(circle at 38% 30%,#2f8d86,#123640 75%);color:#e6fffa}
+#stage #field button.loot:disabled{pointer-events:none;opacity:1}
+#stage .itemGrid .toolChip.kit{border-color:#7fdccb;background:linear-gradient(150deg,#235e62,#142a3b);color:#dffcf5}
+#stage .itemGrid .toolChip.kit.spent{opacity:.5;filter:saturate(.4)}
+#stage .itemGrid .toolChip.kit.on{border-color:#ffe28a;background:#7a5325}
+.kitIcon{display:block;pointer-events:none}
+#stage .toolChip .kitIcon{width:min(70cqw,70cqh);height:min(70cqw,70cqh)}
+#itemCarry .kitIcon{width:1.7em;height:1.7em;color:#dffcf5}
+#book .workshop .workSlots .pullAll{display:inline-flex;align-items:center;gap:.35em;width:auto;padding:0 .6em;font:700 12px/1 system-ui;white-space:nowrap}
+.workSlots .pullAll .kitIcon{width:1.35em;height:1.35em}
+#book .workSlots .pullAll small{font:600 11px/1 system-ui;letter-spacing:0;color:#ffe08a}
+.roadmap{margin:.2em 0 1em;font-size:15px}
+.roadNow{display:flex;align-items:stretch;gap:0;border:1px solid #c9a568;border-radius:.6em;overflow:hidden;background:linear-gradient(180deg,#141b2b,#0a0f1b);color:#dfe6f3}
+.roadNow>strong{display:grid;place-items:center;min-width:3.6em;padding:0 .7em;font-size:1.25em;background:#22304a;color:#fff}
+.roadBar{list-style:none;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));grid-auto-flow:column;flex:1;margin:0;padding:.35em .3em;gap:.15em}
+.roadBar:has(.raid){--n:7}
+.roadBar li{display:grid;justify-items:center;gap:.1em;padding:.3em .1em .2em;border-radius:.45em;color:#93a0b8;min-width:0}
+.roadBar li i{display:grid;place-items:center;width:1.9em;height:1.9em}
+.roadBar svg,.roadKey svg{width:100%;height:100%;display:block}
+.roadBar li b{font:700 .78em/1.1 system-ui;white-space:nowrap}
+.roadBar .past{opacity:.42}
+.roadBar .raid{color:#d3a6ff}
+.roadBar .muse{color:#8fd8ff}
+.roadBar .quiz{color:#a4e6b0}
+.roadBar .now{background:linear-gradient(180deg,#6b4a12,#32230c);color:#ffd257;box-shadow:inset 0 0 0 1.5px #ffd257}
+.roadBar .now b{color:#fff}
+.roadmap>p{margin:.55em 0 .4em;line-height:1.5}
+.roadmap details{margin:.2em 0}
+.roadmap summary{cursor:pointer;padding:.35em 0;font-weight:700}
+.roadmap details .roadBar{margin:.3em 0;border-radius:.5em;background:#101726;border:1px solid #2f3a52;font-size:.86em}
+.roadmap details .roadBar.here{border-color:#ffd257}
+.roadKey{display:flex;flex-wrap:wrap;gap:.3em .9em;font-size:.88em}
+.roadKey span{display:inline-flex;align-items:center;gap:.3em}
+.roadKey i{width:1.2em;height:1.2em}
+.roadKey .raid{color:#d3a6ff}
+@media(max-aspect-ratio:13/10){
+ #raidBanner{padding:1.2cqw 3cqw 1.2cqw 2.4cqw;border-radius:1.6cqw;column-gap:1.8cqw;top:16.4%;left:61%}
+ #stage:has(#raidBanner) #awayPlayer{visibility:hidden}
+ #raidBanner .raidMark{width:7cqw}
+ #raidBanner b{font-size:3.7cqw}
+ #raidBanner span{font-size:2.7cqw}
+}
+@media(max-width:520px){.roadmap{font-size:13px}.roadNow>strong{min-width:2.7em;padding:0 .4em}.roadBar li i{width:1.7em;height:1.7em}}

@@ -16,6 +16,33 @@ const Match=(()=>{
   for(const i of r===1?[10]:[9,11])units[i]={monster:true};
   return {name:'먹물 괴물 ×'+r,units,monster:true,gifts:[],paint:0}
  }
+ // Ink monsters break in right after the duel of every fifth round. The round number does not move,
+ // so the ranked server never sees them. One entry per stage: [slot, health, attack] and the spoils.
+ const raids=[
+  {pack:[[10,100,20],[12,100,20]],base:1,works:0,kit:0,paint:3},
+  {pack:[[3,260,40],[8,140,28],[12,140,28]],base:1,works:0,kit:1,paint:4},
+  {pack:[[3,440,62],[8,215,42],[12,215,42]],base:2,works:0,kit:1,paint:5},
+  {pack:[[3,600,85],[8,240,58],[10,240,58],[12,240,58]],base:0,works:1,kit:1,paint:6},
+  {pack:[[3,660,115],[1,225,75],[5,225,75],[9,225,75],[11,225,75]],base:1,works:1,kit:2,paint:8}
+ ];
+ const raidDue=r=>r%6===5;
+ // Entrance, fight and pick-up together. The same length for everyone; the server allows this much extra time.
+ const raidTime=14000,raidIntro=1200,raidTicks=180;
+ function raid(r){
+  const {pack}=raids[Math.ceil(r/6)-1],units=Array(37).fill(null);
+  pack.forEach(([slot,hp,atk],i)=>{units[slot]={monster:true,hp,atk,boss:i===0&&r>6}});
+  return {name:'먹물 괴물 난입',units,monster:true,raid:true,gifts:[],paint:0}
+ }
+ // Everything a pack carries, in the order it falls. Tools come last, so they drop with the last monster.
+ function spoils(r){
+  const {base,works,kit,paint}=raids[Math.ceil(r/6)-1];
+  return ['base','work','paint','kit'].flatMap((kind,i)=>Array([base,works,paint,kit][i]).fill(kind))
+ }
+ // If time runs out, one tool stays behind; the first stage has no tool, so its undropped paint does.
+ function salvage(rest){
+  const n=rest.lastIndexOf('kit');
+  return n<0?rest.filter(kind=>kind!=='paint'):rest.filter((_,i)=>i!==n)
+ }
  function loss(r,count){
   const stage=Math.ceil(r/6);
   return stage+count*(stage>=3?2:1)
@@ -92,5 +119,5 @@ const Match=(()=>{
   }
   return {seed,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
  }
- return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,loss,duel,score}
+ return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,raids,raidDue,raidTime,raidIntro,raidTicks,raid,spoils,salvage,loss,duel,score}
 })();

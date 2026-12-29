@@ -67,6 +67,27 @@ const dragging=async(p,w,errs)=>{
  await p.mouse.click(1,1);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
  console.log(w,'기물 끌기',errs)
 };
+// Tongs, reforger, and the monsters that break in after a fifth round. One screen size is enough; it takes about 25 s.
+const raid=async(p,errs)=>{
+ const snap=()=>p.evaluate(()=>({r:__t.round(),paint:__t.paint(),tongs:__t.q().tongs,reforge:__t.q().reforge,bag:__t.q().gear.slice(),worn:__t.me().units[2]?.items?.length||0}));
+ const total=b=>b.reduce((x,y)=>x+y),mid=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},s);
+ const drag=async(from,to)=>{const a=await mid(from),b=await mid(to);await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(a[0]+15,a[1]+4,{steps:3});await p.mouse.move(...b,{steps:5});await p.waitForTimeout(80);await p.mouse.up();await p.waitForTimeout(80)};
+ await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const m=__t.me(),q=__t.q();m.units.fill(null);for(const [i,id] of [[0,7],[2,17],[4,22],[6,29],[9,14],[22,8]])m.units[i]={id,star:3,gear:-1,items:i===2?[8,1]:[]};m.level=9;m.life=100;q.gear.fill(0);q.gear[3]=1;q.reforge=1;__t.round(5);__t.draw()});
+ await drag('[data-tool=tongs]','[data-slot="2"]');let s=await snap();if(s.tongs!==2||s.worn||total(s.bag)!==3)errs.push('집게 '+JSON.stringify(s));
+ await drag('[data-tool=reforge]','[data-item="3"]');s=await snap();if(s.reforge||s.bag[3]||total(s.bag)!==3||s.bag[8]!==1)errs.push('재조합기 '+JSON.stringify(s));
+ await p.evaluate(()=>document.querySelector('#fight').click());
+ await p.waitForSelector('#raidBanner',{timeout:70000});
+ await p.evaluate(()=>document.querySelector('#library').click());
+ const now=await p.evaluate(()=>document.querySelector('.roadBar .now')?.textContent);if(now!=='난입')errs.push('스테이지 표시 '+now);
+ await p.evaluate(()=>document.querySelector('#shut').click());
+ await p.waitForFunction(()=>!/난입/.test(document.querySelector('#raidBanner b').textContent),null,{timeout:15000});
+ const before=(await snap()).paint;await p.evaluate(()=>document.querySelector('.loot.paint').click());if((await snap()).paint!==before+1)errs.push('물감 줍기');
+ await p.waitForFunction(()=>!document.querySelector('#raidBanner'),null,{timeout:20000});
+ const e=await snap();if(e.r!==6||total(e.bag)!==4||e.paint<before+3+7)errs.push('난입 보상 '+JSON.stringify([before,e]));
+ // Back to the opening round for the checks that follow.
+ await p.waitForTimeout(400);await p.evaluate(()=>{__t.round(1);document.querySelectorAll('dialog[open]').forEach(d=>d.close());__t.draw()});
+ console.log('난입과 도구',errs.length?errs:'정상')
+};
 // Lobby atlas: the old badge is gone; every active artist appears with portrait and role, and nothing overflows.
 const atlas=async(p,w,errs)=>{
  await p.screenshot({path:out+'/lobby_'+w+'.png'});
@@ -84,7 +105,7 @@ const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
  if(u.startsWith('/api/')){const a=u.split('/').pop();r.setHeader('content-type','application/json');
   return r.end(JSON.stringify(a==='login'?{nick:'테스트'}:a==='ranks'?{month:'2026-12',rows:[],accountLevel:1,xp:0}:a==='start'?{key:'testkey1234567',first:0,season:'2026-12'}:{peers:[]}))}
- const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock()};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:48,max:48,atk:11','{hp:1500,max:1500,atk:3'));r.end(b)})}).listen(0,async()=>{
+ const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
  const base='http://127.0.0.1:'+srv.address().port,b=await chromium.launch();let bad=0;
  await Promise.all([[1280,800],[1024,768],[844,390],[390,844]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(15000);const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss()});
   try{await p.goto(base+'/games/mitochess/?embedded=1');
@@ -99,6 +120,6 @@ const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
    const tag=id=>{dlg().querySelector('[data-info="'+id+'"]').click();const t=[...dlg().querySelectorAll('[data-tag]')].map(x=>x.dataset.tag).join('/');$('#prev,[data-list]').click();if(!dlg().querySelector('[data-info="6"]'))$('#library').click();return t};
    const out={다빈치:tag(6),라파엘로:tag(7),브루넬레스키:tag(13),마네:tag(29)};dlg().close();return {offers,lib,count,out}});
   const before=await p.evaluate(()=>document.querySelectorAll('.fighter,.unit,[data-unit]').length);await p.screenshot({path:`${out}/ui_${w}.png`});
-  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await dragging(p,w,errs);await extra(p,w,errs);if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
+  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await dragging(p,w,errs);if(w===1280)await raid(p,errs);await extra(p,w,errs);if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
  await b.close();srv.close();process.exit(bad)});
 

@@ -530,9 +530,41 @@ function example(i){
  const tags=Object.keys(effects).filter(t=>value(t,count(g,t)));
  page('<small>8인 편성 예시 · 모두 1성 기준</small><h2>'+name+'</h2><h4>미술사 이야기</h4><p>'+story.learn+'</p><p>🔍 '+story.look+'</p><h4>운영 방법</h4><p>'+desc+'</p>'+(i>=3?badge(name,g)+'<p>'+effects[name][2]+'</p>'+partners(name):'')+'<h4>활성 조합</h4>'+tags.map(t=>t+' '+measure(t,count(g,t))).join('　')+'<h4>추천 미술가</h4>'+cards(ids)+'<footer><button data-list>덱 도감</button><button data-close>닫기</button></footer>')
 }
+// Where this round sits in the stage, and when the monsters come.
+const roadIcons={
+ monster:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 5C24 5 27 12 27 18V27L23 24L19.5 27L16 24L12.5 27L9 24L5 27V18C5 12 8 5 16 5ZM12 13A2.3 2.7 0 1 0 12 18.4A2.3 2.7 0 1 0 12 13ZM20 13A2.3 2.7 0 1 0 20 18.4A2.3 2.7 0 1 0 20 13Z"/></svg>',
+ duel:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 5 22 21M26 5 10 21M17 24l7-7M15 24l-7-7M22 22l5 5M10 22l-5 5"/></svg>',
+ muse:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 13-3 4 19-13 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10 9 4 11l5 18 9-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="m20 9 1.8 3.9 4 .4-2.7 3 .9 4-3.7-1.7-3.4 2.3.3-4.1-3.2-2.6 4-1Z" fill="currentColor"/></svg>',
+ quiz:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h22v17H16l-6 6v-6H5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.5 11.5q.5-3 3.7-3 3.5 0 3.5 2.9 0 1.9-2 2.7-1.5.7-1.5 2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="16.2" cy="19" r="1.5" fill="currentColor"/></svg>'
+};
+const roadNames={monster:'괴물 전투',duel:'대결',muse:'영감 선택 후 대결',quiz:'퀴즈 특별전 후 대결'};
+const roadKind=r=>r<=2?'monster':choices.includes(r)?'muse':r%perStage===0?'quiz':'duel';
+function roadStage(s){
+ const raiding=!!battle?.raid;
+ const cell=(kind,name,text,done,here)=>'<li class="'+kind+(done?' past':here?' now':'')+'"'+(here?' aria-current="step"':'')+' title="'+text+' · '+name+'"><i>'+(kind==='raid'?raidMark:roadIcons[kind])+'</i><b>'+text+'</b></li>';
+ return '<ol class="roadBar'+(s===Math.ceil(round/perStage)?' here':'')+'" aria-label="'+s+'스테이지">'+list(perStage,i=>{
+  const r=(s-1)*perStage+i+1,here=r===round;
+  return cell(roadKind(r),roadNames[roadKind(r)],label(r),r<round||here&&raiding,here)+(Match.raidDue(r)?cell('raid','먹물 괴물 난입','난입',r<round,here&&raiding):'')
+ }).join('')+'</ol>'
+}
+function roadmap(open){
+ const stage=Math.ceil(round/perStage),raiding=!!battle?.raid,next=list(last,i=>i+1).find(r=>r>=round&&Match.raidDue(r));
+ const loot=next&&Match.spoils(next),n=kind=>loot.filter(k=>k===kind).length;
+ const gifts=loot&&[n('base')?'재료 '+n('base'):'',n('work')?'완성 장비 '+n('work'):'',n('kit')?'집게나 재조합기 '+n('kit'):'','물감 '+n('paint')].filter(Boolean).join(' · ');
+ return '<div class="roadmap" data-at="'+round+raiding+'"><div class="roadNow"><strong>'+(raiding?'난입':label(round))+'</strong>'+roadStage(stage)+'</div>'+
+  '<p>지금 <b>'+(raiding?'먹물 괴물 난입':label(round)+' '+roadNames[roadKind(round)])+'</b>'+(next?'<br>'+(raiding?'이번':'다음')+' 난입 · '+(raiding?'':next===round?'이번 대결 바로 뒤 · ':label(next)+' 대결 뒤 · ')+'보상 '+gifts:'')+'</p>'+
+  '<details'+(open?' open':'')+'><summary>전체 '+stages+'스테이지 보기</summary>'+list(stages,i=>roadStage(i+1)).join('')+
+  '<p class="roadKey">'+Object.keys(roadIcons).map(k=>'<span><i>'+roadIcons[k]+'</i>'+{monster:'괴물',duel:'대결',muse:'영감',quiz:'퀴즈 특별전'}[k]+'</span>').join('')+'<span class="raid"><i>'+raidMark+'</i>괴물 난입</span></p></details></div>'
+}
+function refreshRoad(){
+ const old=book.open&&book.querySelector('.roadmap');
+ // Ranked games redraw every second; leave an unchanged tracker alone so a tap on it is not lost.
+ if(old&&old.dataset.at!==round+String(!!battle?.raid))old.outerHTML=roadmap(old.querySelector('details').open);
+ if(battle?.raid)$('#library').textContent='덱 도감 · 난입'
+}
 function library(){
  const g=groupNow();
- page('<small>MITOCHESS　/　'+label(round)+'라운드 · '+wins+'승</small><h2>덱과 특성</h2>'+deckLinks()+'<p>상점 표시 · 초록 + 새 특성 활성화 / 금색 ↑ 단계 상승 / ★ 구매 시 합성. 배치 효과는 기존 미술가를 유지할 때 기준이에요.</p><h4>예술적 영감</h4><button data-grade="0">영감 도감 · 24종</button>'+(gifts.length?'<br>'+gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+'<h4>현재 배치 · '+g.length+'명</h4>'+cards(g.map(u=>u.id))+'<h4>보유 특성</h4>'+[...new Set(g.flatMap(u=>painters[u.id].tags))].map(t=>badge(t,g)).join('')+'<h4>전체 미술가</h4>'+cards(painters.flatMap((p,i)=>p.retired?[]:[i])))
+ page('<small>MITOCHESS　/　'+label(round)+'라운드 · '+wins+'승</small>'+roadmap()+'<h2>덱과 특성</h2>'+deckLinks()+'<p>상점 표시 · 초록 + 새 특성 활성화 / 금색 ↑ 단계 상승 / ★ 구매 시 합성. 배치 효과는 기존 미술가를 유지할 때 기준이에요.</p><h4>예술적 영감</h4><button data-grade="0">영감 도감 · 24종</button>'+(gifts.length?'<br>'+gifts.map(i=>giftsList[i].join(' · ')).join('<br>'):'2-1 · 3-2 · 4-2에 선택해요.')+'<h4>현재 배치 · '+g.length+'명</h4>'+cards(g.map(u=>u.id))+'<h4>보유 특성</h4>'+[...new Set(g.flatMap(u=>painters[u.id].tags))].map(t=>badge(t,g)).join('')+'<h4>전체 미술가</h4>'+cards(painters.flatMap((p,i)=>p.retired?[]:[i])))
 }
 function info(i,back=false){
  const p=painters[i],g=groupNow();
@@ -925,7 +957,7 @@ const income=n=>7+[10,20,30,40,50].filter(k=>n>=k).length;
 const fauveQuest=Atelier.fauveQuest;
 const locks=[24,6,27,28,29,30,42,...plans.야수주의.locks,modern.picasso];
 function resetQuest(){
- quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,realism:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),transformed:0,art:{note:0,grid:0},log:[]}
+ quest={progress:{},hand:null,dada:Dada.start(),open:new Set(),queue:[],completed:new Set(),stars:new Set(),heal:0,hits:0,realism:0,bursts:0,rolls:0,free:0,wait:0,gear:Studio.open(),tongs:3,reforge:0,transformed:0,art:{note:0,grid:0},log:[]}
 }
 function logEvent(text){quest.log.unshift(label(round)+' · '+text);quest.log.length=Math.min(12,quest.log.length)}
 function goals(){
@@ -1109,7 +1141,8 @@ function collectArt(damage){
  for(const line of lines)logEvent(line);
  return lines.length?' · '+lines.join(' · '):''
 }
-function advance(result,state){
+// Life, eliminations and art prizes from the duel itself.
+function settle(result,state){
  const before=players().filter(p=>p.bot&&living(p));
  if(!state.verdict)otherTable(state.rival);
  if(result.includes('승리')&&state.rival?.bot){
@@ -1129,13 +1162,16 @@ function advance(result,state){
  }
  if(state.verdict){me.life=state.verdict.life;me.botDamage=state.verdict.botDamage}
  result+=collectArt(state.damage);
- if(round<=2||round%6===3||round%6===5){
+ if(round<=2||round%6===3){
   const id=Studio.pick();
   quest.gear[id]++;
   const note='재료 획득 · '+Studio.all[id].name;
   logEvent(note);result+=' · '+note
  }
- if(state.verdict?.ended||!me.life||round===last||!players().slice(1).some(living))return endRun(result,round);
+ return result
+}
+const runOver=state=>!!(state.verdict?.ended||!me.life||round===last||!players().slice(1).some(living));
+function nextRound(result,state){
  quest.heal+=state.heal;quest.hits+=state.hits;quest.realism+=state.realism;quest.bursts+=state.bursts||0;
  const n=income(paint);paint+=n;logEvent('기본 7 · 이자 '+(n-7)+' · 총 +'+n);
  const winBonus=museEvent(result.includes('승리')?'win':result.includes('패배')?'loss':'draw');
@@ -1319,17 +1355,51 @@ function studioRail(){
   cells.push(chip(0,bag[id]-(pair?1:0)));
   if(pair)cells.push(chip(1,1))
  }
- const rows=Math.max(8,Math.ceil(cells.length/2));
- const title='아이템 도감 · 조합법과 장비 해제';
+ cells.unshift(kitChips());
+ const used=cells.length+1,rows=Math.max(8,Math.ceil(used/2));
+ const title='아이템 도감 · 조합법과 장착';
  return '<button id="studioOpen" data-studio="-1" title="'+title+'" aria-label="'+title+'">아이템<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4Q7 1 2 3v14q5-2 10 1 5-3 10-1V3q-5-2-10 1v14"/></svg></button>'+
-  '<div class="itemGrid" style="--rows:'+rows+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-cells.length)+'</div>'
+  '<div class="itemGrid" style="--rows:'+rows+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-used)+'</div>'
 }
+// Two tools beside the items. Tongs take everything off one artist; a reforger rerolls one stored piece.
+const kits={
+ tongs:{gear:sealTool+1,name:'집게',use:'장비를 뺄 화가',icon:'<svg class="kitIcon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="5" r="2.4"/><path d="M14 7C6 12 6 20 11 28l3.5-1.5M18 7c8 5 8 13 3 21l-3.5-1.5"/></svg>'},
+ reforge:{gear:sealTool+2,name:'재조합기',use:'바꿀 재료나 완성 장비',icon:'<svg class="kitIcon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14A11.5 11.5 0 0 1 25.5 9.5M27 18A11.5 11.5 0 0 1 6.5 22.5M26 3v7h-7M6 29v-7h7"/><path d="m16 11 1.7 3.3L21 16l-3.3 1.7L16 21l-1.7-3.3L11 16l3.3-1.7Z" fill="currentColor" stroke="none"/></svg>'}
+};
+const kitChips=()=>Object.entries(kits).map(([key,{gear:id,name,use,icon}])=>{
+ const n=quest[key],label=name+' '+n+'개 · '+(key==='tongs'?'한 화가의 장비를 모두 빼요':'보관함의 재료나 완성 장비 하나를 다른 것으로 바꿔요');
+ return '<button class="toolChip kit'+(n?'':' spent')+(gear===id?' on':'')+'" data-tool="'+key+'" data-cell="'+key+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(gear===id)+'">'+icon+'<b>'+n+'</b></button>'
+}).join('');
 const toolPanel=$('#tools'),combineTime=timing.combine*1000;
 let drag=null;
 // Crafting changes only the bag. Equipment belongs to the committed formation.
 const equipmentLocked=()=>!!(channel.starting||battle);
+function selectKit(key){
+ if(view||me.ended)return;
+ const kit=kits[key],toggle=gear!==kit.gear;
+ if(!quest[key])return say(kit.name+'가 없어요 · 매 스테이지 5라운드 뒤 괴물을 물리치면 나와요');
+ if(key==='tongs'&&equipmentLocked())return say('집게는 전투가 끝나면 쓸 수 있어요');
+ clear();if(toggle)gear=kit.gear;
+ draw(toggle?kit.name+' '+quest[key]+'개 · '+kit.use+'를 누르세요':'')
+}
+function useTongs(i){
+ const u=me.units[i],n=u?.items?.length;
+ if(equipmentLocked()||!quest.tongs)return;
+ if(!n)return say(u?names[u.id]+' · 착용한 장비가 없어요':'장비를 뺄 화가를 누르세요');
+ Studio.transfer(quest.gear,u);quest.tongs--;
+ clear();sfx('place');draw(names[u.id]+' · 장비 '+n+'개를 뺐어요 · 남은 집게 '+quest.tongs+'개');sync()
+}
+function reforge(id){
+ if(view||me.ended||!quest.reforge)return;
+ const next=Studio.reforge(quest.gear,id);
+ if(next<0)return;
+ quest.reforge--;
+ const text='재조합 · '+Studio.all[id].name+' → '+Studio.all[next].name;
+ clear();logEvent(text);sfx('roll');draw(text)
+}
 function selectItem(id){
  if(view||me.ended||!quest.gear[id])return;
+ if(gear===kits.reforge.gear)return reforge(id);
  if(equipmentLocked())return workshop(id);
  const toggle=gear!==id;
  clear();
@@ -1349,14 +1419,15 @@ function stopDrag(){
 }
 function allowDrag(d){
  return !board.hidden&&!book.open&&!view&&!me.ended&&d.round===round&&
-  d.bag===quest.gear&&d.bag[d.id]>0
+  d.bag===quest.gear&&(d.tool?quest[d.tool]>0:d.bag[d.id]>0)
 }
 function markChoices(d){
  for(const cell of toolPanel.querySelectorAll('[data-item]')){
   const source=cell.dataset.cell===d.source;
   cell.classList.toggle('lifted',source);
-  cell.classList.toggle('pairable',!source&&Studio.recipe(d.id,+cell.dataset.item)!=null)
+  cell.classList.toggle('pairable',d.tool?d.tool==='reforge':!source&&Studio.recipe(d.id,+cell.dataset.item)!=null)
  }
+ if(d.tool)toolPanel.querySelector('[data-tool="'+d.tool+'"]')?.classList.add('lifted')
 }
 function showCarry(d){
  hidePeek();
@@ -1384,6 +1455,7 @@ function updateDrag(now){
  if(!allowDrag(d))return stopDrag();
  const hit=document.elementFromPoint(d.x,d.y);
  const cell=hit?.closest('[data-item]'),slot=hit?.closest('button[data-slot]');
+ if(d.tool)return aimKit(d,cell,slot);
  const hero=!equipmentLocked()&&slot&&me.units[+slot.dataset.slot];
  const other=cell&&cell.dataset.cell!==d.source&&!d.crafted;
  const result=other?Studio.recipe(d.id,+cell.dataset.item):null;
@@ -1420,10 +1492,24 @@ function updateDrag(now){
  d.hud.classList.toggle('combining',can);
  d.hud.classList.toggle('complete',!!d.crafted);
  d.bar.style.transform='scaleX('+progress+')';
+ placeCarry(d,hero?slot:null)
+}
+function aimKit(d,cell,slot){
+ const kit=kits[d.tool],tongs=d.tool==='tongs',unit=slot&&me.units[+slot.dataset.slot],worn=unit?.items?.length;
+ const ready=tongs&&!equipmentLocked(),aim=tongs?(ready&&worn?slot:null):cell;
+ if(d.aim!==aim){d.aim?.classList.remove('dropHere');aim?.classList.add('dropHere');d.aim=aim}
+ d.slot=tongs&&aim?+slot.dataset.slot:null;d.item=!tongs&&cell?+cell.dataset.item:null;
+ if(d.shown!==d.tool){d.shown=d.tool;d.icon.innerHTML=kit.icon;d.label.textContent=kit.name}
+ const hint=tongs?!ready?'전투가 끝나면 쓸 수 있어요':worn?names[unit.id]+' · 놓으면 장비 '+worn+'개를 모두 빼요':unit?names[unit.id]+' · 착용한 장비가 없어요':'장비를 뺄 화가에게 놓으세요':
+  d.item!=null?Studio.all[d.item].name+' · 놓으면 다른 '+(d.item<8?'재료':'완성 장비')+'로 바뀌어요':unit?'보관함에 있는 장비에만 쓸 수 있어요':'재료나 완성 장비 위에 놓으세요';
+ if(d.hint.textContent!==hint)d.hint.textContent=hint;
+ placeCarry(d,tongs&&unit?slot:null)
+}
+function placeCarry(d,slot){
  const gap=d.touch?36:16,w=d.hud.offsetWidth,h=d.hud.offsetHeight;
  let x=d.x+gap+w<innerWidth?d.x+gap:d.x-gap-w;
  let y=d.y-h/2-(d.touch?25:0);
- if(hero){
+ if(slot){
   const rect=slot.getBoundingClientRect();
   x=rect.left+(rect.width-w)/2;
   y=rect.top-h-(d.touch?22:8)
@@ -1433,11 +1519,12 @@ function updateDrag(now){
  d.hud.style.transform='translate('+x+'px,'+y+'px)'
 }
 toolPanel.addEventListener('pointerdown',e=>{
- const cell=e.target.closest('[data-item]');
+ const cell=e.target.closest('[data-item],[data-tool]'),tool=cell?.dataset.tool;
  if(!cell||drag||!e.isPrimary||e.button!==0||view||me.ended||book.open)return;
  e.preventDefault();
+ if(tool&&!quest[tool])return selectKit(tool);
  toolPanel.setPointerCapture(e.pointerId);
- drag={pointer:e.pointerId,touch:e.pointerType==='touch',round,bag:quest.gear,id:+cell.dataset.item,
+ drag={pointer:e.pointerId,touch:e.pointerType==='touch',round,bag:quest.gear,tool,id:tool?-1:+cell.dataset.item,
   source:cell.dataset.cell,x:e.clientX,y:e.clientY}
 });
 function pointItem(e){
@@ -1458,7 +1545,8 @@ toolPanel.addEventListener('pointerup',e=>{
  if(!drag)return;
  const d=drag;
  stopDrag();
- if(!d.hud)return selectItem(d.id);
+ if(!d.hud)return d.tool?selectKit(d.tool):selectItem(d.id);
+ if(d.tool)return d.slot!=null?useTongs(d.slot):d.item!=null?reforge(d.item):undefined;
  if(d.slot!=null&&!equipmentLocked()){
   gear=d.id;
   return move(d.slot)
@@ -1469,7 +1557,7 @@ toolPanel.addEventListener('pointerup',e=>{
 for(const type of ['pointercancel','lostpointercapture'])toolPanel.addEventListener(type,e=>{
  if(e.pointerId===drag?.pointer)stopDrag()
 });
-toolPanel.addEventListener('contextmenu',e=>{if(drag||e.target.closest('[data-item]'))e.preventDefault()});
+toolPanel.addEventListener('contextmenu',e=>{if(drag||e.target.closest('[data-item],[data-tool]'))e.preventDefault()});
 window.addEventListener('blur',stopDrag);
 window.addEventListener('pagehide',stopDrag);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDrag()});
@@ -1496,8 +1584,9 @@ function workshop(id=-1,notice=''){
   '<p>'+item.effect+'</p><div class="workRecipe">'+recipe+'</div>'+
   '<div class="actions">'+(parts?'<button data-craft="'+id+'" '+(readOnly||!can?'disabled':'')+'>'+(can?'조합하기':'재료 부족')+'</button>':'')+
   '<button data-equip="'+id+'" '+(blocked||!have?'disabled':'')+'>'+action+'</button></div></div>';
- const slots=artist?'<div class="workSlots"><strong>'+names[artist.id]+' · '+worn.length+'/3</strong>'+list(3,k=>worn[k]==null?'<i>＋</i>':'<button data-remove="'+k+'" title="'+Studio.all[worn[k]].name+' 해제" '+(blocked?'disabled':'')+'>'+iconOf(worn[k])+'<b>×</b></button>').join('')+'</div>':'';
- const hint=notice||(equipmentLocked()?'지금 조합할 수 있어요. 장착과 해제는 전투 후에 가능해요.':'')||(artist?'착용한 아이콘을 누르면 보관함으로 돌아와요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
+ const slots=artist?'<div class="workSlots"><strong>'+names[artist.id]+' · '+worn.length+'/3</strong>'+list(3,k=>worn[k]==null?'<i>＋</i>':'<button data-studio="'+worn[k]+'" title="'+Studio.all[worn[k]].name+'">'+iconOf(worn[k])+'</button>').join('')+
+  '<button class="pullAll" data-remove="all" '+(blocked||!worn.length||!quest.tongs?'disabled':'')+'>'+kits.tongs.icon+'모두 빼기<small>집게 '+quest.tongs+'개</small></button></div>':'';
+ const hint=notice||(equipmentLocked()?'지금 조합할 수 있어요. 장착과 해제는 전투 후에 가능해요.':'')||(artist?quest.tongs?'집게 하나로 이 화가의 장비를 모두 뺄 수 있어요. 빼고 나면 되돌릴 수 없으니 확인하고 누르세요.':'집게를 다 썼어요. 5라운드 뒤 난입하는 괴물을 물리치면 얻을 수 있어요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
  page('<article class="workshop" data-showing="'+id+'"><header><h2>미술 도구함</h2><span>보관 중 '+amountHeld()+'개　·　조합 가능 '+ready.length+'종</span></header>'+
   '<div class="workBody"><div class="workShelf"><h4>기본 재료 <small>'+Studio.base.length+'종</small></h4><div class="supplyGrid">'+Studio.base.map(tile).join('')+'</div>'+
   '<h4>완성 장비 <small>'+Studio.finished.length+'종</small><em>✓ 조합 가능</em></h4><div class="pieceGrid">'+Studio.finished.map(tile).join('')+'</div></div>'+
@@ -1519,15 +1608,16 @@ function workAction(d){
  }
  if(equipmentLocked())return;
  const u=me.units[selected],bag=quest.gear;
- if(d.remove!=null&&u){
-  const id=u.items[+d.remove];
-  Studio.remove(bag,u,+d.remove);draw();sync();return workshop(id,'보관함으로 돌려보냈어요.')
+ if(d.remove!=null){
+  const id=u?.items?.[0],i=selected;
+  if(id==null||!quest.tongs)return;
+  useTongs(i);selected=i;draw();return workshop(id,'장비를 모두 보관함으로 돌려보냈어요. 남은 집게 '+quest.tongs+'개')
  }
  const id=+d.equip;
  if(!bag[id])return workshop(id);
  if(u){
   const message=Studio.equip(bag,u,id);
-  draw();sync();return workshop(id,message||'장착 완료 · 착용 아이콘을 누르면 해제해요.')
+  draw();sync();return workshop(id,message||'장착 완료 · 빼려면 집게가 필요해요.')
  }
  gear=id;book.close();draw(Studio.all[id].name+' · 장착할 화가를 누르세요')
 }
@@ -1603,11 +1693,19 @@ function meter(p,enemy,scout){
 function scoutBoard(i){view=i;clear();draw()}
 function finish(result){
  if(!battle)return;
- hidePeek();clear();const state=battle;clearInterval(battle.timer);battle=null;$('#field').classList.remove('curtain');
+ hidePeek();clear();const state=battle,raid=state.raid;clearInterval(battle.timer);battle=null;$('#field').classList.remove('curtain');
+ $('#raidBanner')?.remove();
  $('#stage').classList.remove('playing');
  $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
  $('#fight').disabled=false;$('#fight').textContent='⚔ 전투 시작';
- if(result){if(result.includes('승리'))wins++;result=advance(result,state)}
+ if(result&&raid)result=nextRound(raid.text+' · '+raidReport(raid),raid.from);
+ else if(result){
+  if(result.includes('승리'))wins++;
+  result=settle(result,state);
+  if(runOver(state))result=endRun(result,round);
+  else if(Match.raidDue(round))return startRaid(result,state);
+  else result=nextRound(result,state)
+ }
  draw(result)
 }
 const resale=u=>cost(u.id)*copies(u);
@@ -1729,10 +1827,14 @@ async function startBattle(automatic){
   if(current===channel)lockFormation(false);
   if(current===channel)fight.textContent=labelBeforeStart
  }
+ clash(rival,verdict)
+};
+// Plays one fight on the board as it is drawn now. `raid` marks the monsters that break in after a duel.
+function clash(rival,verdict,raid){
  const random=verdict?Match.rng(verdict.seed):Math.random;
  stopCountdown();hideUnlocked();
  $('#stage').classList.add('playing');
- $('#fight').disabled=true;$('#fight').textContent='⚔ 전투 중';
+ $('#fight').disabled=true;$('#fight').textContent=raid?'괴물 난입!':'⚔ 전투 중';
 
  const field=$('#field'),cells=[...field.querySelectorAll('button')];
  const rect=field.getBoundingClientRect();
@@ -1756,7 +1858,7 @@ async function startBattle(automatic){
    return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
   }).filter(Boolean)
  });
- const state=battle={falls:0,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,paint,damage:{note:0,grid:0},formation:snapshotState(groupNow())};
+ const state=battle={falls:0,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  const tick=Combat.create(teams,{
  phantom(u,source){
@@ -1782,7 +1884,7 @@ async function startBattle(automatic){
   setTimeout(()=>ring.remove(),from.markDream?2000:520)
  },
  damage(from,to,amount){
-  if(Atelier.tallyDamage(state.damage,{id:from.id,side:from.side^mine},amount)&&book.open)refreshMeters()
+  if(!raid&&Atelier.tallyDamage(state.damage,{id:from.id,side:from.side^mine},amount)&&book.open)refreshMeters()
  },
  grid(from,target,targets){
   const layer=document.createElement('div'),pos=target.pos;
@@ -1959,16 +2061,26 @@ async function startBattle(automatic){
  }
  }
  },random);
- state.entry=performance.now()+(rival.monster?0:arrive(teams[1-mine]));
+ state.entry=raid?raid.start+Match.raidIntro:performance.now()+(rival.monster?0:arrive(teams[1-mine]));
+ if(raid)breakIn(teams[1-mine]);refreshRoad();
  state.timer=setInterval(()=>{
   if(performance.now()<state.entry)return;
-  const result=tick();
+  let result=tick();
+  if(raid){
+   raid.ticks++;
+   // A slow or hidden tab catches up, so the visit ends on time with a fair result.
+   while(!result&&raid.ticks<Match.raidTicks&&performance.now()>state.entry+Match.raidTicks*50+400){result=tick();raid.ticks++}
+   if(!result&&raid.ticks>=Match.raidTicks)result='시간 종료'
+  }
   for(const u of state.fighters){
    if(!u.hp){
     if(!u.fallen){
      u.fallen=true;
      // Each defeated opponent rings a little higher than the one before.
-     if(u.side^mine)sfx('kill',{rate:2**(Math.min(7,state.falls++)/12)})
+     if(u.side^mine){
+      sfx('kill',{rate:2**(Math.min(7,state.falls++)/12)});
+      if(raid)dropLoot(raid,Math.floor(raid.loot.length*state.falls/teams[1-mine].length),layout[u.pos])
+     }
     }
     u.el.hidden=true;continue
    }
@@ -1984,6 +2096,7 @@ async function startBattle(automatic){
    state.allies=teams[mine].filter(u=>u.hp>0).length;
    state.survivors=teams[1-mine].filter(u=>u.hp>0).length;
    clearInterval(state.timer);
+   if(raid)return endRaid(state,result==='승리',layout,mine);
    const title=verdict?'랭크게임 '+(verdict.won?'승리':'패배'):'연습 전투 '+result;
    setTimeout(()=>{if(state===battle)curtainCall(state,title,layout,mine)},simpleEffects.checked||reducedMotion.matches?750:350)
   }
@@ -2092,6 +2205,11 @@ function curtainCall(state,title,layout,mine){
  const won=title.includes('승리'),lost=title.includes('패배');
  $('#field').classList.add('curtain');
  const winners=state.fighters.filter(u=>u.hp>0&&(u.side===mine?won:lost));
+ cheer(winners);
+ if(won)sfx('cheer');
+ setTimeout(()=>{if(state===battle)walkHome(state,layout,mine,end)},winners.length?cheerTime:250)
+}
+function cheer(winners){
  winners.forEach((u,i)=>{
   const figure=u.el.querySelector('.sculptor'),delay=i*70%210;
   u.el.style.transition='none';
@@ -2112,29 +2230,139 @@ function curtainCall(state,title,layout,mine){
   spark.className='cheerSpark';spark.setAttribute('aria-hidden','true');spark.textContent=i%2?'♪':'✦';
   u.el.append(spark)
  });
- if(won)sfx('cheer');
- setTimeout(()=>{
-  if(state!==battle)return;
-  for(const u of state.fighters){
-   if(u.side!==mine||u.illusion){
-    // The visitors leave the way they came.
-    if(u.hp>0)u.el.animate([{translate:'0 0',opacity:1},{translate:'0 -70%',scale:'.7',opacity:0}],{duration:returnTime*.6,fill:'forwards',easing:'ease-in'});
-    continue
-   }
-   const spot=layout[u.home],figure=u.el.querySelector('.sculptor');
-   if(figure)figure.style.scale='';
-   if(u.hp>0){
-    u.el.style.transition='left '+returnTime+'ms cubic-bezier(.4,0,.3,1), top '+returnTime+'ms cubic-bezier(.4,0,.3,1)';
-    if(u.pos!==u.home)u.el.animate([{translate:'0 0'},{translate:'0 -18%'},{translate:'0 0'}],{duration:returnTime,easing:'ease-in-out'})
-   }else{
-    // A fallen artist steps back onto the starting tile.
-    u.el.style.transition='none';u.el.hidden=false;
-    u.el.animate([{translate:'0 -45%',opacity:0},{translate:'0 0',opacity:1}],{duration:returnTime*.75,delay:returnTime*.2,fill:'backwards',easing:'cubic-bezier(.3,.7,.4,1)'})
-   }
-   Object.assign(u.el.style,spot)
+}
+function walkHome(state,layout,mine,end){
+ for(const u of state.fighters){
+  if(u.side!==mine||u.illusion){
+   // The visitors leave the way they came.
+   if(u.hp>0)u.el.animate([{translate:'0 0',opacity:1},{translate:'0 -70%',scale:'.7',opacity:0}],{duration:returnTime*.6,fill:'forwards',easing:'ease-in'});
+   continue
   }
-  setTimeout(()=>{if(state===battle)sfx('place');end()},returnTime+60)
- },winners.length?cheerTime:250)
+  const spot=layout[u.home],figure=u.el.querySelector('.sculptor');
+  if(figure)figure.style.scale='';
+  if(u.hp>0){
+   u.el.style.transition='left '+returnTime+'ms cubic-bezier(.4,0,.3,1), top '+returnTime+'ms cubic-bezier(.4,0,.3,1)';
+   if(u.pos!==u.home)u.el.animate([{translate:'0 0'},{translate:'0 -18%'},{translate:'0 0'}],{duration:returnTime,easing:'ease-in-out'})
+  }else{
+   // A fallen artist steps back onto the starting tile.
+   u.el.style.transition='none';u.el.hidden=false;
+   u.el.animate([{translate:'0 -45%',opacity:0},{translate:'0 0',opacity:1}],{duration:returnTime*.75,delay:returnTime*.2,fill:'backwards',easing:'cubic-bezier(.3,.7,.4,1)'})
+  }
+  Object.assign(u.el.style,spot)
+ }
+ setTimeout(()=>{if(state===battle)sfx('place');end()},returnTime+60)
+}
+// Right after the duel of every fifth round, ink monsters break in on everyone at once.
+// The round number stays, so the server and the ranking never see this fight.
+const raidMark='<svg class="raidMark" viewBox="0 0 80 72" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41ZM19 33Q29 55 34 39ZM61 33Q51 55 46 39Z"/></svg>';
+const paintDrop='<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 2Q30 20 28 28A12 12 0 0 1 4 28Q2 20 16 2Z" fill="var(--ink)" stroke="#fff8" stroke-width="1.6"/><path d="M10 25q0 6 5 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></svg>';
+function startRaid(text,from){
+ const tools=Math.random()<.5?['tongs','reforge']:['reforge','tongs'];
+ const loot=Match.spoils(round).map(kind=>kind==='paint'?{kind}:kind==='kit'?{kind,tool:tools.shift()}:{kind,id:Studio.pick(kind==='work'?Studio.finished:Studio.base)});
+ const rival=Match.raid(round);
+ channel.opponent=rival;draw(text);channel.opponent=null;
+ prepClock.hidden=true;
+ clash(rival,null,{text,from,loot,dropped:0,ticks:0,start:performance.now()})
+}
+function raidBanner(title,note){
+ let box=$('#raidBanner');
+ if(!box){
+  box=document.createElement('div');box.id='raidBanner';
+  box.innerHTML=raidMark+'<b role="status"></b><span></span>';$('#stage').append(box)
+ }
+ for(const [part,text] of [['b',title],['span',note]]){const el=box.querySelector(part);if(el.textContent!==text)el.textContent=text}
+}
+function breakIn(monsters){
+ raidBanner('먹물 괴물 난입!','쓰러뜨리면 보상을 떨어뜨려요');
+ sfx('arrive',{skip:.6});
+ const calm=simpleEffects.checked||reducedMotion.matches;
+ monsters.forEach((u,i)=>{
+  const side=parseFloat(u.el.style.left)<43?-1:1;
+  u.el.animate(calm?[{opacity:0},{opacity:1}]:[
+   {translate:side*160+'% -120%',scale:'.7',opacity:0,easing:'cubic-bezier(.3,.6,.5,1)'},
+   {translate:side*40+'% -70%',opacity:1,offset:.5,easing:'cubic-bezier(.5,0,.9,.6)'},
+   {translate:'0 0',scale:'1.18 .78',offset:.82,easing:'ease-out'},
+   {translate:'0 0',scale:'1'}
+  ],{duration:calm?350:560,delay:calm?0:260+90*i,fill:'backwards'})
+ })
+}
+// Prizes roll out of a fallen monster and wait on the floor. Tapping picks one up; the rest follow by themselves.
+function dropLoot(raid,upto,from){
+ const field=$('#field'),calm=simpleEffects.checked||reducedMotion.matches;
+ const cx=parseFloat(from.left)+parseFloat(from.width)/2,cy=parseFloat(from.top)+parseFloat(from.height)/2;
+ for(;raid.dropped<upto;raid.dropped++){
+  const d=raid.loot[raid.dropped],el=d.el=document.createElement('button');
+  // The freest of a few random spots, so prizes do not cover each other.
+  const others=raid.loot.filter(o=>o.at).map(o=>o.at);
+  const room=([x,y])=>Math.min(99,...others.map(([a,b])=>Math.hypot(a-x,(b-y)*.8)));
+  d.at=list(12,()=>[Math.min(80,Math.max(20,cx+(Math.random()-.5)*52)),Math.min(64,Math.max(12,cy+(Math.random()-.35)*40))]).reduce((a,b)=>room(b)>room(a)?b:a);
+  const name=d.kind==='paint'?'물감 1':d.tool?kits[d.tool].name:Studio.all[d.id].name;
+  el.className='loot '+d.kind;el.title=name;el.setAttribute('aria-label',name+' 줍기');
+  el.style.left=d.at[0]+'%';el.style.top=d.at[1]+'%';
+  if(d.kind==='paint')el.style.setProperty('--ink',['#ff5d7d','#ffc744','#3fd6b4','#5b9dff','#b67cff'][raid.dropped%5]);
+  el.innerHTML=d.kind==='paint'?paintDrop:d.tool?kits[d.tool].icon:iconOf(d.id);
+  el.onclick=e=>{e.stopPropagation();pickLoot(d,true)};
+  field.append(el);
+  if(calm)continue;
+  const w=field.clientWidth/100,h=field.clientHeight/100,dx=(cx-d.at[0])*w,dy=(cy-d.at[1])*h;
+  el.animate([
+   {translate:dx+'px '+dy+'px',scale:'.3',easing:'cubic-bezier(.2,.7,.5,1)'},
+   {translate:dx*.45+'px '+(dy*.45-11*h)+'px',scale:'1.1',offset:.5,easing:'cubic-bezier(.5,0,.8,.5)'},
+   {translate:'0 0',scale:'1.12 .8',offset:.85,easing:'ease-out'},
+   {translate:'0 0',scale:'1'}
+  ],{duration:520,delay:60*(upto-raid.dropped-1),fill:'backwards'})
+ }
+}
+function pickLoot(d,byHand){
+ if(d.got)return;
+ d.got=true;
+ if(d.kind==='paint')paint++;
+ else if(d.tool)quest[d.tool]++;
+ else quest.gear[d.id]++;
+ if(!d.el?.isConnected)return;
+ sfx(d.kind==='paint'?'xp':'place',{rate:d.kind==='paint'?1.15+.3*Math.random():1});
+ if(byHand)draw();
+ d.el.disabled=true;
+ if(simpleEffects.checked||reducedMotion.matches)return d.el.remove();
+ const goal=(d.kind==='paint'?$('#dock .col b'):$('.itemGrid'))?.getBoundingClientRect(),here=d.el.getBoundingClientRect();
+ if(!goal)return d.el.remove();
+ d.el.animate([{translate:'0 0',scale:'1.15'},{translate:(goal.left+goal.width/2-here.left-here.width/2)+'px '+(goal.top+goal.height*.4-here.top-here.height/2)+'px',scale:'.45',opacity:.7}],
+  {duration:420,easing:'cubic-bezier(.5,0,.7,1)',fill:'forwards'}).onfinish=()=>d.el.remove()
+}
+function endRaid(state,cleared,layout,mine){
+ const raid=state.raid,rest=raid.loot.slice(raid.dropped);
+ if(!cleared){
+  const kept=Match.salvage(rest.map(d=>d.kind));
+  // Same kinds in the same order, so matching from the front keeps the right ones.
+  raid.loot=[...raid.loot.slice(0,raid.dropped),...rest.filter(d=>kept[0]===d.kind&&kept.shift())];
+  for(const u of state.fighters)if(u.side!==mine&&u.hp>0){
+   u.el.disabled=true;
+   u.el.animate([{translate:'0 0',opacity:1},{translate:'0 -120%',scale:'.7',opacity:0}],{duration:450,easing:'ease-in'}).onfinish=()=>u.el.hidden=true
+  }
+ }
+ dropLoot(raid,raid.loot.length,layout[mine?38:17]);
+ raid.cleared=cleared;
+ if(cleared){
+  sfx('cheer');
+  if(!simpleEffects.checked&&!reducedMotion.matches){$('#field').classList.add('curtain');cheer(state.fighters.filter(u=>u.hp>0&&u.side===mine))}
+ }
+ const still=simpleEffects.checked||reducedMotion.matches,close=raid.start+Match.raidTime-(still?0:returnTime+60),rested=performance.now()+cheerTime;
+ state.timer=setInterval(()=>{
+  const left=close-performance.now(),waiting=raid.loot.some(d=>!d.got);
+  // Practice has nobody to wait for, so it moves on once everything is picked up.
+  if(left>0&&(waiting||raid.from.verdict||performance.now()<rested))return void raidBanner(cleared?'먹물 괴물을 물리쳤어요!':'괴물이 달아났어요',(waiting?'보상을 눌러 주워요 · ':'다음 라운드까지 ')+Math.ceil(left/1000)+'초'+(cleared?'':' · 보상 일부를 놓쳤어요'));
+  clearInterval(state.timer);
+  raid.loot.forEach(d=>pickLoot(d));
+  const end=()=>{if(state===battle)finish('난입 종료')};
+  still?end():walkHome(state,layout,mine,end)
+ },100)
+}
+function raidReport(raid){
+ raid.loot.forEach(d=>pickLoot(d));
+ const n=raid.loot.filter(d=>d.kind==='paint').length,names=raid.loot.filter(d=>d.id!=null).map(d=>Studio.all[d.id].name);
+ const tools=Object.keys(kits).map(k=>[kits[k].name,raid.loot.filter(d=>d.tool===k).length]).filter(([,n])=>n).map(([name,n])=>name+' +'+n);
+ const text='난입 보상 · '+[...names,...tools,n?'주운 물감 +'+n:''].filter(Boolean).join(' · ');
+ logEvent(text);return text
 }
 // Newly unlocked artists appear as cards over the middle of the board, once no window covers it.
 let unveiled=[],unveilTimer=0;
@@ -2248,6 +2476,8 @@ board.addEventListener('click',e=>{
 function move(i){
  if(view)return;
  let a=me.units;
+ if(gear===kits.tongs.gear)return useTongs(i);
+ if(gear===kits.reforge.gear)return say('재조합기는 보관함의 재료나 완성 장비에 쓰세요');
  if(gear===sealTool){
   const error=toggleSeal(me,i);
   if(error)return say(error);
@@ -2473,8 +2703,9 @@ function draw(msg){
  const all=players(),p=all[view],// Scouting shows only the other player, across from me as in the real fight. My own pieces stay on my board.
   enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
- const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const pulling=gear===kits.tongs.gear;
+ const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
@@ -2521,7 +2752,7 @@ function draw(msg){
  }
  $('#dock').innerHTML=view?'<div style="grid-column:1/-1;align-self:center">관전 중 · <b></b>의 전투판이에요<button class="gold" data-person="0" style="display:block;width:25%;margin:1cqw auto">내 전투판으로</button></div>':
  levelPanel()+(dadaQuiz()||shop.map((id,i)=>id===null?'<button disabled>구매 완료</button>':shopCard(id,i)).join(''))+'<div class="col"><b>🎨 물감 '+paint+'</b>배치 '+active.length+' / '+me.level+'<button class="gold" id="roll">새로고침 · 2</button></div>';
- $('#library').textContent='덱 도감 · '+label(p.round||round);
+ $('#library').textContent='덱 도감 · '+label(p.round||round);refreshRoad();
  if(!view){
  if(channel.orders.size)showOrders();
  if(quest.free)$('#roll').textContent='무료 새로고침 ×'+quest.free;
@@ -2549,6 +2780,7 @@ board.addEventListener('click',e=>{
  if(d.person!=null)return scoutBoard(+d.person);
  if(view)return;
  if(d.item!=null&&e.detail===0)return selectItem(+d.item);
+ if(d.tool&&e.detail===0)return selectKit(d.tool);
  if(d.studio!=null)return workAction(d);
  if(battle&&(d.gear!=null||+d.slot<28))return;
  if(d.slot!=null)return move(+d.slot);

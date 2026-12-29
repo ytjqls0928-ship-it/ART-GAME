@@ -4,7 +4,7 @@
 //   npx wrangler@latest dev --local --port 8801 --ip 127.0.0.1
 // Run here after `node mito-server/prepare.mjs`:
 //   node mito-server/tools/class.mjs <students> <late students> <students who quit in round 5> <port>
-// Output: rooms, last rounds, rivals met, response times, errors. A run takes 2 to 4 minutes. Use one server per run.
+// Output: rooms, last rounds, rivals met, response times, errors. A run takes 3 to 6 minutes. Use one server per run.
 import {Atelier as A,Match} from '../engine.gen.js';
 const N=+process.argv[2]||27,LATE=+process.argv[3]||0,QUIT=+process.argv[4]||0,PORT=process.argv[5],B='http://127.0.0.1:'+PORT+'/api/mitochess/',t0=Date.now(),lat=[];let reqs=0;const errs={};
 const call=async(path,body,ck)=>{const s=performance.now();const r=await fetch(B+path,{method:'POST',headers:{'content-type':'application/json','X-Mito-Class':'1',...(ck?{cookie:ck}:{})},body:JSON.stringify(body)});const j=await r.json();lat.push([path,performance.now()-s]);reqs++;if(r.status!==200){errs[path+' '+r.status+' '+j.error]=(errs[path+' '+r.status+' '+j.error]||0)+1}return {s:r.status,j,ck:(r.headers.get('set-cookie')||'').split(';')[0]}};
@@ -36,7 +36,9 @@ async function play(s){await wait(s.i>=N-LATE?37000+Math.random()*15000:Math.ran
   if(v.closed||v.error){s.closed=round+(v.error||'');break}
   if(round>2){s.foes.push(v.rival.seat);stats.fights++;if(v.ghost)stats.ghost++;
    const live=Match.order([{seat,life:me.life},...peers].filter(q=>q.life>0&&!q.ended).sort((a,b)=>a.seat<b.seat?-1:1),round),at=live.findIndex(q=>q.seat===seat);if((live[at^1]||live[0]).seat!==v.rival.seat)stats.mis++}
-  me.life=v.life;me.botDamage=v.botDamage;s.round=round;if(v.ended)break}
+  me.life=v.life;me.botDamage=v.botDamage;s.round=round;if(v.ended)break;
+  // The monsters stay for a fixed time; a real browser keeps reporting meanwhile.
+  if(Match.raidDue(round)&&me.life)for(const until=Date.now()+Match.raidTime;Date.now()<until;){await sync(round);await wait(Math.min(1500,Math.max(0,until-Date.now())))}}
  me.ended=true;await call('student/sync',{key:info.key,state:null},s.ck)}
 let peak=0;await Promise.race([Promise.all(S.map(play)),wait(480000)]);
 for(const g of Object.values(rooms)){const f=g.map(s=>{const m={};s.foes.slice(0,g.length-1).forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).length+'/'+Math.min(g.length-1,s.foes.length)});console.log('방',g.length+'명(늦게 '+g.filter(s=>s.i>=N-LATE).length+', 나감 '+g.filter(s=>s.gone).length+') 유령AI',g[0].ai,'시작',(g[0].t/1000).toFixed(0)+'s','끝난 라운드',g.map(s=>s.round+(s.closed?'c'+s.closed:'')).join(','),'한 바퀴 다른 상대',[...new Set(f)].join(' '),'특별전 조별 카드 R6',new Set(g.flatMap(s=>(s.cards||[]).filter(c=>c.startsWith('6:')))).size)}
