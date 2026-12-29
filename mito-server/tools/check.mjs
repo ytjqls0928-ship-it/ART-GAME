@@ -30,11 +30,14 @@ assert.equal(A.workshopGoal(G([8,9,7,10]))[0],true);assert.equal(A.workshopGoal(
 assert.deepEqual(P.slice(63).map(p=>p.name+p.c),['우동5','컨스터블5','팔코네4','할스3','페르메이르1','고야1','에이킨스1','아르프1','만 레이2','피카비아2','하우스만4','하트필드5','샤갈2','해밀턴2']);
 assert.deepEqual(['세잔','고갱','고흐','칸딘스키','몬드리안'].map(n=>P[N.indexOf(n)].c),[3,4,5,5,5]);
 assert.deepEqual([0,11,14,42,29].map(id=>left[id]+(id===0?3:0)),[48,30,21,10,10]);
-for(const [t,steps,values,gold] of [['르네상스',[1,3,5,7,9],[5,7,10,15,25],38],['바로크',[1,4,10,13,18],[10,17,24,32,45],32],['로코코',[1,2,3,4],[2,3,5,8],24],['신고전주의',[2,3,4],[12,15,19],26],['낭만주의',[2,3,5],[25,42,55],42],['사실주의',[1,3,5],[20,40,60],40],['인상주의',[2,4,6],null,38],['후기인상주의',[2,3],[15,20],38],['야수주의',[2,3,5],[10,20,22],38],['초현실주의',[1,3,5],[50,150,220],38],['팝아트',[2,3,5],[1,2,3],40],['다다이즘',[2,4,6],[30,55,90],40]]){
+for(const [t,steps,values,gold] of [['르네상스',[1,3,5,7,9],[5,7,10,15,25],38],['바로크',[1,4,10,13,18],[10,17,24,32,45],32],['로코코',[1,2,3,4],[2,3,5,8],24],['신고전주의',[2,3,5],[12,15,19],26],['낭만주의',[2,3,5],[25,42,55],40],['사실주의',[1,3,5],[20,40,60],40],['인상주의',[2,4,6],null,38],['후기인상주의',[2,3],[15,20],38],['야수주의',[2,3,5],[10,20,22],38],['초현실주의',[1,3,5],[50,150,220],38],['팝아트',[2,3,5],[1,2,3],40],['다다이즘',[2,4,6],[30,55,90],40]]){
  assert.deepEqual([...A.thresholds(t)],steps,t);if(values)assert.deepEqual([...A.effects[t][1]],values,t);assert.equal(A.gradeRate(t,'금',9),gold,t);
  // Every movement reaches gold at eight players, and only the two long ones go on to prism.
  const all=A.members(t).map(id=>({id,star:3}));assert.equal(A.synergyGrade(t,all),['르네상스','바로크'].includes(t)?'프리즘':'금',t)}
 assert.deepEqual([...A.thresholds('콜라주')],[2,4]);assert.equal(Object.keys(A.effects).at(-1),'콜라주');
+// Four Neoclassicists stay silver, so eight players cannot hold two golds too easily. Romantics are guarded from five.
+assert.deepEqual([4,5].map(n=>A.synergyGrade('신고전주의',[31,17,14,32,63].slice(0,n).map(id=>({id,star:1})))),['은','금']);
+{const guard=n=>{const u=G([33,34,35,36,68,64].slice(0,n),1),g=u.filter(Boolean);return Math.round(100*A.stats(u[0],g,{units:u,gifts:[],paint:0,level:8},0).res)};assert.deepEqual([4,5,6].map(guard),[0,15,15])}
 // The alliance: two founders give one seal; the pair and harmony bonuses still need all three.
 {const e=(...x)=>A.pact(G([]).map((_,i)=>x[i]?{id:x[i][0],star:x[i][1]}:null)).earned;assert.deepEqual([e([4,1]),e([4,2],[5,1]),e([4,1],[5,1],[3,1]),e([4,2],[5,1],[3,1]),e([4,2],[5,2],[3,1]),e([4,2],[5,2],[3,2])],[0,1,1,3,4,4])}
 // Van Gogh: Cezanne at two stars with Gauguin on the field. Picasso: Braque at two stars.

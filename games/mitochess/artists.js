@@ -153,7 +153,7 @@ const effects={
  빛의표현:['추가 타격 확률',[12]],색채감각:['공격력',[12,22]],선의표현:['치명타 확률',[12]],공간구성:['피해 감소',[10],guardNote],원근법:['첫 공격 피해',[35]],
  로코코:['물감 10개당 치명타 확률',[2,3,5,8],'전투 시작 시 최대 50물감까지만 계산해요. 4명이면 다른 아군도 10물감당 치명타 확률이 2%p 올라요. 치명타는 피해 2배예요.'],
  역동성:['추가 타격 확률',[12,20]],사실성:['첫 공격 피해',[30]],질감:['공격력',[15]],장식성:['체력',[15]],사실주의:['피해 감소 무시',[20,40,60],`적의 피해 감소율 중 일부를 무시해요. 3명부터 각자 세 번째 기본 공격마다 공격력의 30%, 5명이면 50%를 추가해요. 4명부터 사실주의 화가의 최대 체력도 10% 늘어요. 이 추가 타격을 ${impressionRules.manetRealism}회 쌓으면 마네가 열려요.`],예술후원가:['선물',[1],'출전 1~2라운드마다 선물 1회 · 3성 강화'],
- 낭만주의:['최대 피해 증가',[25,42,55],'체력을 잃을수록 피해가 커지고 절반 이하에서 최대가 돼요. 5명이 모이면 낭만주의 화가가 받는 피해도 20% 줄어요.'],
+ 낭만주의:['최대 피해 증가',[25,42,55],'체력을 잃을수록 피해가 커지고 절반 이하에서 최대가 돼요. 5명이 모이면 낭만주의 화가가 받는 피해도 15% 줄어요.'],
  야수주의:['최대 체력 비례 피해',[10,20,22],'야수주의 화가들이 같은 적에게 기본 공격을 합쳐 3번 맞히면 적 최대 체력의 일부를 추가 피해로 주는 원색 폭발이 일어나요. 점 두 개가 보이면 다음 기본 공격에 터져요. 기술과 추가 타격은 횟수에서 빼고, 피해 감소와 보호막은 적용해요.'],
  점묘법:['시작 마나',[10,20],'작은 색점을 모으듯 마나를 미리 채워 첫 기술을 앞당겨요.'],
  색면:['체력',[12,22],'넓은 색면을 쓰는 화가끼리 만나면 최대 체력이 늘어요.'],
@@ -169,7 +169,7 @@ const effects={
  팝아트:['반복 인쇄',[1,2,3],'팝아트 작가가 기술을 쓰면 첫 대상에서 두 칸 이내에 있는 다른 대상에게도 같은 효과를 찍어요. 공격은 가까운 적에게, 보호막과 회복은 체력 비율이 낮은 아군에게 퍼져요. 한 대상에 한 번만 찍어요. 인쇄 효과는 더 퍼지지 않아요.'],
  콜라주:['추가 타격 확률',[12,22],'신문, 광고, 사진을 오려 붙이는 기법이에요. 입체주의에서 시작해 다다이즘의 포토몽타주를 거쳐 팝아트까지 이어졌어요.']
 };
-const milestones={팝아트:[2,3,5],초현실주의:[1,3,5],다다이즘:[2,4,6],콜라주:[2,4],반예술:[1],레디메이드:[1],즉흥:[1],차가움:[1],입체주의:[2],추상:[2,4],인상주의:[2,4,6],후기인상주의:[2,3],야수주의:[2,3,5],점묘법:[2,3],색면:[2,3],예술후원가:[1],사실주의:[1,3,5],신고전주의:[2,3,4],낭만주의:[2,3,5],'르네상스':[1,3,5,7,9],'바로크':[1,4,10,13,18],'로코코':[1,2,3,4],'역동성':[2,3],명암대조:[2,3]};
+const milestones={팝아트:[2,3,5],초현실주의:[1,3,5],다다이즘:[2,4,6],콜라주:[2,4],반예술:[1],레디메이드:[1],즉흥:[1],차가움:[1],입체주의:[2],추상:[2,4],인상주의:[2,4,6],후기인상주의:[2,3],야수주의:[2,3,5],점묘법:[2,3],색면:[2,3],예술후원가:[1],사실주의:[1,3,5],신고전주의:[2,3,5],낭만주의:[2,3,5],'르네상스':[1,3,5,7,9],'바로크':[1,4,10,13,18],'로코코':[1,2,3,4],'역동성':[2,3],명암대조:[2,3]};
 // Toulouse-Lautrec contributes printmaking traits without a movement in this set.
 const schools=new Set(painters.map(p=>p.tags[0]).filter(tag=>tag!=='판화가'));
 function rococo(g,amount,member){
@@ -410,7 +410,9 @@ function synergyGrade(t,g,n=count(g,t)){
 // Only the strongest qualifying main movement applies to a multi-school artist.
 const mainRates={'동':12,'은':22,'금':45,'프리즘':50};
 // Gold differs by movement so that no single one wins on numbers alone.
-const goldRates={르네상스:38,바로크:32,로코코:24,신고전주의:26,낭만주의:42,사실주의:40,인상주의:38,후기인상주의:38,야수주의:38,초현실주의:38,팝아트:40,다다이즘:40};
+const goldRates={르네상스:38,바로크:32,로코코:24,신고전주의:26,낭만주의:40,사실주의:40,인상주의:38,후기인상주의:38,야수주의:38,초현실주의:38,팝아트:40,다다이즘:40};
+// Five Romantics take less damage on top of hitting harder at low health.
+const romantic={full:5,guard:15};
 // Realism cannot field a fifth artist before Manet, so three and four already earn more.
 const realism={rates:{3:mainRates['은'],4:32},full:4,life:10};
 function gradeRate(t,grade,n){
@@ -457,7 +459,7 @@ function stats(u,g,owner,slot,amount=owner.paint){
   first:sum('첫 공격 피해')+(equip.opening||0),crit:Math.min(1,equip.crit+sum('치명타 확률')+rococo(g,amount,p.tags[0]==='로코코')/100),
   extra:extraChance(u.id,g),
   echoPower:impression?factor*p.baseAtk*scale*impressionRules.power/100:undefined,
-  tank,res:sum('피해 감소')-overlap/100+(paired ? .06 : 0)+(buff('낭만주의')&&count(g,'낭만주의')>=5 ? .2 : 0)+(tank?.res||0),
+  tank,res:sum('피해 감소')-overlap/100+(paired ? .06 : 0)+(buff('낭만주의')&&count(g,'낭만주의')>=romantic.full ? romantic.guard/100 : 0)+(tank?.res||0),
   dada:buff('다다이즘')?dadaCards(g):undefined,passion:buff('낭만주의'),pierce,third:u.id===42 ? .4 : pierce>=.6 ? .5 : pierce>=.4 ? .3 : 0,
   execute:buff('해부학'),heal:buff('르네상스')?recovery(g):0,
   fracture:buff('입체주의'),
@@ -478,7 +480,7 @@ const builds=[
  ['빛과 그림자',[67,15,16,18,66,19,20,39],'베르니니와 쿠르베를 앞줄에 세우고, 렘브란트와 카라바조는 뒤에서 명암대조를 함께 받아요. 바로크는 화가마다 가장 높은 별을 더해요. 별 13개부터 금색, 18개부터 프리즘이에요. 일곱 명을 모두 2성으로 키우면 별 14개예요. 비싼 화가가 아직 1성이라면 구하기 쉬운 카라바조와 페르메이르부터 3성으로 키우세요. 쿠르베는 할스와 질감을 공유해요. 베르니니에게 붓을, 렘브란트나 할스에게 나이프를 주세요.',
   {learn:'카라바조는 어둠을 가르는 강한 빛을, 렘브란트는 인물의 마음을 비추는 빛을, 페르메이르는 창으로 들어오는 부드러운 빛을 보여 줬어요. 루벤스는 풍부한 색과 큰 움직임으로 바로크를 이끌었어요. 할스는 빠르고 대담한 붓질로 살아 있는 듯한 표정을 그렸어요. 약 200년 뒤 쿠르베는 할스의 〈말레 바베〉를 직접 따라 그렸어요.',
    look:'카라바조의 〈성 마태오의 소명〉과 페르메이르의 〈우유를 따르는 여인〉에서 빛은 어디에서 들어오나요? 어느 쪽의 어둠이 더 짙은가요?'}],
- ['신고전주의',[31,17,14,32,63,21,22,23],'신고전주의는 네 명이면 금색이에요. 카노바와 다비드를 앞줄에, 앵그르와 카우프만을 뒷줄에 짝지으면 피해 감소가 25%가 돼요. 7레벨부터 만나는 우동은 카노바와 조각가·형태력을 함께 받아요. 그전에는 우동 자리에 베르니니를 두세요. 로코코 3명은 은색이고, 50물감을 남기면 로코코의 치명타 확률이 25%p 올라요.',
+ ['신고전주의',[31,17,14,32,63,21,22,23],'신고전주의는 다섯 명이면 금색이에요. 카노바와 다비드를 앞줄에, 앵그르와 카우프만을 뒷줄에 짝지으면 네 명일 때도 피해 감소가 21%가 돼요. 7레벨부터 만나는 우동까지 모이면 25%로 오르고 금색이 켜져요. 우동은 카노바와 조각가·형태력도 함께 받아요. 그전에는 우동 자리에 베르니니를 두세요. 로코코 3명은 은색이고, 50물감을 남기면 로코코의 치명타 확률이 25%p 올라요.',
   {learn:'로코코는 우아하고 장식적인 그림으로 사랑받았어요. 신고전주의는 이런 장식성에 반발해 고대 그리스·로마처럼 단정한 형태와 질서를 추구했어요. 조각가 우동은 사람을 가까이에서 관찰해 눈빛까지 살아 있는 듯한 초상 조각을 만들었어요. 서로 다른 두 사조를 한 덱에서 비교해 보세요.',
    look:'다비드의 〈호라티우스 형제의 맹세〉와 프라고나르의 〈그네〉에서 인물의 자세와 배경은 어떻게 다른가요?'}],
  ['낭만주의',[68,33,34,35,36,64,31,17],'고야를 앞줄 가운데에 세우고 카노바와 다비드를 양옆에 두세요. 두 사람은 신고전주의 효과로 피해를 덜 받아요. 낭만주의는 다섯 명이면 금색이라 컨스터블이 없어도 완성할 수 있어요. 체력이 줄수록 강해지니 제리코와 들라크루아를 바로 뒤에 두고, 터너는 뒷줄에서 광역 기술을 써요. 7레벨부터 만나는 컨스터블은 다친 아군에게 보호막을 줘요.',
@@ -588,7 +590,7 @@ plans.팝아트={
  counter:'상대가 흩어져 있으면 인쇄할 대상이 줄어요. 팝아트를 상대할 때는 주력 공격수를 전열에서 세 칸 이상 떨어뜨리세요.'
 };
 for(const [name,plan] of Object.entries(plans))builds.push([name,plan.spots.map(([,id])=>id),plan.core]);
-return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
+return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
 })();
 
 // Counts in the workshop are loose copies. A worn copy lives only on its artist.

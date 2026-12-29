@@ -403,7 +403,7 @@ function displayGrade(t,g,n=count(g,t)){
 }
 // What a movement gives on top of its main number.
 function extraEffect(t,n){
- if(t==='낭만주의'&&n>=5)return ' · 피해 감소 20%';
+ if(t==='낭만주의'&&n>=Atelier.romantic.full)return ' · 피해 감소 '+Atelier.romantic.guard+'%';
  if(t==='사실주의'&&n>=Atelier.realism.full)return ' · 최대 체력 +'+Atelier.realism.life+'%';
  const tier=thresholds('다다이즘').filter(k=>n>=k).length-1;
  return t==='다다이즘'&&tier>=0?' · 마나 −'+Atelier.dada.mana[tier]+' · 보호막 '+Math.round(100*Atelier.dada.shield[tier])+'%':''
