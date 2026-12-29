@@ -1830,7 +1830,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 
 /* Star rank at a glance: 1 star is unchanged, 2 stars a thin yellow rim, 3 stars a neon green rim; larger figures on the bench. */
 #stage #field [data-star="2"]{--rim:#ffd84a;--halo:4px}
-#stage #field [data-star="3"]{--rim:#39ff14;--halo:7px}
+#stage #field [data-star="3"]{--rim:#50e4d5;--halo:7px}
 #stage #field :is([data-star="2"],[data-star="3"]) .art.sculptor{
  filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 var(--halo) var(--rim))
 }
@@ -1853,7 +1853,7 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #bench .unit .art.sculptor{width:min(128cqh,142cqw);bottom:-7cqh}
 :root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){height:78cqh;width:78cqh;max-width:86cqw;aspect-ratio:1}
 :root #stage #bench [data-star="2"]{--rim:#ffd84a;--halo:4px}
-:root #stage #bench [data-star="3"]{--rim:#39ff14;--halo:7px}
+:root #stage #bench [data-star="3"]{--rim:#50e4d5;--halo:7px}
 :root:not(.simpleEffects) #stage #bench :is([data-star="2"],[data-star="3"]) .art.sculptor{
  filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 var(--halo) var(--rim))}
 :root #stage #bench :is([data-star="2"],[data-star="3"]) .unit :is(.monogram,.art:not(.sculptor)){border:1px solid var(--rim);box-shadow:0 0 0 1px var(--rim),0 0 calc(var(--halo) + 3px) var(--rim)}
@@ -1944,7 +1944,41 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 }
 /* Phones: keep the rows tall enough to tap. */
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #tools .traitRow{padding-block:.3cqw}}
-/* Star rank: a thin crisp line, no glow (filters #star2 and #star3 are in index.html). */
+/* Star rank: gold edge and soft teal glow (filters #star2 and #star3 are in index.html). */
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="2"] .unit .art.sculptor.sculptor{filter:url(#star2)}
 :root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit .art.sculptor.sculptor{filter:url(#star3)}
 :root #stage :is(#field,#bench) :is([data-star="2"],[data-star="3"]) .unit.unit.unit :is(.monogram,.art:not(.sculptor)){border:1px solid var(--rim);box-shadow:none}
+
+/* Hexagons are only outlines, so the stone shows through: faint at rest, blue while a piece is held, bright cyan where it will land.
+   ::before stays a full hexagon because it takes the taps. */
+:root #stage #field button::before{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23d9cff7%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.42;transition:opacity .18s}
+:root #stage #field .row:nth-child(-n+4) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%239fdbec%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.26}
+:root #stage #field button::after{opacity:0}
+:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row:nth-child(n+5) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2216%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2211%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%226.5%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%235cc2f7%22 stroke-width=%222.4%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.95}
+:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::before,:root #stage #field .row button.dropHere::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2224.0%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2216.5%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%229.75%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23e2fcff%22 stroke-width=%223.6%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:1}
+:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::after,:root #stage #field .row button.dropHere::after{inset:2px;background:radial-gradient(ellipse,#3fd4ff22 30%,#3fd4ff88);opacity:.75}
+:root #stage.playing #field button::before,:root #stage.playing #field .row button::before{opacity:0}
+:root #stage #field .row:nth-child(4){border-bottom-color:#cfc4f233}
+:root #stage :is(#ink,#awayInk)::before{background-image:url(sprites/lamp-stone-v1.webp);filter:drop-shadow(0 5px 7px #14122e80)}
+/* Lit flames tint the stone around them. */
+:root #stage :is(#ink,#awayInk)::after{content:'';position:absolute;left:-7.2%;top:10%;width:23.4%;height:64%;
+ background:radial-gradient(ellipse 30% 13% at 35.7% 76.5%,rgba(58,160,255,var(--g1,0)),transparent),
+  radial-gradient(ellipse 30% 13% at 42.8% 60.2%,rgba(255,150,50,var(--g2,0)),transparent),
+  radial-gradient(ellipse 30% 13% at 50.1% 43.4%,rgba(255,90,165,var(--g3,0)),transparent),
+  radial-gradient(ellipse 30% 13% at 57.1% 27.3%,rgba(58,160,255,var(--g4,0)),transparent),
+  radial-gradient(ellipse 30% 13% at 63.7% 12.0%,rgba(255,150,50,var(--g5,0)),transparent)}
+:root #stage :is(#ink,#awayInk):has(span:nth-child(1).full){--g1:.42}
+:root #stage :is(#ink,#awayInk):has(span:nth-child(2).full){--g2:.42}
+:root #stage :is(#ink,#awayInk):has(span:nth-child(3).full){--g3:.42}
+:root #stage :is(#ink,#awayInk):has(span:nth-child(4).full){--g4:.42}
+:root #stage :is(#ink,#awayInk):has(span:nth-child(5).full){--g5:.42}
+/* bgfix */:root #stage #awayInk{translate:.75% 0}:root #stage :is(#ink,#awayInk)::before{filter:brightness(.86) hue-rotate(-14deg) drop-shadow(0 5px 7px #0a1426a0)}
+/* Inset the visible outlines only, keeping the original hit targets. */
+:root #stage #field .row button::before{background-size:calc(100% - 4px) calc(100% - 4px)}
+:root #stage #field .row button::after{scale:.94}
+body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) center/100% 100% no-repeat}
+@media(max-aspect-ratio:13/10){
+ :root #stage{background-size:185% 155%;background-position:center 30%}
+ :root #stage #field .row button::before{background-size:calc(100% - 2px) calc(100% - 2px)}
+}
+:root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit.unit.unit :is(.monogram,.art:not(.sculptor)){box-shadow:0 0 4px #50e4d58c}

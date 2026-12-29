@@ -1,6 +1,6 @@
 #practice:after{display:none}
 #board{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#130e20;overflow:auto}
-#stage{position:relative;container-type:inline-size;width:min(100vw,185dvh);aspect-ratio:16/9;background:linear-gradient(#25183970,transparent 24%,transparent 65%,#1a112ad9),url(arena.png) center/cover;color:#fff1cf;font-weight:700}
+#stage{position:relative;container-type:inline-size;width:min(100vw,185dvh);aspect-ratio:16/9;background:#25465d url(sprites/arena-paint-v1.webp) center/100% 100% no-repeat;color:#fff1cf;font-weight:700}
 #stage *{font-size:1.12cqw;letter-spacing:0;font-family:system-ui}
 #stage button{height:auto;padding:0;border:1px solid #d5a559;border-radius:.55cqw;background:linear-gradient(#493350,#20172e);box-shadow:0 .22cqw .4cqw #15091666;color:#ffeab6;overflow:hidden}
 #stage button:hover,#stage .on{filter:brightness(1.22);box-shadow:0 0 .9cqw #ffda63;outline:2px solid #ffda63;z-index:3}
