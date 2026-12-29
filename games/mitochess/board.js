@@ -1091,7 +1091,14 @@ function startRun(ranked,first,season,draftSeed){
  me={seat:key.slice(0,10),technique:null,collected:0,seals:0,botDamage:[0,0,0],life:maxLife,name:nickname,pic:chosen,level:1,units:Array(37).fill(null)};
  me.units[10]=unit(first);round=1;wins=0;gifts=[];me.gifts=gifts;paint=4;xp=view=0;clear();shop=roll();draw();startPreparation()
 }
-const monsterArt='<svg class="blob" viewBox="0 0 80 72" aria-hidden="true"><path d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41Z" fill="#8846b6" stroke="#401852" stroke-width="4"/><path d="M19 33L34 39Q29 55 19 33M61 33L46 39Q51 55 61 33" fill="#ffea72" stroke="#3d124c" stroke-width="2"/><path d="M32 52Q40 46 48 52" fill="none" stroke="#330d49" stroke-width="3"/></svg>';
+// Visual pairs only. Match owns the formation, boss flag and battle stats.
+const monsterPairs=[
+ ['snail','slime'],['cat','mouse'],['brush','quill'],['turtle','hatchling'],['pen','bee'],['easel','canvas']
+];
+function monsterArt(lead,cls='blob'){
+ const pair=monsterPairs[round<=2?0:Math.ceil(round/perStage)];
+ return '<img class="'+cls+'" src="sprites/mob-'+pair[lead?0:1]+'-v1.webp" draggable="false" alt="">'
+}
 function opponent(all,focus=all[view]){
  const r=focus===me?round:(Number.isInteger(focus.round)&&focus.round>0?focus.round:round);
  if(r<=2)return Match.monster(r);
@@ -1661,7 +1668,7 @@ function showSide(side,q){
  const player=$('#'+side+'Player');
  player.innerHTML='<img alt=""><div><b></b><small></small></div>';
  if(!q.monster)showCurator(player.querySelector('img'),q.pic);
- if(q.monster)player.querySelector('img').outerHTML=monsterArt;
+ if(q.monster)player.querySelector('img').outerHTML=monsterArt(round!==1);
  const inspect=document.createElement('button');inspect.className='inspect';inspect.textContent='✦ 영감 '+inspirations(q).length+'/3';
  inspect.onclick=()=>giftPage(q);player.querySelector('div').append(inspect);
  player.querySelector('b').textContent=q.name+(side==='away'&&q.life!=null?' ♥'+q.life:'');
@@ -2254,7 +2261,7 @@ function walkHome(state,layout,mine,end){
 }
 // Right after the duel of every fifth round, ink monsters break in on everyone at once.
 // The round number stays, so the server and the ranking never see this fight.
-const raidMark='<svg class="raidMark" viewBox="0 0 80 72" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 41Q2 23 10 9L26 22Q40 16 54 22L70 9Q78 23 68 41Q78 68 40 68Q2 68 12 41ZM19 33Q29 55 34 39ZM61 33Q51 55 46 39Z"/></svg>';
+
 const paintDrop='<svg viewBox="0 0 32 40" aria-hidden="true"><path d="M16 2Q30 20 28 28A12 12 0 0 1 4 28Q2 20 16 2Z" fill="var(--ink)" stroke="#fff8" stroke-width="1.6"/><path d="M10 25q0 6 5 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></svg>';
 function startRaid(text,from){
  const tools=Math.random()<.5?['tongs','reforge']:['reforge','tongs'];
@@ -2268,7 +2275,7 @@ function raidBanner(title,note){
  let box=$('#raidBanner');
  if(!box){
   box=document.createElement('div');box.id='raidBanner';
-  box.innerHTML=raidMark+'<b role="status"></b><span></span>';$('#stage').append(box)
+  box.innerHTML=monsterArt(true,'raidMark')+'<b role="status"></b><span></span>';$('#stage').append(box)
  }
  for(const [part,text] of [['b',title],['span',note]]){const el=box.querySelector(part);if(el.textContent!==text)el.textContent=text}
 }
@@ -2706,11 +2713,11 @@ function draw(msg){
  const seals=gear===sealTool?pact(active):null;
  const pulling=gear===kits.tongs.gear;
  const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
- if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="--shift:'+(r%2?1:-1)+';--s:'+rowWidth[r]+'">'+list(7,c=>r<4?slot(guests[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
+ if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="--shift:'+(r%2?1:-1)+';--s:'+rowWidth[r]+'">'+list(7,c=>r<4?slot(guests[27-r*7-c],27-r*7-c,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
  if(!battle){
   markBalance(field,a,guests);
   const warning=!view&&active.some(u=>u.temporary);
