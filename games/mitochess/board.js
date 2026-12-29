@@ -1378,10 +1378,10 @@ function studioRail(){
   if(pair)cells.push(chip(1,1))
  }
  cells.unshift(kitChips());
- const used=cells.length+1,rows=Math.max(8,Math.ceil(used/2));
+ const used=cells.length+Object.keys(kits).length-1,rows=Math.max(8,Math.ceil(used/2));
  const title='아이템 도감 · 조합법과 장착';
  return '<button id="studioOpen" data-studio="-1" title="'+title+'" aria-label="'+title+'">아이템<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4Q7 1 2 3v14q5-2 10 1 5-3 10-1V3q-5-2-10 1v14"/></svg></button>'+
-  '<div class="itemGrid" style="--rows:'+rows+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-used)+'</div>'
+  '<div class="itemGrid'+(used>16?' many':'')+'" style="--half:'+Math.ceil(used/2)+';--third:'+Math.ceil(used/3)+'">'+cells.join('')+'<i aria-hidden="true"></i>'.repeat(2*rows-used)+'</div>'
 }
 // Two tools beside the items. Tongs take everything off one artist; a reforger rerolls one stored piece.
 const kits={
@@ -1649,7 +1649,7 @@ function tools(active,a){
  const keys=Object.keys(effects);
  const row=t=>{
   const i=keys.indexOf(t),n=count(active,t),grade=displayGrade(t,active,n),lit=!!grade;
-  return '<button class="traitRow '+(lit?'lit':'')+'" data-rank="'+grade+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(grade||'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
+  return '<button class="traitRow '+(lit?'lit':'')+(t.length>5?' long':'')+'" data-rank="'+grade+'" data-school="'+i+'" aria-label="'+t+' '+measure(t,n)+' '+(grade||'대기')+'" aria-haspopup="dialog"><span aria-hidden="true">'+(i<3?glyph([2,0,1][i]):t==='초현실주의'?'☾':t==='팝아트'?'✹':symbols[i]||'✧')+'</span><b>'+t+'</b><em>'+(t==='바로크'?'★':'')+n+'</em></button>'
  };
  const available=keys.filter(t=>count(active,t)).sort((x,y)=>count(active,y)-count(active,x));
  const main=available.filter(t=>schools.has(t)),sub=available.filter(t=>!schools.has(t));

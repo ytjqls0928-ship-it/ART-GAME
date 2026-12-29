@@ -3,6 +3,13 @@
 // `extra` is the part to rewrite for the feature you changed. window.__t is injected by this fake server only.
 const out=process.argv[2]||require('os').tmpdir();
 const extra=async(p,w,errs)=>{
+ // Item cells are square and big enough to see; five-letter names fit with the count right behind them.
+ {const s=await p.evaluate(()=>{const A=Atelier,m=__t.me(),q=__t.q(),by=t=>A.painters.findIndex(p=>!p.retired&&p.tags.includes(t));m.level=9;m.units.fill(null);
+   ['신고전주의','초현실주의','인상주의','후기인상주의'].forEach((t,i)=>m.units[8+i]=A.unit(by(t)));q.gear.fill(0);[0,1,3,8,12].forEach(i=>q.gear[i]=1);__t.draw();
+   const box=e=>e.getBoundingClientRect(),chips=[...document.querySelectorAll('.itemGrid .toolChip')].map(box),list=box(document.querySelector('#traitList'));
+   const out={size:Math.round(chips[0].width),square:chips.every(r=>Math.abs(r.width-r.height)<1.5),bad:[...document.querySelectorAll('.traitRow')].filter(r=>{const b=r.querySelector('b'),n=r.querySelector('em');if(!n)return false;const g=document.createRange();g.selectNodeContents(b);const gap=box(n).left-g.getBoundingClientRect().right;return gap<0||gap>8||box(n).right>list.right}).map(r=>r.textContent),font:parseFloat(getComputedStyle(document.querySelector('.traitRow b')).fontSize)};
+   q.gear.fill(0);m.units.fill(null);m.units[10]=A.unit(0);m.level=1;__t.draw();return out});
+  if(!s.square||s.size<(w<900?24:30)||s.bad.length||s.font<9)errs.push('아이템·시너지 창 '+JSON.stringify(s));console.log(w,'아이템 칸',s.size,'글자',s.font)}
  // Boucher's card explains the favorite rule and fits the dialog on every screen.
  const card=await p.evaluate(()=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="22"]').click();
   return {text:d.innerText,wide:d.scrollWidth>d.clientWidth+1,reach:d.scrollHeight<=d.clientHeight+1||/auto|scroll/.test(getComputedStyle(d).overflowY)||[...d.querySelectorAll('*')].some(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))}});
@@ -89,18 +96,19 @@ const raid=async(p,errs)=>{
  await p.evaluate(()=>document.querySelector('#shut').click());
  await p.waitForFunction(()=>!/난입/.test(document.querySelector('#raidBanner b').textContent),null,{timeout:15000});
  const before=(await snap()).paint;await p.evaluate(()=>document.querySelector('.loot.paint').click());if((await snap()).paint!==before+1)errs.push('물감 줍기');
+ // Nobody touches the rest: it is in the paint and the items a few seconds later, on screen too, and the round moves on at once.
+ const won=Date.now();
+ await p.waitForFunction(()=>/저절로/.test(document.querySelector('#raidBanner span')?.textContent),null,{timeout:6000});
+ const got=await p.evaluate(()=>({paint:__t.paint(),bag:__t.q().gear.reduce((a,b)=>a+b),shown:+document.querySelector('#dock .col b').textContent.replace(/\D/g,''),chips:[...document.querySelectorAll('.itemGrid [data-item]')].reduce((n,e)=>n+(+e.querySelector('b')?.textContent||1),0)}));
+ if(got.paint!==before+3||got.shown!==got.paint||got.bag!==4||got.chips!==4)errs.push('난입 자동 줍기 '+JSON.stringify([before,got]));
  await p.waitForFunction(()=>!document.querySelector('#raidBanner'),null,{timeout:20000});
+ if(Date.now()-won>6500)errs.push('난입 뒤 기다림 '+(Date.now()-won));
  const e=await snap();if(e.r!==6||total(e.bag)!==4||e.paint<before+3+7)errs.push('난입 보상 '+JSON.stringify([before,e]));
  // Back to the opening round for the checks that follow.
  await p.waitForTimeout(400);await p.evaluate(()=>{__t.round(1);document.querySelectorAll('dialog[open]').forEach(d=>d.close());__t.draw()});
  console.log('난입과 도구',errs.length?errs:'정상')
 };
 // Lobby atlas: the old badge is gone; every active artist appears with portrait and role, and nothing overflows.
- // Nobody touches the rest: it is in the paint and the items a few seconds later, on screen too, and the round moves on at once.
- const won=Date.now();
- await p.waitForFunction(()=>/저절로/.test(document.querySelector('#raidBanner span')?.textContent),null,{timeout:6000});
- const got=await p.evaluate(()=>({paint:__t.paint(),bag:__t.q().gear.reduce((a,b)=>a+b),shown:+document.querySelector('#dock .col b').textContent.replace(/\D/g,''),chips:[...document.querySelectorAll('.itemGrid [data-item]')].reduce((n,e)=>n+(+e.querySelector('b')?.textContent||1),0)}));
- if(got.paint!==before+3||got.shown!==got.paint||got.bag!==4||got.chips!==4)errs.push('난입 자동 줍기 '+JSON.stringify([before,got]));
 const atlas=async(p,w,errs)=>{
  await p.screenshot({path:out+'/lobby_'+w+'.png'});
  const phone=w<500;await p.locator(phone?'#shortcuts button:text-is("사조별 도감")':'#atlasOpen').click();await p.waitForTimeout(400);

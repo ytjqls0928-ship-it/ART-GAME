@@ -2083,3 +2083,52 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  #raidBanner span{font-size:2.7cqw}
 }
 @media(max-width:520px){.roadmap{font-size:13px}.roadNow>strong{min-width:2.7em;padding:0 .4em}.roadBar li i{width:1.7em;height:1.7em}}
+/* Items and synergies: square item cells, and the count right after the name. The synergy window is as tall as the items.
+   --cell fits the width first, then the height, and shrinks when more than sixteen cells are in use. */
+:root #stage #tools{--need:8;--wide:3.25cqw;--head:2.02cqw;width:14.8cqw;grid-template-columns:auto minmax(0,1fr);gap:.22cqw}
+:root #stage #tools:has(.token){--head:4.5cqw}
+#stage #tools>div:first-child{align-self:stretch}
+#stage #tools:has(>.studioRail:empty)>div:first-child{align-self:start} /* watching someone else */
+#stage #tools>div:first-child,#stage #tools>div.studioRail{padding:.26cqw}
+#stage #tools>div.studioRail{align-self:start;grid-template-rows:auto auto}
+#stage .itemGrid{--rows:max(var(--need),var(--half,1));--cell:min(var(--wide),calc((50dvh - var(--head) - 1.2cqw)/var(--rows) - .18cqw));grid-template-columns:repeat(2,var(--cell));grid-template-rows:none;grid-auto-rows:var(--cell);justify-content:center}
+#stage .itemGrid .toolChip .workIcon{font-size:min(94cqw,94cqh)}
+#stage .toolChip .kitIcon{width:min(88cqw,88cqh);height:min(88cqw,88cqh)}
+#stage .itemGrid .toolChip b{font-size:min(38cqw,38cqh)}
+#stage #tools #traitList{flex:1;display:flex;flex-direction:column;gap:.2cqw;touch-action:pan-y}
+:root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){display:flex;align-items:center;justify-content:flex-start;gap:.3em;flex:0 1 2.15cqw;min-height:1.72cqw;margin:0;padding:0 .24cqw;overflow:hidden;font-size:.915cqw;line-height:1.1}
+:root #stage #tools .traitRow :is(b,em){font-size:1em;white-space:nowrap;letter-spacing:-.08em;text-align:left}
+:root #stage #tools .traitRow em{letter-spacing:0;font-weight:800;justify-self:auto}
+:root #stage #tools .traitRow span{flex:none;width:1.1em;height:1.1em;font-size:1em}
+:root #stage #tools .traitRow.long span{display:none}
+@media(min-aspect-ratio:1301/1000) and (max-width:1050px){
+ :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.05cqw}
+ :root #stage #tools .traitRow span{display:none}
+ :root #stage #tools .traitRow.long :is(b,em){font-size:.87em}
+}
+:root #stage #tools .divider{flex:none;margin:0;text-align:center}
+/* Phone held sideways: fewer cells, and the sound button no longer covers the title. */
+@media(min-aspect-ratio:1301/1000) and (max-height:560px){
+ :root #stage #tools{--need:6;--wide:3.45cqw;--head:2.3cqw;width:14.9cqw}
+ #stage .itemGrid.many{--wide:2.3cqw;--rows:max(6,var(--third));grid-template-columns:repeat(3,var(--cell))}
+ :root #stage #tools>div:first-child{margin-top:min(2.35cqw,5.1dvh)}
+ :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.08cqw;min-height:2.2cqw;flex-basis:2.3cqw}
+ :root #stage #tools .traitRow span{display:none}
+ :root #stage #tools:has(.many) .traitRow{font-size:.95cqw}
+}
+@media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #tools:has(.token){--head:4.9cqw}}
+/* Phone held upright: the synergies above, three items a row below. */
+@media(max-aspect-ratio:13/10){
+ :root #stage #tools{width:22.6cqw;height:32.6%;display:flex;flex-direction:column;gap:.8cqw}
+ :root #stage #homePlayer{top:51.4%}
+ :root #stage #tools>div:is(:first-child,.studioRail){padding:.8cqw;width:100%;align-self:stretch}
+ :root #stage #tools>div:first-child{flex:1;min-height:0}
+ :root #stage #tools>div.studioRail{flex:none;gap:.8cqw}
+ :root #stage #tools>div.studioRail:empty{display:none}
+ #stage .itemGrid{--cell:6.55cqw;grid-template-columns:repeat(3,var(--cell));gap:.5cqw}
+ #stage .itemGrid.many{--cell:4.75cqw;grid-template-columns:repeat(4,var(--cell))}
+ #stage .itemGrid>i:nth-child(n+10){display:none}
+ #stage #tools #traitList{gap:.6cqw}
+ :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:2.75cqw;min-height:4.3cqw;flex:none;padding:0 .8cqw}
+ :root #stage #tools .traitRow span{display:block;line-height:1.1}
+}
