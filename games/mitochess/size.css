@@ -2027,4 +2027,4 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 @keyframes unlockCard{0%{opacity:0;translate:0 34%;animation-timing-function:cubic-bezier(.2,.9,.3,1)}13%{opacity:1;translate:0 -3%}20%{translate:none}84%{opacity:1;translate:none}100%{opacity:0;translate:0 -8%}}
 .simpleEffects #stage .unlockCard{animation-name:unlockFade}
 @keyframes unlockFade{0%,100%{opacity:0}10%,88%{opacity:1}}
-@media(max-aspect-ratio:13/10) and (max-width:700px){#stage #unlocked{top:23%}}
+@media(max-aspect-ratio:13/10) and (max-width:700px){#stage #unlocked{top:23.2%;left:21%;gap:2%}#stage .unlockCard{min-width:0;width:29%}}
