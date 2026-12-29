@@ -1592,7 +1592,7 @@ function meter(p,enemy,scout){
  showSide('home',p);showSide('away',enemy);
  // Before the fight only the name is shown; tapping it opens that player's board.
  const plate=$('#awayPlayer'),next=scout>0&&!view;
- $('#awayInk').hidden=scout>0;
+ $('#awayInk').hidden=!Number.isSafeInteger(enemy.paint);
  plate.classList.toggle('next',next);
  plate.onclick=next?e=>{if(!e.target.closest('button'))scoutBoard(scout)}:null;
  if(next){plate.querySelector('small').textContent='⚔ 다음 상대';plate.title=enemy.name+' · 눌러서 전투판 보기'}
@@ -2383,6 +2383,8 @@ function receive(id,purchase=null){
  if(selected>=0&&!a[selected])clear();
  return msg
 }
+// Row widths of the slanted board. Each side is one straight line in perspective; row heights are in size.css.
+const rowWidth=[.72,.7546,.7929,.8352,.8821,.934,.9914,1.055];
 function draw(msg){
  const pending=temporarySlots();
  const news=unlock();if(news)msg=news;
@@ -2392,11 +2394,11 @@ function draw(msg){
   enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):me.units,active=a.slice(0,28).filter(Boolean);
  const seals=gear===sealTool?pact(active):null;
  const highlight=u=>seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em>'+names[u.id]+'★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':i<28&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
- if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="transform:translateX('+(r%2?2:-2)+'%) scaleX('+(0.83+r*.032)+')">'+list(7,c=>r<4?slot(guests[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
+ if(!battle)$('#field').innerHTML=list(8,r=>'<div class="row" style="--shift:'+(r%2?1:-1)+';--s:'+rowWidth[r]+'">'+list(7,c=>r<4?slot(guests[27-r*7-c],0,true):slot(a[(r-4)*7+c],(r-4)*7+c)).join('')+'</div>').join('');
  if(!battle){
   markBalance(field,a,guests);
   const warning=!view&&active.some(u=>u.temporary);

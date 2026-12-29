@@ -1840,3 +1840,111 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 #stage #bench :is([data-star="2"],[data-star="3"]) .unit :is(.art,.monogram){transform-origin:50% 90%;scale:1.08}
 #stage #bench [data-star="3"] .unit :is(.art,.monogram){scale:1.16}
+
+#stage #people{overflow-x:hidden}
+/* ---- 1: no nameplates, figures sit in their slot ---- */
+:root #stage #field .unit>em{display:none}
+:root #stage #bench .unit>em{display:none}
+:root.simpleEffects #stage :is(#field,#bench) .unit>em{display:block;font:700 clamp(9px,1cqw,14px)/1.2 system-ui;width:auto;bottom:0;padding:0 .3em}
+:root.simpleEffects #stage .unit>em span{display:none}
+:root #stage #field button .unit .art.sculptor{width:min(190cqh,150cqw);height:min(190cqh,150cqw);bottom:-9%}
+:root #stage.playing #field button.fighter .unit .art.sculptor{width:min(172cqh,150cqw);height:min(172cqh,150cqw);bottom:-2%}
+:root #stage #bench .unit{container-type:size}
+:root #stage #bench .unit .art.sculptor{width:min(128cqh,142cqw);bottom:-7cqh}
+:root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){height:78cqh;width:78cqh;max-width:86cqw;aspect-ratio:1}
+:root #stage #bench [data-star="2"]{--rim:#ffd84a;--halo:4px}
+:root #stage #bench [data-star="3"]{--rim:#39ff14;--halo:7px}
+:root:not(.simpleEffects) #stage #bench :is([data-star="2"],[data-star="3"]) .art.sculptor{
+ filter:drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 1px var(--rim)) drop-shadow(0 0 var(--halo) var(--rim))}
+:root #stage #bench :is([data-star="2"],[data-star="3"]) .unit :is(.monogram,.art:not(.sculptor)){border:1px solid var(--rim);box-shadow:0 0 0 1px var(--rim),0 0 calc(var(--halo) + 3px) var(--rim)}
+:root #stage #bench [data-star="2"] .unit :is(.art,.monogram){scale:1.07}
+:root #stage #bench [data-star="3"] .unit :is(.art,.monogram){scale:1.13}
+@media(min-aspect-ratio:1301/1000){
+ :root #stage #field{height:calc(68% - max(7%,var(--field-top,7%)))}
+ :root #stage #bench{top:69.2%;height:11%}
+}
+/* ---- 2: slanted board, 40% theirs / 60% mine, paint lamps along both edges ---- */
+:root #stage #field{grid-template-rows:8.53fr 9.45fr 10.45fr 11.57fr 12.8fr 14.17fr 15.68fr 17.35fr}
+:root .row{transform:none;width:calc(var(--s)*100%);margin-left:calc((1 - var(--s))*50% + var(--shift)*2%*var(--s))}
+:root #stage #prepClock{top:40%;left:9%;right:6%}
+:root #stage:not(.playing) #field[data-vacancy]:not(.overLimit)::after{top:70%}
+:root #stage :is(#ink,#awayInk){
+ display:block;overflow:visible;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none;
+ left:var(--fl);width:var(--fw);top:var(--ft);height:var(--fh)}
+:root #stage #awayInk{right:auto}
+:root #stage :is(#ink,#awayInk)[hidden]{display:none}
+:root #stage{--fl:24%;--fw:72%;--ft:23%;--fh:41%}
+:root #stage :is(#ink,#awayInk)::before{
+ content:'';position:absolute;left:-2.2%;top:13%;width:13.4%;height:58%;
+ background:url(sprites/lamp-stone-v1.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 5px #1a0f2699)}
+:root #stage #awayInk{transform:scaleX(-1)}
+/* One flame per 10 paint. --x/--y: bowl on the board, --w: flame width. The sheet holds 12 frames in three colours. */
+:root #stage :is(#ink,#awayInk) span{
+ position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;aspect-ratio:2/3;transform:translate(-50%,-100%);
+ display:block;overflow:hidden;filter:none;z-index:var(--z);visibility:hidden}
+:root #stage :is(#ink,#awayInk) span.full{visibility:visible;filter:none}
+:root #stage :is(#ink,#awayInk) svg{display:none}
+:root #stage :is(#ink,#awayInk) span::before{
+ content:'';position:absolute;left:0;top:calc(var(--hue)*-100%);width:1200%;height:300%;
+ background:url(sprites/lamp-flame-v1.webp) 0 0/100% 100% no-repeat}
+@media(prefers-reduced-motion:no-preference){
+ html:root:not(.simpleEffects) #stage :is(#ink,#awayInk) span.full::before{animation:lampFlame .96s steps(12) infinite;animation-delay:calc(var(--z)*-.23s)}
+}
+@keyframes lampFlame{to{transform:translateX(-100%)}}
+:root #stage :is(#ink,#awayInk) span:nth-child(1){--x:1.32%;--y:60.83%;--w:4.81%;--z:5;--hue:0}
+:root #stage :is(#ink,#awayInk) span:nth-child(2){--x:2.98%;--y:50.39%;--w:4.48%;--z:4;--hue:1}
+:root #stage :is(#ink,#awayInk) span:nth-child(3){--x:4.68%;--y:39.70%;--w:4.14%;--z:3;--hue:2}
+:root #stage :is(#ink,#awayInk) span:nth-child(4){--x:6.33%;--y:29.33%;--w:3.82%;--z:2;--hue:0}
+:root #stage :is(#ink,#awayInk) span:nth-child(5){--x:7.87%;--y:19.61%;--w:3.51%;--z:1;--hue:1}
+@media(min-aspect-ratio:1301/1000){
+ :root #stage{--fl:calc(16% + 1mm);--fw:calc(67% - 2mm);--ft:max(7%,var(--field-top,7%));--fh:calc(70% - max(7%,var(--field-top,7%)))}
+ :root:root #stage{--fh:calc(68% - max(7%,var(--field-top,7%)))}
+}
+:root #stage #bench .unit .monogram{font-size:36cqh;padding-bottom:0}
+:root #stage #field button .unit :is(.monogram,.art:not(.sculptor)){width:min(92cqh,84cqw);height:min(92cqh,84cqw);padding-bottom:0}
+:root #stage #field button .unit .monogram{font-size:min(36cqw,42cqh)}
+/* Faces stay in front of the timer bar; only the seconds stay on top. */
+#stage:not(.playing) #field .row{position:relative;z-index:1}
+#stage #prepClock{z-index:auto;transform:none;margin-top:calc(clamp(4px,.55cqw,8px)/-2)}
+#stage #prepClock b{z-index:5}
+/* One size everywhere: a figure keeps its size from the bench to my front row, then shrinks gently with distance. */
+:root #stage [data-star="2"]{--grow:1.07}
+:root #stage [data-star="3"]{--grow:1.13}
+:root #stage #field .row:nth-child(1){--cap:195cqh}
+:root #stage #field .row:nth-child(2){--cap:190cqh}
+:root #stage #field .row:nth-child(3){--cap:185cqh}
+:root #stage #field .row:nth-child(4){--cap:178cqh}
+:root #stage #field .row:nth-child(5){--cap:172cqh}
+:root #stage #field .row:nth-child(6){--cap:163cqh}
+:root #stage #field .row:nth-child(7){--cap:154cqh}
+:root #stage #field .row:nth-child(8){--cap:146cqh}
+:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),142cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-6%}
+:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(60cqw + 62cqh,142cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-2%}
+:root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1));width:var(--size);height:auto;bottom:-6cqh}
+:root #stage #bench [data-star] .unit :is(.art,.monogram){scale:none}
+:root #stage #field button .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(var(--cap,146cqh)*.54,84cqw)*var(--grow,1));width:var(--size);height:var(--size)}
+:root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(74cqh,84cqw)*var(--grow,1));width:var(--size);height:var(--size);max-width:none}
+/* Touch phones lose board height to the taller top bar. */
+@media(pointer:coarse) and (min-aspect-ratio:1301/1000) and (max-height:560px){
+ :root #stage #field .row:nth-child(5){--cap:184cqh}
+ :root #stage #field .row:nth-child(6){--cap:176cqh}
+ :root #stage #field .row:nth-child(7){--cap:168cqh}
+ :root #stage #field .row:nth-child(8){--cap:160cqh}
+}
+/* Synergy list: narrower, tighter rows, so more schools show without scrolling. */
+@media(min-aspect-ratio:1301/1000){
+ :root #stage #tools .traitRow{margin:.1cqw 0;padding-block:.06cqw;line-height:1.15}
+ :root #stage #tools .traitRow span{height:min(1.45cqw,2.3dvh);font-size:min(1.05cqw,2.1dvh);line-height:1}
+ :root #stage #tools .divider{margin-block:.1cqw;line-height:1.2}
+}
+@media(min-aspect-ratio:1301/1000) and (min-width:1051px){
+ :root #stage #tools{width:12.8%;grid-template-columns:40.5% minmax(0,1fr)}
+ :root #stage #tools .traitRow b{font-size:.85cqw}
+ :root #stage #tools .traitRow em{font-size:.88cqw}
+}
+/* Phones: keep the rows tall enough to tap. */
+@media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #tools .traitRow{padding-block:.3cqw}}
+/* Star rank: a thin crisp line, no glow (filters #star2 and #star3 are in index.html). */
+:root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="2"] .unit .art.sculptor.sculptor{filter:url(#star2)}
+:root:not(.simpleEffects) #stage :is(#field,#bench) [data-star="3"] .unit .art.sculptor.sculptor{filter:url(#star3)}
+:root #stage :is(#field,#bench) :is([data-star="2"],[data-star="3"]) .unit.unit.unit :is(.monogram,.art:not(.sculptor)){border:1px solid var(--rim);box-shadow:none}

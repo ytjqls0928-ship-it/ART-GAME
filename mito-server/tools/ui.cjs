@@ -41,7 +41,7 @@ const dragging=async(p,w,errs)=>{
   await at('down',x,y);for(let i=1;i<=steps;i++)await at('move',x+(a-x)*i/steps,y+(b-y)*i/steps);
   const text=await p.evaluate(()=>getSelection().toString().trim());await at('up',a,b);await p.waitForTimeout(20);return text};
  const ids=()=>p.evaluate(()=>__t.me().units.map(u=>u?u.id:-1));
- for(const finger of [false,true])for(const s of [9,19,30])for(const part of ['body','head','name','nameEdge']){
+ for(const finger of [false,true])for(const s of [9,19,30])for(const part of ['body','head']){
   await reset();const q=await spots(s),was=(await ids())[s],text=await pull(finger,q[part],q.free),now=await ids();
   if(now[12]!==was||now[s]!==-1||text)errs.push('끌기 '+(finger?'손가락 ':'마우스 ')+s+' '+part+' '+text)
  }
@@ -56,8 +56,8 @@ const dragging=async(p,w,errs)=>{
  await p.evaluate(()=>{__t.me().level=3;__t.draw()});const full=await count();if(full.text.includes('/'))errs.push('배치 숫자 남음 '+full.text);
  // Star rank at a glance: 1 star unchanged, 2 stars yellow, 3 stars neon green; larger on the bench.
  const rims=await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[1,2,3].forEach((star,k)=>{m.units[k*2+7]={id:13,star,gear:-1,items:[]};m.units[28+k]={id:13,star,gear:-1,items:[]}});__t.draw();
-  const art=s=>getComputedStyle(document.querySelector('[data-slot="'+s+'"] .art'));return [7,9,11].map(s=>(art(s).filter.match(/rgb\([^)]*\)/)||['-'])[0]).join('|')+' '+[28,29,30].map(s=>art(s).scale).join()});
- if(rims!=='-|rgb(255, 216, 74)|rgb(57, 255, 20) none,1.08,1.16')errs.push('별 등급 구분 '+rims);
+  const art=s=>getComputedStyle(document.querySelector('[data-slot="'+s+'"] .art'));return [7,9,11].map(s=>(id=>id?document.getElementById(id[1])?.querySelector('feFlood')?.getAttribute('flood-color'):'-')(art(s).filter.match(/#(star\d)/))).join('|')+' '+[29,30].map(s=>(parseFloat(art(s).width)/parseFloat(art(28).width)).toFixed(2)).join()+' '+(Math.abs(parseFloat(art(28).width)/parseFloat((()=>{m.units[21]={id:13,star:1,gear:-1,items:[]};__t.draw();return art(21).width})())-1)<.12)});
+ if(rims!=='-|#ffd84a|#39ff14 1.07,1.13 true')errs.push('별 등급 구분 '+rims);
  // Random drags anywhere on the board never lose, copy or strand a piece.
  await reset();const start=(await ids()).filter(x=>x>=0).sort().join(),area=await p.evaluate(()=>{const a=document.querySelector('[data-slot="0"]').getBoundingClientRect(),b=document.querySelector('[data-slot="36"]').getBoundingClientRect();return [a.x,a.y,b.right-a.x,b.bottom-a.y]});
  let seed=w;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,any=()=>[area[0]+rnd()*area[2],area[1]+rnd()*area[3]];let texts=0;
