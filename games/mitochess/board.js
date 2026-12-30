@@ -97,7 +97,7 @@ function figureStrike(from,to){
 const art=id=>figures.has(id)?'<span class="art sculptor '+figures.get(id)+'"></span>':id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
 window.portraitOf=art; // The lobby atlas in picker.js shows the same portraits.
 const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
-board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
+board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="ink"></div><div id="awayInk"></div><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
 // Only plain, JSON-compatible game state is sent to the classroom server.
 const snapshotState=value=>typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value));
@@ -1452,7 +1452,6 @@ function markChoices(d){
  if(d.tool)toolPanel.querySelector('[data-tool="'+d.tool+'"]')?.classList.add('lifted')
 }
 function showCarry(d){
- hidePeek();
  board.classList.add('carrying');
  const hud=d.hud=document.createElement('div');
  hud.id='itemCarry';
@@ -1689,9 +1688,9 @@ $('#tools').addEventListener('click',e=>{
  synergy();
  if(btn){rememberPage();tagPage(btn.hasAttribute('data-accord')?'후기인상주의':Object.keys(effects)[+btn.dataset.school])}
 });
-$('#stage').insertAdjacentHTML('beforeend','<button id="fight" hidden></button><div id="ink"></div>');
+$('#stage').insertAdjacentHTML('beforeend','<button id="fight" hidden></button>');
 let battle=null;
-$('#stage').insertAdjacentHTML('beforeend','<div id="awayInk"></div><div id="homePlayer" class="duelist"></div><div id="awayPlayer" class="duelist"></div>');
+$('#stage').insertAdjacentHTML('beforeend','<div id="homePlayer" class="duelist"></div><div id="awayPlayer" class="duelist"></div>');
 function showSide(side,q){
  const rail=side==='home'?$('#ink'):$('#awayInk');
  const amount=q===me?paint:Number.isSafeInteger(q.paint)?q.paint:null;
@@ -1702,9 +1701,10 @@ function showSide(side,q){
  player.innerHTML='<img alt=""><div><b></b><small></small></div>';
  if(!q.monster)showCurator(player.querySelector('img'),q.pic);
  if(q.monster)player.querySelector('img').outerHTML=monsterArt(round!==1);
- const inspect=document.createElement('button');inspect.className='inspect';inspect.textContent='✦ 영감 '+inspirations(q).length+'/3';
+ const inspect=document.createElement('button');inspect.className='inspect';inspect.innerHTML='✦ <i>영감 </i>'+inspirations(q).length+'/3';
  inspect.onclick=()=>giftPage(q);player.querySelector('div').append(inspect);
- player.querySelector('b').textContent=q.name+(side==='away'&&q.life!=null?' ♥'+q.life:'');
+ player.querySelector('b').textContent=q.name;
+ if(side==='away'&&q.life!=null){const life=document.createElement('i');life.textContent=' ♥'+q.life;player.querySelector('b').append(life)}
  player.querySelector('small').textContent='물감 '+(amount??'—');
  player.title=q.name+' · '+player.querySelector('small').textContent;
  if(side==='home'&&Number.isInteger(q.life)){
@@ -1727,12 +1727,12 @@ function meter(p,enemy,scout){
  $('#awayInk').hidden=!Number.isSafeInteger(enemy.paint);
  plate.classList.toggle('next',next);
  plate.onclick=next?e=>{if(!e.target.closest('button'))scoutBoard(scout)}:null;
- if(next){plate.querySelector('small').textContent='⚔ 다음 상대';plate.title=enemy.name+' · 눌러서 전투판 보기'}
+ if(next){plate.querySelector('small').innerHTML='⚔ 다음<i> 상대</i>';plate.title=enemy.name+' · 눌러서 전투판 보기'}
 }
 function scoutBoard(i){view=i;clear();draw()}
 function finish(result){
  if(!battle)return;
- hidePeek();clear();const state=battle,raid=state.raid;clearInterval(battle.timer);battle=null;$('#field').classList.remove('curtain');
+ clear();const state=battle,raid=state.raid;clearInterval(battle.timer);battle=null;$('#field').classList.remove('curtain');
  $('#raidBanner')?.remove();
  $('#stage').classList.remove('playing');
  $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
@@ -1823,7 +1823,7 @@ async function startBattle(){
  if(book.open)return;
  if(channel.orders.size)return;
  settleExhibit();
- hidePeek();clear();
+ clear();
  const added=fillFormation();
  if(!me.technique&&Dream.status(me.units).ready)chooseStyle('auto');
  draw(added?'대기석에서 '+added+'명 자동 배치':'');
@@ -2113,7 +2113,7 @@ function clash(rival,verdict,raid){
  }
  },random);
  state.entry=raid?raid.start+Match.raidIntro:performance.now()+(rival.monster?0:arrive(teams[1-mine]));
- if(raid)breakIn(teams[1-mine]);refreshRoad();
+ if(raid)breakIn(teams[1-mine]);refreshRoad();if(looking)showCard();
  state.timer=setInterval(()=>{
   // The fight follows the clock, not the screen: a slow or hidden tablet catches up and ends on time with everyone else.
   const due=Match.gameTime(performance.now()-state.entry)/50,late=due-state.steps>20;
@@ -2135,7 +2135,7 @@ function clash(rival,verdict,raid){
     }
     u.el.hidden=true;continue
    }
-   if(u===peekRage)showRage(u);
+   if(u===watched)watchFight();
    // The shield follows the health that is left, or covers the end of a full bar. Unchanged bars are not touched.
    const bar=u.bar||=Object.assign(['.hp span','.hp i','.mana span'].map(q=>u.el.querySelector(q)),{at:[]});
    const life=100*u.hp/u.max,cover=Math.min(100,100*u.shield/u.max),show=[life,cover,u.cap?100*u.mana/u.cap:0].map(v=>Math.round(v*5)/5);
@@ -2457,57 +2457,69 @@ book.addEventListener('close',()=>setTimeout(unveil,120));
 function peekRecommendations(id){
  const ids=Skills.items(id);
  if(!ids.length)return '';
- const names=ids.map(i=>Studio.all[i].name).join(', ');
- return '<div class="peekRecommendations" role="img" aria-label="추천 완성 아이템 · '+names+'"><b>추천</b>'+ids.map(iconOf).join('')+'</div>'
+ return '<div class="peekRecommendations"><b>추천</b>'+ids.map(itemLink).join('')+'</div>'
 }
 // Health and attack as they are now, with what synergies, items and inspirations add to the bare artist.
 function peekStats(b,id,g,owner,reserve){
  const slot=+(b.dataset.slot??b.dataset.at),worn=owner.units[slot],fighter=battle?.fighters.find(u=>u.el===b);
  const now=fighter||(worn?.id===id?stats(worn,reserve?[]:g,owner,slot,owner===me?paint:owner.paint):Skills.base(id,+b.dataset.star)),bare=Skills.base(id,+b.dataset.star);
  const [range,,speed]=Combat.roles[roles[id]],add=(a,b)=>{const n=Math.round(a)-Math.round(b);return Math.round(a)+(n?'<em>('+(n>0?'+':'')+n+')</em>':'')};
- return '<p class="peekStats"><span>❤ 체력 <b>'+add(now.max,bare.max)+'</b></span><span>⚔ 공격력 <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 '+range+' · 초당 '+(speed*(1+(now.equip?.speed||0))).toFixed(2).replace(/0$/,'')+'회</span></p>'
+ return '<p class="peekStats"><span title="체력">❤ <b>'+(fighter?'<i class="nowLife"></i>':add(now.max,bare.max))+'</b></span>'+'<span title="공격력">⚔ <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 <b>'+range+'</b></span><span>초당 <b>'+(speed*(1+(now.equip?.speed||0))).toFixed(2).replace(/0$/,'')+'</b>회</span></p>'
 }
-const peek=document.createElement('aside');
-// The card stays until the next tap. A tap on the card itself only closes it.
-peek.id='traitPeek';peek.setAttribute('role','status');peek.hidden=true;
-$('#stage').append(peek);
-peek.addEventListener('pointerdown',e=>e.stopPropagation());
-let lastTap,peekRage;
-function hidePeek(){lastTap=peekRage=null;peek.hidden=true}
-function showRage(u){
- const label=peek.querySelector('.tankSkill strong');
- const text='공격력 +'+Math.round(100*u.tank.rage*u.rageStacks)+'% · '+u.rageStacks+'/'+u.tank.limit;
- if(label.textContent!==text)label.textContent=text
+// One tap on any piece, mine or theirs, shows it beside the board: skill, items, synergies and recommended items.
+// It closes after five seconds, on a second tap, or when that piece moves. It covers none of my tiles.
+const sideCard=document.createElement('aside');
+sideCard.id='sideCard';sideCard.hidden=true;sideCard.setAttribute('aria-label','선택한 미술가');
+$('#stage').append(sideCard);
+const cardTime=5000;
+let looking=null,watched=null,cardSource='',cardTimer;
+function hideCard(){clearTimeout(cardTimer);looking=watched=null;cardSource='';sideCard.hidden=true}
+function keepCard(){clearTimeout(cardTimer);cardTimer=setTimeout(hideCard,cardTime)}
+function lookAt(next){looking=next;keepCard();showCard()}
+sideCard.addEventListener('pointerdown',e=>{e.stopPropagation();keepCard()}); // Someone is still reading it.
+sideCard.addEventListener('scroll',keepCard,{capture:true,passive:true});
+// The tile of the piece on the card. A merged artist keeps the card when the copy on it was used up.
+function lookedTile(){
+ const l=looking;
+ if(!l)return null;
+ if(l.at!=null)return l.view===view?board.querySelector((l.rack?'#rival':'#field')+' .enemy[data-at="'+l.at+'"][data-peek="'+l.id+'"]'):null;
+ let i=me.units.indexOf(l.unit);
+ if(i<0)i=me.units.findIndex(u=>u?.id===l.unit.id&&u.star>l.star);
+ if(i<0||view)return null;
+ l.unit=me.units[i];l.star=l.unit.star;
+ return board.querySelector('[data-slot="'+i+'"][data-peek]')
 }
-function peekTank(b,id,g,owner,reserve){
+function showCard(){
+ const b=lookedTile();
+ if(!b)return hideCard();
+ watched=battle?.fighters.find(u=>u.el===b)||null;
+ const html=cardOf(b),top=sideCard.querySelector('.cardBody')?.scrollTop||0,same=sideCard.dataset.at===(b.dataset.slot??'x'+b.dataset.at)+b.dataset.peek;
+ sideCard.dataset.cost=cost(+b.dataset.peek);sideCard.dataset.at=(b.dataset.slot??'x'+b.dataset.at)+b.dataset.peek;
+ sideCard.hidden=false;
+ if(html!==cardSource){sideCard.innerHTML=cardSource=html;sideCard.querySelector('.cardBody').scrollTop=same?top:0}
+ if(watched)watchFight()
+}
+// During a fight the card counts along.
+function watchFight(){
+ const put=(q,text)=>{const el=sideCard.querySelector(q);if(el&&el.textContent!==text)el.textContent=text},u=watched;
+ put('.nowLife',Math.max(0,Math.ceil(u.hp))+'/'+u.max+(u.shield>0?' +'+Math.ceil(u.shield):''));
+ if(u.cap)put('.skillCard h4 span','💧 '+Math.floor(u.mana)+'/'+u.cap);
+ if(u.tank?.rage)put('.tankSkill strong','공격력 +'+Math.round(100*u.tank.rage*u.rageStacks)+'% · '+u.rageStacks+'/'+u.tank.limit)
+}
+function tankLine(b,id,g,owner,reserve){
  const skill=Atelier.tankSkills[id];
- if(!skill?.waiting&&!skill?.bonus.rage)return; // The skill text already says it; this row shows whether it is on.
+ if(!skill?.waiting&&!skill?.bonus.rage)return ''; // The skill text already says it; this row shows whether it is on.
  // During combat use the original fighter, even when the player levels or merges cards.
- const fighter=battle?.fighters.find(u=>u.el===b);
- const bonus=fighter?fighter.tank:Atelier.tankBonus(id,+b.dataset.star,g,owner.level);
- const label=bonus?skill.brief:skill.waiting;
- peek.insertAdjacentHTML('beforeend','<div class="tankSkill"><span>'+skill.name+'</span><strong class="'+(bonus&&!reserve?'active':'')+'">'+label+'</strong></div>');
- if(fighter?.tank?.rage){peekRage=fighter;showRage(fighter)}
+ const bonus=watched?watched.tank:Atelier.tankBonus(id,+b.dataset.star,g,owner.level);
+ return '<div class="tankSkill"><span>'+skill.name+'</span><strong class="'+(bonus&&!reserve?'active':'')+'">'+(bonus?skill.bonus.rage?skill.brief:'켜짐':skill.waiting.replace(/^공유 \d+% · /,''))+'</strong></div>'
 }
-board.addEventListener('click',e=>{
- const b=e.target.closest('[data-peek]');
- if(!b||gear>=0){hidePeek();return}
- const id=+b.dataset.peek,enemy=b.classList.contains('enemy');
- const key=[round,view,b.parentElement.id,b.closest('.rack,#field').id,
-  [...$('#stage').querySelectorAll('[data-peek]')].indexOf(b),id].join('/');
- const now=performance.now();
- if(lastTap?.key!==key||now-lastTap.time>450){
-  hidePeek();lastTap={key,time:now};return
- }
- e.stopPropagation();hidePeek();
- const rival=battle?.rival??(view?players()[view]:opponent(players()));
- const g=enemy?rival.units.slice(0,28).filter(Boolean):battle?.formation??me.units.slice(0,28).filter(Boolean);
- const reserve=!!b.closest('.rack');
- const p=painters[id],s=pact(g),stack=Atelier.defense(id,g);
- const role=p.role==='명사수'?'명사수 · 물리 딜러':p.role;
- peek.dataset.cost=p.c;
- peek.innerHTML='<header><span>'+p.name+' ★'+b.dataset.star+'</span><b class="peekRole">'+role+'</b><small>'+p.c+'코 · '+(reserve?'대기석':'출전')+'</small></header>'+
-  peekStats(b,id,g,enemy?rival:view?players()[view]:me,reserve)+Skills.card(id,+b.dataset.star)+p.tags.map(t=>{
+const wornIds=b=>Array.from(b.querySelectorAll('.wornLine .workIcon'),x=>+x.dataset.piece);
+// Pictures only: a tap opens the item book, where the item is explained.
+const itemLink=id=>'<button type="button" class="itemLink" data-look="'+id+'" title="'+Studio.all[id].name+' · 아이템 도감에서 보기" aria-label="'+Studio.all[id].name+' 설명 보기">'+iconOf(id)+'</button>';
+const wornCells=ids=>'<div class="wornCells"><b>장착<br>아이템</b>'+list(3,k=>ids[k]==null?'<i class="none"></i>':itemLink(ids[k])).join('')+'</div>';
+function traitLines(b,id,g,enemy,rival,reserve){
+ const s=pact(g),stack=Atelier.defense(id,g);
+ return painters[id].tags.map(t=>{
   const n=count(g,t),v=t==='후기인상주의'?s.attack:value(t,n),next=thresholds(t).find(k=>k>n);
   let effect=effects[t][0]+' '+effectAmount(t,v);
   if(t==='입체주의')effect='적 피해 감소율 −'+v+'%';
@@ -2516,10 +2528,7 @@ board.addEventListener('click',e=>{
    const prize=t==='즉흥'?'♪ 장비':'▦ 무료권';
    effect=enemy?prize:prize+(track.earned?' ×'+track.earned:'')+' · '+Math.floor(track.remainder)+'/'+modern[key]
   }
-  if(t==='인상주의'&&v){
-   const chance=Atelier.extraChance(id,g);
-   effect='추가 타격 합계 '+Math.round(chance*100)+'%'
-  }
+  if(t==='인상주의'&&v)effect='추가 타격 합계 '+Math.round(Atelier.extraChance(id,g)*100)+'%';
   if(t==='형태력'&&stack.excess)effect='활력 포함 체력 +'+stack.life+'%';
   if(t==='공간구성'&&stack.overlap)effect='조각가 포함 피해 감소 '+stack.reduction+'%';
   if(t==='신인상주의')effect=neoEffect(g);
@@ -2529,22 +2538,39 @@ board.addEventListener('click',e=>{
   if(Dada.traits.includes(t))effect=effects[t][0];
   if(t==='로코코')effect='치명타 +'+rococo(g,enemy?rival.paint:battle?.paint??paint,true)+'%p';
   return '<div><span>'+t+'</span><strong class="'+(v?'active':'')+'">'+(v?effect:'대기 · '+n+'/'+next)+'</strong></div>'
- }).join('');
- const bonus=reserve?0:mainBonus(id,g);
- if(bonus)peek.insertAdjacentHTML('beforeend','<div><span>메인</span><strong class="active">공격력·최대 체력 +'+bonus+'%</strong></div>');
- if(b.querySelector('.pactSeal'))peek.insertAdjacentHTML('beforeend','<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>');
- const line=b.querySelector('.wornLine');
- if(line)peek.insertAdjacentHTML('beforeend','<div class="peekItems">장착 · '+Array.from(line.children,x=>Studio.all[+x.dataset.piece].name).join(' · ')+'</div>');
- peekTank(b,id,g,enemy?rival:me,reserve);
- peek.insertAdjacentHTML('beforeend',peekRecommendations(id));
- const tappedRect=b.getBoundingClientRect();if(selected===+b.dataset.slot){clear();draw()}
- peek.hidden=false;
- const stage=$('#stage').getBoundingClientRect(),r=tappedRect,box=peek.getBoundingClientRect();
- const x=Math.min(stage.width-box.width-5,Math.max(5,r.left-stage.left+(r.width-box.width)/2));
- const y=Math.max(4,Math.min(stage.height-box.height-4,r.top-stage.top>box.height+8?r.top-stage.top-box.height-6:r.bottom-stage.top+6));
- peek.style.left=100*x/stage.width+'%';peek.style.top=100*y/stage.height+'%'
+ }).join('')+(!reserve&&mainBonus(id,g)?'<div><span>메인</span><strong class="active">공격력·최대 체력 +'+mainBonus(id,g)+'%</strong></div>':'')+
+ (b.querySelector('.pactSeal')?'<div><span>'+(s.harmony?'대화합':'화해의 징표')+'</span><strong class="active">'+(s.ready?'공격력 +'+s.attack+'%':'대기')+'</strong></div>':'')
+}
+function cardOf(b){
+ const id=+b.dataset.peek,star=+b.dataset.star,p=painters[id],enemy=b.classList.contains('enemy'),reserve=!!b.closest('.rack'),ids=wornIds(b);
+ const rival=battle?.rival??(view?players()[view]:opponent(players())),owner=enemy?rival:me;
+ const g=enemy?rival.units.slice(0,28).filter(Boolean):battle?.formation??me.units.slice(0,28).filter(Boolean);
+ return '<header>'+art(id)+'<div><b>'+p.name+'</b><span>'+'★'.repeat(star)+' '+p.role+'</span><small>'+p.c+'코 · '+(reserve?'대기석':'출전')+(enemy?' · 상대':'')+'</small></div><button type="button" class="shutCard" aria-label="닫기">×</button></header>'+
+  '<div class="cardBody">'+peekStats(b,id,g,owner,reserve)+Skills.card(id,star)+peekRecommendations(id)+'<div class="cardTraits">'+traitLines(b,id,g,enemy,rival,reserve)+tankLine(b,id,g,owner,reserve)+'</div></div>'+wornCells(ids)
+}
+board.addEventListener('click',e=>{
+ if(e.target.closest('.shutCard'))return hideCard();
+ const item=e.target.closest('#sideCard .itemLink');
+ if(item)return workshop(+item.dataset.look);
+ if(e.target.closest('#sideCard,dialog'))return;
+ const b=e.target.closest('[data-peek]'),i=b?.dataset.slot;
+ if(!b){
+  // Buttons and an empty tile that receives the picked piece leave the card alone; anywhere else closes it.
+  const other=e.target.closest('button');
+  if(!other||other.dataset.slot!=null&&selected<0&&gear<0)hideCard();
+  return
+ }
+ if(i==null){
+  const next={at:+b.dataset.at,rack:!!b.closest('#rival'),id:+b.dataset.peek,view};
+  if(looking&&looking.at===next.at&&looking.rack===next.rack)return hideCard();
+  return lookAt(next)
+ }
+ if(looking&&looking.unit===me.units[i]&&(gear<0&&selected===+i||battle))return hideCard(); // A second tap lets go.
+ if(gear<0&&selected===+i&&!looking&&!battle&&me.units[i]){e.stopPropagation();return lookAt({unit:me.units[i],star:me.units[i].star})} // Still picked, but its card had timed out.
+ if(gear<0&&selected>=0&&selected!==+i&&!(selected>=28&&i>=28)&&!battle)return; // Trading places, not looking.
+ if(me.units[i])lookAt({unit:me.units[i],star:me.units[i].star})
 },true);
-// Inside the bench a tap only looks: it picks the tapped artist, and a double tap opens their card.
+// Inside the bench a tap only looks: it picks the tapped artist.
 // Artists change places there by dragging.
 function tapSlot(i){
  if(view||gear>=0||selected<28||i<28||i===selected)return move(i);
@@ -2577,6 +2603,7 @@ function move(i){
 
  if(field.length>me.level&&field.filter(u=>u.temporary==='excess').length<field.length-me.level)
   return say('빈 대기석으로 옮겨 주세요');
+ if(i!==selected&&looking&&[a[i],a[selected]].includes(looking.unit))hideCard(); // The piece on the card moves away.
  let returned=false;
  for(const j of [selected,i])if(copy[j]&&(j>=28||copy[j].temporary==='open'))delete copy[j].temporary;
  for(const j of [selected,i])if(j>=28&&copy[j]?.seal){delete copy[j].seal;returned=true}
@@ -2600,7 +2627,6 @@ function stopCarry(){
  board.querySelectorAll('.lifted,.dropHere').forEach(el=>el.classList.remove('lifted','dropHere'))
 }
 function liftUnit(d){
- hidePeek();
  board.setPointerCapture(d.pointer);
  if(selected>=0||gear>=0){clear();draw()}
  board.classList.add('carrying');
@@ -2678,7 +2704,7 @@ board.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',e=>{
  const d=carry;
  if(!d||d.pointer!==e.pointerId)return;
- if(d.ghost){d.x=e.clientX;d.y=e.clientY;aimUnit();ignoreClick=performance.now()+80}
+ if(d.ghost){d.x=e.clientX;d.y=e.clientY;aimUnit();ignoreClick=Infinity;queueMicrotask(()=>{ignoreClick=performance.now()+80})} // counted from the end of this drop, however long a slow tablet takes to draw it
  const ready=carry===d&&d.ghost&&d.to!=null;
  stopCarry();
  if(!ready)return;
@@ -2819,7 +2845,8 @@ function draw(msg){
   const btn=$('#people [data-person="'+i+'"]'),s=btn.querySelector('span'),sub=document.createElement('small');
   showCurator(btn.querySelector('img'),q.pic);
   s.textContent=q.name;btn.disabled=!living(q);
-  sub.textContent=q===me&&me.life>0||living(q)?'♥ '+q.life+' · Lv.'+q.level:'탈락';s.append(sub);
+  const here=q===me&&me.life>0||living(q),level=document.createElement('i');
+  sub.textContent=here?'♥ '+q.life:'탈락';if(here){level.textContent=' · Lv.'+q.level;sub.append(level);btn.dataset.level=q.level}s.append(sub);btn.title=q.name+(here?' · 레벨 '+q.level:'')+' · 눌러서 전투판 보기';
   if(q!==me&&living(q)&&q.seat&&q.seat===foe.seat){
    btn.classList.add('foe');btn.dataset.foe=fighting?'⚔ 대전':'⚔ 다음';
    btn.title=(fighting?'대전 중':'다음 상대')+' · '+q.name;btn.setAttribute('aria-label',btn.title+' · 눌러서 전투판 보기')
@@ -2851,7 +2878,7 @@ function draw(msg){
  }
  if(view)$('#dock b').textContent=p.name;
  meter(me,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
- offerChoice();
+ offerChoice();if(looking)showCard();
  if(!battle&&!me.ended){
   promptRewards();
   if(unveiled.length)setTimeout(unveil,150)

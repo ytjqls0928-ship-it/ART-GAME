@@ -163,7 +163,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #ink .full:nth-child(5){color:#ff656e}
 #stage #field button{background:transparent;clip-path:none;overflow:visible;box-shadow:none;border:none;outline:0}
 #stage #field .row{border:none}
-#stage #field button:before,#stage #field button:after{content:'';position:absolute;inset:0;clip-path:polygon(14% 0,86% 0,100% 50%,86% 100%,14% 100%,0 50%);background:linear-gradient(155deg,#fffad9,#7ccbd8,#fff1b5);transition:opacity .42s}
+#stage #field button:before,#stage #field button:after{content:'';position:absolute;inset:0;clip-path:polygon(23% 0,77% 0,100% 50%,77% 100%,23% 100%,0 50%);background:linear-gradient(155deg,#fffad9,#7ccbd8,#fff1b5);transition:opacity .42s}
 #stage #field button:after{inset:1.5px;background:linear-gradient(160deg,#638aa3,#324358);opacity:.82}
 #stage #field button:before{opacity:.48}
 #stage #field .enemy:after{background:linear-gradient(145deg,#743f64,#422b4d)}
@@ -237,11 +237,11 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage #library:where([inert]){opacity:.55}
 @media(max-aspect-ratio:13/10){#stage #tools{max-height:29%}}
 #stage #synergy{font-size:max(10px,1.02cqw);padding:.24em .12em;background:linear-gradient(#634966,#392a48);white-space:nowrap}
-:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="1"]{--rim:#e4e8ef;--band:#d9dfe8;--edge:#a1acbb;--ink:#1b2332}
-:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="2"]{--rim:#6df0a3;--band:#087642;--edge:#06422d}
-:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="3"]{--rim:#81caff;--band:#185dc4;--edge:#12387b}
-:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="4"]{--rim:#ff88ce;--band:#c31874;--edge:#771053}
-:is(#dock :is(.offer,.rollRate),#traitPeek)[data-cost="5"]{--rim:#ffe47a;--band:#ffdf69;--edge:#de941a;--ink:#392005}
+:is(#dock :is(.offer,.rollRate),#sideCard)[data-cost="1"]{--rim:#e4e8ef;--band:#d9dfe8;--edge:#a1acbb;--ink:#1b2332}
+:is(#dock :is(.offer,.rollRate),#sideCard)[data-cost="2"]{--rim:#6df0a3;--band:#087642;--edge:#06422d}
+:is(#dock :is(.offer,.rollRate),#sideCard)[data-cost="3"]{--rim:#81caff;--band:#185dc4;--edge:#12387b}
+:is(#dock :is(.offer,.rollRate),#sideCard)[data-cost="4"]{--rim:#ff88ce;--band:#c31874;--edge:#771053}
+:is(#dock :is(.offer,.rollRate),#sideCard)[data-cost="5"]{--rim:#ffe47a;--band:#ffdf69;--edge:#de941a;--ink:#392005}
 #stage #dock .offer{display:grid;position:relative;grid-template-columns:46% 54%;grid-template-rows:76% 24%;min-width:0;min-height:0;background:linear-gradient(135deg,#583951,#21192f 70%);border:1px solid var(--rim);padding:0;container-type:size}
 #stage .offer .picture{display:grid;align-items:center;overflow:hidden}
 #stage .offer .picture>*{width:96%;height:auto;aspect-ratio:1;border-radius:50% 50% 12% 12%;justify-self:center;display:grid;place-items:center;font-size:18cqw;box-shadow:0 0 0 1px #edca84}
@@ -366,7 +366,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage :is(#ink,#awayInk) .full:nth-child(5){color:#ff656e}
 @media(min-aspect-ratio:1301/1000){
  #stage #people{top:18%;right:1%;max-height:52%;overflow:auto}
- #stage #field{left:calc(16% + 1mm);width:calc(67% - 2mm)}
+ #stage #field{left:var(--fl);width:var(--fw)}
  #stage #traitList{max-height:min(37dvh,27cqw)}
 }
 @media(max-aspect-ratio:13/10){
@@ -425,24 +425,12 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 
 #stage [data-peek]{touch-action:manipulation}
 #stage #field [data-peek],#stage #rival [data-peek]{pointer-events:auto}
-#stage #traitPeek{position:absolute;z-index:30;pointer-events:none;width:max-content;max-width:94%;padding:0 0 .7em;overflow:hidden;background:linear-gradient(140deg,#382941fa,#151225fa);color:#fff3d9;border:3px solid var(--rim,#edc783);border-radius:.8em;box-shadow:0 5px 20px #130b2499;font:clamp(11px,1cqw,18px)/1.6 sans-serif}
-#traitPeek header,#traitPeek div{display:flex;align-items:center;justify-content:space-between;gap:1.4em}
-#traitPeek header{font-weight:bold;color:var(--ink,white);background:linear-gradient(100deg,var(--edge),var(--band) 42% 58%,var(--edge));border-bottom:1px solid var(--rim);padding:.5em 1em;margin-bottom:.35em}
-#traitPeek>div{margin-inline:1em}
-#traitPeek small,#traitPeek strong{font-size:.88em;font-weight:normal;color:#ccc3d6}
-#traitPeek strong.active{color:#77f5d5}
-#traitPeek .tankSkill{border-top:1px solid #eac07e55;margin-top:.25em;padding-top:.25em;gap:1em}
-#traitPeek .tankSkill span{color:#ffda88;font-size:.95em;white-space:nowrap}
-#traitPeek .tankSkill strong{text-align:right;word-break:keep-all;font-variant-numeric:tabular-nums}
 
 #stage:not(.playing) #field[data-vacancy]::after{
  content:attr(data-vacancy);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
  pointer-events:none;user-select:none;z-index:3;font:bold 4cqw/1 Georgia,serif;
  color:#fff5d9;text-shadow:0 2px 5px #1c122c,0 0 12px #281938;opacity:.62;
 }
-#traitPeek header{gap:.65em;white-space:nowrap}
-#traitPeek .peekRole{font-size:.93em;color:inherit;background:#ffffff18;border:1px solid currentColor;border-radius:.45em;padding:0 .45em}
-#traitPeek header small{margin-left:auto;color:inherit}
 #stage.playing #field button.fighter{position:absolute;z-index:3;margin:0}
 #stage.playing #field .row{pointer-events:none}
 /* Keep the light inside each hexagon, clear of the pieces and interaction states. */
@@ -960,7 +948,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 }
 #stage :is(.unit,.fighter) .wornLine{display:flex;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:18%;gap:1px;pointer-events:none}
 #stage .wornLine .workIcon{background:#150e28ed;border:1px solid #e2b76e;border-radius:25%;padding:.08em;font-size:clamp(8px,.94cqw,17px)}
-#stage #traitPeek .peekItems{color:#ffda87;display:block;white-space:normal;padding-top:.4em}
 #book:has(.workshop){width:min(95vw,810px);max-height:95dvh;padding:22px 25px;background:radial-gradient(ellipse at 0 0,#503345,transparent 70%),linear-gradient(120deg,#2c1a31,#18162a);border:1px solid #dbb476;border-radius:19px}
 #book .workshop{font:500 14px/1.4 system-ui;color:#fff4db}
 #book .workshop button{position:relative;margin:0;min-width:0;padding:0;border-radius:9px;border:1px solid #786079;font:600 13px/1.3 system-ui;letter-spacing:-.035em;background:#252138;box-shadow:none;transform:none;color:#f7eedf}
@@ -1029,7 +1016,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #book .workshop .workSlots button{width:38px}
 #book .workshop .workTile{width:100%}
 #book .workshop .actions button{width:auto}
-#stage .peekItems{font-size:clamp(9px,.9cqw,15px)}
 
 /* Three independent, one-way inspiration choices. */
 #book .tier0{--gem:#dceafa;--soft:#768da8;--glass:#36435a;--ink:#192333}
@@ -1227,16 +1213,6 @@ body.mobileArena #scene{display:none}
  }
 }
 
-#stage #traitPeek .peekRecommendations{
- display:grid;grid-template-columns:auto repeat(6,1fr);gap:.32em;align-items:center;
- margin-top:.4em;padding-top:.45em;border-top:1px solid #eac07e55;font-size:inherit
-}
-#stage #traitPeek .peekRecommendations b{color:#ffda88;font-size:1em;white-space:nowrap;margin-right:.2em}
-#stage #traitPeek .peekRecommendations .workIcon{
- font:normal clamp(15px,1.4cqw,24px)/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
- justify-self:center;width:1.45em;height:1.45em;border:1px solid #c89758;
- border-radius:24%;background:linear-gradient(145deg,#664551,#2b213a)
-}
 
 /* The fourth row ends at mid-field. Nothing on the timer intercepts a tap or drop. */
 #stage #field:has(#prepClock:not([hidden])) .row:nth-child(4){border-bottom-color:transparent}
@@ -1887,7 +1863,7 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage :is(#ink,#awayInk) span:nth-child(4){--x:6.33%;--y:29.33%;--w:3.82%;--z:2;--hue:0}
 :root #stage :is(#ink,#awayInk) span:nth-child(5){--x:7.87%;--y:19.61%;--w:3.51%;--z:1;--hue:1}
 @media(min-aspect-ratio:1301/1000){
- :root #stage{--fl:calc(16% + 1mm);--fw:calc(67% - 2mm);--ft:max(7%,var(--field-top,7%));--fh:calc(70% - max(7%,var(--field-top,7%)))}
+ :root #stage{--fl:20.1%;--fw:55%;--ft:max(7%,var(--field-top,7%));--fh:calc(70% - max(7%,var(--field-top,7%)))}
  :root:root #stage{--fh:calc(68% - max(7%,var(--field-top,7%)))}
 }
 :root #stage #bench .unit .monogram{font-size:36cqh;padding-bottom:0}
@@ -1908,8 +1884,8 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #field .row:nth-child(6){--cap:163cqh}
 :root #stage #field .row:nth-child(7){--cap:154cqh}
 :root #stage #field .row:nth-child(8){--cap:146cqh}
-:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),142cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-6%}
-:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(60cqw + 62cqh,142cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-2%}
+:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-6%}
+:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(73cqw + 62cqh,173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-2%}
 :root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1));width:var(--size);height:auto;bottom:-6cqh}
 :root #stage #bench [data-star] .unit :is(.art,.monogram){scale:none}
 :root #stage #field button .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(var(--cap,146cqh)*.54,84cqw)*var(--grow,1));width:var(--size);height:var(--size)}
@@ -1941,11 +1917,11 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 
 /* Hexagons are only outlines, so the stone shows through: faint at rest, blue while a piece is held, bright cyan where it will land.
    ::before stays a full hexagon because it takes the taps. */
-:root #stage #field button::before{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23d9cff7%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.42;transition:opacity .18s}
-:root #stage #field .row:nth-child(-n+4) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%239fdbec%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.26}
+:root #stage #field button::before{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23d9cff7%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.42;transition:opacity .18s}
+:root #stage #field .row:nth-child(-n+4) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%239fdbec%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.26}
 :root #stage #field button::after{opacity:0}
-:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row:nth-child(n+5) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2216%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2211%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%226.5%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%235cc2f7%22 stroke-width=%222.4%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.95}
-:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::before,:root #stage #field .row button.dropHere::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2224.0%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2216.5%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%229.75%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M14 1H86L99 50 86 99H14L1 50Z%22 fill=%22none%22 stroke=%22%23e2fcff%22 stroke-width=%223.6%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:1}
+:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row:nth-child(n+5) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2216%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2211%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%226.5%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%235cc2f7%22 stroke-width=%222.4%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.95}
+:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::before,:root #stage #field .row button.dropHere::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2224.0%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2216.5%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%229.75%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23e2fcff%22 stroke-width=%223.6%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:1}
 :root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::after,:root #stage #field .row button.dropHere::after{inset:2px;background:radial-gradient(ellipse,#3fd4ff22 30%,#3fd4ff88);opacity:.75}
 :root #stage.playing #field button::before,:root #stage.playing #field .row button::before{opacity:0}
 :root #stage #field .row:nth-child(4){border-bottom-color:#cfc4f233}
@@ -2074,7 +2050,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 @media(max-width:520px){.roadmap{font-size:13px}.roadNow>strong{min-width:2.7em;padding:0 .4em}.roadBar li i{width:1.7em;height:1.7em}}
 /* Items and synergies: square item cells, and the count right after the name. The synergy window is as tall as the items.
    --cell fits the width first, then the height, and shrinks when more than sixteen cells are in use. */
-:root #stage #tools{--need:8;--wide:3.25cqw;--head:2.02cqw;width:14.8cqw;grid-template-columns:auto minmax(0,1fr);gap:.22cqw}
+:root #stage #tools{--need:8;--wide:3.6cqw;--head:2.02cqw;width:17.3cqw;grid-template-columns:auto minmax(0,1fr);gap:.22cqw}
 :root #stage #tools:has(.token){--head:4.5cqw}
 #stage #tools>div:first-child{align-self:stretch}
 #stage #tools:has(>.studioRail:empty)>div:first-child{align-self:start} /* watching someone else */
@@ -2083,31 +2059,30 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #stage .itemGrid{--rows:max(var(--need),var(--half,1));--cell:min(var(--wide),calc((50dvh - var(--head) - 1.2cqw)/var(--rows) - .18cqw));grid-template-columns:repeat(2,var(--cell));grid-template-rows:none;grid-auto-rows:var(--cell);justify-content:center}
 #stage .itemGrid .toolChip .workIcon{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 #stage .itemGrid .toolChip:is(.on,.pairable) .workIcon{inset:2px}
-#stage .itemGrid .toolChip .workIcon::before,#book .pieceView header .workIcon::before,#stage #traitPeek .peekRecommendations .workIcon::before{width:100%;height:100%;border-radius:inherit}
+#stage .itemGrid .toolChip .workIcon::before,#book .pieceView header .workIcon::before,#stage #sideCard .peekRecommendations .workIcon::before{width:100%;height:100%;border-radius:inherit}
 #stage .itemGrid .toolChip .kitIcon{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
 #stage .itemGrid .toolChip.on .kitIcon{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
 #stage .itemGrid .toolChip b{font-size:min(38cqw,38cqh)}
 #stage #tools #traitList{flex:1;display:flex;flex-direction:column;gap:.2cqw;touch-action:pan-y}
-:root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){display:flex;align-items:center;justify-content:flex-start;gap:.3em;flex:0 1 2.15cqw;min-height:1.72cqw;margin:0;padding:0 .24cqw;overflow:hidden;font-size:.915cqw;line-height:1.1}
+:root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){display:flex;align-items:center;justify-content:flex-start;gap:.3em;flex:0 1 2.15cqw;min-height:1.72cqw;margin:0;padding:0 .3cqw;overflow:hidden;font-size:1.17cqw;line-height:1.1}
 :root #stage #tools .traitRow :is(b,em){font-size:1em;white-space:nowrap;letter-spacing:-.08em;text-align:left}
 :root #stage #tools .traitRow em{letter-spacing:0;font-weight:800;justify-self:auto}
 :root #stage #tools .traitRow span{flex:none;width:1.1em;height:1.1em;font-size:1em}
 :root #stage #tools .traitRow.long span{display:none}
 @media(min-aspect-ratio:1301/1000) and (max-width:1050px){
- :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.05cqw}
- :root #stage #tools .traitRow span{display:none}
+ :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.22cqw}
  :root #stage #tools .traitRow.long :is(b,em){font-size:.87em}
 }
 :root #stage #tools .divider{flex:none;margin:0;text-align:center}
 /* Phone held sideways: fewer cells, and the sound button no longer covers the title. */
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){
- :root #stage #tools{--need:6;--wide:3.45cqw;--head:2.3cqw;width:14.9cqw}
+ :root #stage #tools{--need:6;--wide:3.45cqw;--head:2.3cqw;width:17.6cqw}
  #stage .itemGrid.many{--wide:2.3cqw;--rows:max(6,var(--third));grid-template-columns:repeat(3,var(--cell))}
  #stage .itemGrid>i:nth-child(n+13){display:none} /* six rows, so the player's own panel below stays free */
  :root #stage #tools>div:first-child{margin-top:min(2.35cqw,5.1dvh)}
- :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.08cqw;min-height:2.2cqw;flex-basis:2.3cqw}
+ :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:1.42cqw;min-height:2.3cqw;flex-basis:2.4cqw}
  :root #stage #tools .traitRow span{display:none}
- :root #stage #tools:has(.many) .traitRow{font-size:.95cqw}
+ :root #stage #tools:has(.many) .traitRow{font-size:1.2cqw}
 }
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #tools:has(.token){--head:4.9cqw}}
 /* Phone held upright: the synergies above, three items a row below. */
@@ -2125,8 +2100,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  :root #stage #tools .traitRow:is(*,.dreamRow,.accordRow){font-size:2.75cqw;min-height:4.3cqw;flex:none;padding:0 .8cqw}
  :root #stage #tools .traitRow span{display:block;line-height:1.1}
 }
-/* Skill card: the double-tap card and the artist's notebook page. */
-#stage #traitPeek{z-index:31;pointer-events:auto;width:min(94%,31em);max-height:99%;line-height:1.45;word-break:keep-all;text-align:left}
+/* Skill texts: the card beside the board and the artist's notebook page. */
 .skillCard h4{display:flex;justify-content:space-between;gap:1em;margin:0;color:#ffe3a1;font-size:1.08em}
 .skillCard h4 span{color:#8fd0ff;font-weight:normal;white-space:nowrap}
 .skillCard p{margin:.22em 0 0}
@@ -2135,10 +2109,6 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 .byAttack{color:#ffb07c}.byHealth{color:#7ff0b4}
 .skillCard b{font-weight:600;white-space:nowrap}
 .skillCard u{text-decoration:none;font-weight:800;color:#fff;border-bottom:2px solid currentColor}
-#stage #traitPeek .skillCard{display:block;margin:.3em 1em .35em;padding-block:.35em .45em;border-block:1px solid #eac07e55}
-#stage #traitPeek .peekStats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em;margin:0 1em;color:#ddd3e6;font-size:.94em}
-#traitPeek .peekStats b{color:#fff}#traitPeek .peekStats em{font-style:normal;color:#7ff0b4;margin-left:.2em}
-#stage #traitPeek .peekRecommendations{grid-template-columns:auto repeat(5,1fr)}
 #book .skillCard{padding:.7em .9em;border:1px solid #dbb47688;border-radius:.7em;background:#0000002e}
 #book .skillKey{font-size:.86em;opacity:.85}
 #book .skillItems{list-style:none;margin:0;padding:0;display:grid;gap:.45em}
@@ -2146,16 +2116,16 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #book .skillItems li .workIcon{flex:none;font-size:24px}
 #book .skillItems b{display:block}
 /* Health, mana and items above each piece on the board; the bench has none. One health cell is 100 points, one mana cell 10. */
-:root #stage #field .vitals{--figure:min(var(--cap,146cqh),142cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*.96 - 6%);width:72cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
-:root #stage.playing #field .vitals{--figure:min(60cqw + 62cqh,142cqw)}
+:root #stage #field .vitals{--figure:min(var(--cap,146cqh),173cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*.96 - 6%);width:86cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
+:root #stage.playing #field .vitals{--figure:min(73cqw + 62cqh,173cqw)}
 :root #stage #field .vitals.low{bottom:calc(var(--figure)*var(--grow,1)*.54 + 20%)}
 :root #stage #field .vitals.beast{bottom:112%}
 /* The two far rows stop below the rival's bench. Their items sit at the feet, so the faces stay visible. */
 :root #stage #field :is(.row:nth-child(1),.fighter[data-far="0"]) .vitals{top:-12cqw}
 :root #stage #field :is(.row:nth-child(2),.fighter[data-far="1"]) .vitals{top:calc(-90cqh - 12cqw)}
 .vitals .hp,.vitals .mana{position:relative;display:block;overflow:hidden;background:#171126}
-.vitals .hp{flex:none;margin-top:auto;height:max(5px,8.5cqw);border-radius:2px;box-shadow:0 0 0 1px var(--rim,#0d0818)}
-.vitals .mana{flex:none;height:max(3px,4cqw);border-radius:1px;box-shadow:0 0 0 1px #0d0818}
+.vitals .hp{flex:none;margin-top:auto;height:max(5px,10cqw);border-radius:2px;box-shadow:0 0 0 1px var(--rim,#0d0818)}
+.vitals .mana{flex:none;height:max(3px,5cqw);border-radius:1px;box-shadow:0 0 0 1px #0d0818}
 .vitals .hp span,.vitals .hp i,.vitals .mana span{position:absolute;top:0;left:0;height:100%;width:0}
 .vitals .hp span{width:100%;background:linear-gradient(#7dfbb0,#23c66f)}
 .enemy .vitals .hp span{background:linear-gradient(#ff9a90,#e83b4e)}
@@ -2166,9 +2136,82 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 /* Over 1,000 points: thin lines for each 100 and a full line for each 500. */
 .vitals.many .hp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(var(--w)*5 - 1.5px),#0d0818 calc(var(--w)*5 - 1.5px) calc(var(--w)*5)),repeating-linear-gradient(90deg,#0000 0 calc(var(--w) - 1px),#0d081880 calc(var(--w) - 1px) var(--w))}
 :root #stage #field .vitals .wornLine{display:flex;position:static;transform:none;justify-content:center;gap:1px;margin-top:1px}
-:root #stage #field .vitals .workIcon{font-size:17cqw;padding:0;border-radius:18%}
+:root #stage #field .vitals .workIcon{font-size:22cqw;padding:0;border-radius:18%}
 :root #stage #field :is(.row:nth-child(-n+2),.fighter[data-far]) .vitals .wornLine{position:absolute;left:50%;top:var(--feet,calc(12cqw + 100cqh));bottom:auto;transform:translate(-50%,-100%);margin:0}
 :root #stage #field :is(.row:nth-child(2),.fighter[data-far="1"]) .vitals{--feet:calc(12cqw + 190cqh)}
 .vitals .gain{align-self:center;margin:auto 0 1px;white-space:nowrap;font:800 clamp(11px,1.25cqi,18px)/1.2 system-ui;color:#a8ffce;text-shadow:0 1px 2px #06240f,0 0 5px #06240f;animation:gain 1.5s ease-out both}
 .vitals .gain+.hp{margin-top:0}
 @keyframes gain{0%{opacity:0;translate:0 60%}12%,70%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -45%}}
+/* The card of the tapped piece, between the board and the players: picture, skill, then the three worn items. */
+#stage #sideCard{position:absolute;z-index:12;contain:layout paint;left:76.1%;right:8.4%;top:max(7.6%,var(--field-top,0%));max-height:calc(68.4% - max(7.6%,var(--field-top,0%)));display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;box-sizing:border-box;
+ border:2px solid var(--rim,#edc783);border-radius:.8em;background:linear-gradient(150deg,#33253f,#141123);box-shadow:0 5px 18px #130b2499;color:#f6ecdc;font:clamp(11px,1.08cqw,18px)/1.4 system-ui,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+#stage #sideCard[hidden]{display:none}
+#sideCard *{font-size:inherit} /* undoes the board-wide text size, so the sizes below count from the card's own */
+#sideCard .skillCard h4{font-size:1.08em}#sideCard .skillCard i{font-size:.88em}#sideCard .skillCard .skillWhy{font-size:.94em}
+#sideCard header{position:relative;display:flex;align-items:center;gap:.5em;padding:.4em .45em;color:var(--ink,#fff);background:linear-gradient(100deg,var(--edge),var(--band) 42% 58%,var(--edge));border-bottom:1px solid var(--rim)}
+#sideCard header div{min-width:0;flex:1;line-height:1.25}
+#sideCard header :is(b,span,small){display:block;white-space:nowrap}
+#sideCard header b{font-size:1.16em}#sideCard header small{font-size:.9em;opacity:.9}
+#stage #sideCard header :is(.art,.monogram){position:static;flex:none;display:grid;place-items:center;width:3.4em;height:3.4em;padding:0;margin:0;border-radius:.6em;border:1px solid #ffffff66;background-color:#1c1530;transform:none;animation:none;filter:none;scale:none}
+#stage #sideCard header .monogram{font-size:1em;color:#fff}
+#stage #sideCard .shutCard{position:absolute;right:.2em;top:.2em;width:1.6em;height:1.6em;margin:0;padding:0;border:0;border-radius:50%;background:#0006;color:#fff;font:700 1.05em/1 system-ui;box-shadow:none}
+#stage #sideCard .shutCard::before{content:'';position:absolute;inset:-.5em}
+#sideCard .cardBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:.35em .6em 1em;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - 1.3em),#0000)}
+#sideCard .cardBody>*{margin:0;padding:.38em 0}
+#sideCard .cardBody>*+*{border-top:1px solid #eac07e40}
+#sideCard .peekStats{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 .6em;padding-top:0;color:#ddd3e6;white-space:nowrap;letter-spacing:-.04em;font-size:.94em}
+#sideCard .peekStats b{color:#fff;font-variant-numeric:tabular-nums}#sideCard .peekStats :is(em,i){font-style:normal}#sideCard .peekStats em{color:#7ff0b4;font-size:.86em}
+#sideCard .wornCells{display:flex;align-items:center;justify-content:space-between;gap:.35em;padding:.4em .6em;border-top:1px solid var(--rim);background:#0d0a1a80}
+#sideCard .wornCells b{color:#ffe3a1;line-height:1.2;white-space:nowrap}
+#stage #sideCard .itemLink{position:relative;display:block;flex:none;width:auto;height:auto;min-width:0;overflow:visible;padding:0;margin:0;border:0;border-radius:22%;background:none;box-shadow:none;font:inherit;line-height:0}
+#stage #sideCard .itemLink::before{content:'';position:absolute;inset:-.45em -.15em} /* a little more room for fingers */
+#stage #sideCard .wornCells :is(.workIcon,i.none){flex:none;box-sizing:border-box;width:2.6em;height:2.6em;font:inherit;padding:0;margin:0;border:1px solid #c89758;border-radius:22%;background:#2b213a}
+#stage #sideCard .wornCells i.none{border-style:dashed;opacity:.55}
+#stage #sideCard .wornCells .workIcon::before{width:100%;height:100%;border-radius:inherit}
+#sideCard .peekRecommendations{display:flex;align-items:center;justify-content:space-between;gap:.2em}
+#sideCard .peekRecommendations b{color:#ffe3a1;white-space:nowrap}
+#sideCard .peekRecommendations .workIcon{width:1.85em;height:1.85em;font-size:1em;border:1px solid #c89758;border-radius:24%;background:#2b213a}
+#sideCard .cardTraits>div{display:flex;justify-content:space-between;gap:.6em}
+#sideCard .cardTraits span{white-space:nowrap}
+#sideCard .cardTraits strong{font-weight:normal;font-size:.94em;text-align:right;color:#bdb3c9}#sideCard .cardTraits strong.active{color:#77f5d5}
+#sideCard .tankSkill span{color:#ffda88}
+/* Phone held sideways: no room beside the list, so the card covers the list until it is closed. */
+@media(min-aspect-ratio:1301/1000) and (max-height:560px){#stage #sideCard{right:.7%;font-size:11px;line-height:1.35}#stage #sideCard header :is(.art,.monogram){width:2.5em;height:2.5em}#sideCard header{padding:.2em .4em}#sideCard header small{display:none}#stage #sideCard .wornCells{padding:.25em .6em}#stage #sideCard .wornCells :is(.workIcon,i.none){width:2em;height:2em}#sideCard .wornCells br{display:none}}
+/* Upright screens: over the player list, above the board, picture and items on the left. */
+@media(max-aspect-ratio:13/10){
+ #stage #sideCard{left:1%;right:1%;top:5%;height:17.6%;max-height:none;grid-template:minmax(0,1fr) auto/9.6em minmax(0,1fr);font-size:clamp(11px,1.6cqw,16px)}
+ #sideCard header{flex-direction:column;justify-content:center;gap:.25em;text-align:center;border:0}
+ #sideCard header div{flex:none}
+ #stage #sideCard .shutCard{right:auto;left:.2em}
+ #sideCard .cardBody{grid-area:1/2/3/3}
+ #sideCard .wornCells{grid-area:2/1;gap:0;padding:.35em .4em}
+ #sideCard .wornCells b{display:none}
+}
+/* Players on the right: small names beside round faces, and the level on the face. */
+@media(min-aspect-ratio:1301/1000){
+ :root #stage #awayPlayer{width:7.2%;right:.7%;height:auto;min-height:7%;padding:.2cqw;gap:.15cqw}
+ :root #stage #awayPlayer>:is(img,.blob){width:2.2cqw;max-width:none;height:auto;aspect-ratio:1;object-fit:contain;flex:none}
+ :root #stage #awayPlayer div{flex:1}
+ :root #stage #awayPlayer :is(b,small,.inspect){font-size:max(8.5px,min(.8cqw,1.8dvh));line-height:1.2}
+ :root #stage #awayPlayer b i{display:block;font-style:normal}
+ :root #stage #awayPlayer :is(small,.inspect) i{display:none}
+ :root #stage #awayPlayer .inspect{padding:.05em .3em;margin-top:.1em}
+ :root #stage #people,:root #stage #people.crowd{--list-top:max(17.5%,calc(var(--field-top,0%) + max(11%,4.4em)));top:var(--list-top);width:7.2%;right:.7%;min-height:0;max-height:calc(68% - var(--list-top));padding:.25cqw;overflow:hidden auto}
+ :root #stage #people :is(h3,button+small){display:none}
+ :root #stage #people button,:root #stage #people.crowd button{position:relative;display:flex;flex-direction:row-reverse;align-items:center;gap:.15cqw;width:100%;height:auto;margin:.2cqw 0;padding:.15cqw .1cqw}
+ :root #stage #people img,:root #stage #people.crowd img{width:min(2.35cqw,5dvh);flex:none;border-radius:50%;border:2px solid #cfa765;background:#1b1530;box-sizing:border-box}
+ :root #stage #people .on img{border-color:#ffe48a}:root #stage #people .foe img{border-color:#ff5d4a}
+ :root #stage #people span,:root #stage #people.crowd span{flex:1;min-width:0;max-width:none;text-align:right;font-size:max(8.5px,min(.8cqw,1.8dvh));line-height:1.2}
+ :root #stage #people span small,:root #stage #people.crowd span small{display:block;margin:0;font-size:inherit;overflow:hidden;text-overflow:ellipsis}
+ :root #stage #people span small i{display:none}
+ :root #stage #people button[data-level]::before{content:attr(data-level);position:absolute;right:0;bottom:0;min-width:1.35em;padding:0 .2em;box-sizing:border-box;border-radius:1em;background:#241a3b;border:1px solid #cfa765;color:#ffe9b8;font:700 max(8px,min(.7cqw,1.6dvh))/1.25 system-ui;text-align:center}
+ :root #stage #people .foe::after{content:'⚔';border-radius:50%;padding:.1em;font-size:max(8px,.75cqw);line-height:1}
+ :root #stage #awayPlayer b{letter-spacing:-.05em}
+ :root #stage #homePlayer{width:17.3cqw}
+ /* The paint stones stand right against the board. */
+ :root #stage #ink{translate:1.6% 0}
+ :root #stage #awayInk{translate:-.9% 0}
+ :root #stage #prepClock{left:10%;right:9.6%}
+}
+#stage :is(#people small,.duelist :is(b,small),.inspect) i{font:inherit}
+@media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #people.crowd button{margin:.05cqw 0;padding:0 .1cqw}:root #stage #people.crowd span{line-height:1.12}}

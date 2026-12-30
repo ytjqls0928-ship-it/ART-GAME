@@ -14,11 +14,11 @@ const extra=async(p,w,errs)=>{
  // Boucher's card explains the favorite rule and fits the dialog on every screen.
  const card=await p.evaluate(()=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="22"]').click();
   return {text:d.innerText,wide:d.scrollWidth>d.clientWidth+1,reach:d.scrollHeight<=d.clientHeight+1||/auto|scroll/.test(getComputedStyle(d).overflowY)||[...d.querySelectorAll('*')].some(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))}});
- for(const t of ['장미 장식','마나 10으로 시작','주력의 체력이 70%보다 낮으면','추천 아이템'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
+ for(const t of ['장미 장식','마나 10으로 시작','주력 체력이 70% 아래면','추천 아이템'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  // Tuned artists: the cards show the live numbers.
- for(const [id,t] of [[3,'별이 떨어져'],[63,'주는 피해 −25%'],[64,'최대 체력 15%의 보호막'],[65,'마나 15를 잃음'],[66,'공격 속도 +40%'],[73,'마나 10을 잃음'],[74,'보호막을 없애고'],[48,'800'],[49,'600'],[28,'최대 체력 25%의 보호막'],[46,'최대 30%'],[24,'공방의 가르침'],[52,'퀴즈']]){
+ for(const [id,t] of [[3,'별이 떨어져'],[63,'주는 피해 −25%'],[64,'최대 체력 15% 보호막'],[65,'마나 15 잃음'],[66,'공격 속도 +40%'],[73,'마나 10 잃음'],[74,'보호막을 없애고'],[48,'800'],[49,'600'],[28,'최대 체력 25% 보호막'],[46,'최대 30%'],[24,'공방의 가르침'],[52,'퀴즈']]){
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }
@@ -47,7 +47,7 @@ const extra=async(p,w,errs)=>{
    ['마송','미로','에른스트'].forEach((n,i)=>m.units[11+i]={...A.unit(A.names.indexOf(n)),star:2});__t.draw();close();__t.draw();if(!seen()||!b.textContent.includes('기법'))out.push('기법 버튼 '+b.textContent);b.click();if(!document.querySelector('dialog[open]'))out.push('기법 창');close();
    m.units.fill(null);__t.draw();return out});errs.push(...r)}
  // Above the heads: one cell per 100 health, more with a star or a health item, mana and items; nothing on the bench. The skill card stays until tapped.
- {const r=await p.evaluate(async()=>{const out=[],m=__t.me(),q=__t.q(),A=Atelier,C=document.querySelector('#traitPeek'),at=s=>document.querySelector('#board [data-slot="'+s+'"]'),cells=s=>+at(s).querySelector('.vitals').style.getPropertyValue('--cells'),box=e=>e.getBoundingClientRect(),rest=ms=>new Promise(r=>setTimeout(r,ms));
+ {const r=await p.evaluate(async()=>{const out=[],m=__t.me(),q=__t.q(),A=Atelier,C=document.querySelector('#sideCard'),at=s=>document.querySelector('#board [data-slot="'+s+'"]'),cells=s=>+at(s).querySelector('.vitals').style.getPropertyValue('--cells'),box=e=>e.getBoundingClientRect(),rest=ms=>new Promise(r=>setTimeout(r,ms));
    m.level=9;m.units.fill(null);[[0,8,3],[3,57,2],[10,24,1],[13,4,2],[21,14,1],[27,6,3]].forEach(([i,id,star])=>m.units[i]={id,star,gear:-1,items:i%2?[8,26,14]:[]});m.units[30]={id:24,star:2,gear:-1,items:[26]};__t.unlock();__t.draw();
    if(document.querySelector('#bench .vitals')||!at(30).querySelector('.wornLine'))out.push('대기석 막대');if(document.querySelectorAll('#field .vitals').length!==document.querySelectorAll('#field .unit').length)out.push('막대 수');
    const g=m.units.slice(0,28).filter(Boolean),want=A.stats(m.units[10],g,m,10,__t.paint()).max/100;if(Math.abs(cells(10)-want)>.01)out.push('체력 칸 '+cells(10)+'/'+want);
@@ -56,9 +56,15 @@ const extra=async(p,w,errs)=>{
    if(!at(3).querySelector('.vitals .mana span').style.width.match(/[1-9]/)||at(3).querySelectorAll('.vitals .workIcon').length!==3)out.push('마나·아이템');
    const stage=box(document.querySelector('#stage')),rack=box(document.querySelector('#rival'));for(const v of document.querySelectorAll('#field .vitals .hp')){const b=box(v);if(b.top<rack.bottom-6||b.left<stage.left||b.right>stage.right||b.width<20||b.height<4.5)out.push('막대 자리 '+[b.top,b.width,b.height].map(Math.round))}
    document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-   for(const [id,p] of A.painters.entries()){if(p.retired)continue;m.units[24]={id,star:2,gear:-1,items:[8,14,20]};__t.draw();at(24).click();at(24).click();const b=box(C);if(C.hidden||C.scrollHeight>C.clientHeight+2||C.scrollWidth>C.clientWidth+2||b.top<stage.top||b.bottom>stage.bottom+1||b.right>stage.right+1||!C.innerText.includes(Skills.cards[id][0])||C.querySelectorAll('.peekRecommendations .workIcon').length!==5||/undefined|NaN/.test(C.innerText))out.push('스킬 카드 '+p.name);C.click();if(!C.hidden)out.push('카드 안 닫힘 '+p.name)}
-   at(24).click();at(24).click();await rest(3300);if(C.hidden)out.push('카드가 저절로 닫힘');return out});
-  errs.push(...r);await p.screenshot({path:out+'/vitals_'+w+'.png'});await p.evaluate(()=>{document.querySelector('#traitPeek').click();__t.me().units.fill(null);__t.draw()})}
+   // One tap opens the card beside my tiles, a second tap closes it. On screens of 700 px and more the whole skill shows without scrolling.
+   const wide=innerWidth/innerHeight>1.301,mine=[...document.querySelectorAll('#field [data-slot]')].map(box),people=box(document.querySelector('#people')),over=(a,b)=>a.right>b.left+1&&a.left<b.right-1&&a.bottom>b.top+1&&a.top<b.bottom-1;
+   for(const [id,p] of A.painters.entries()){if(p.retired)continue;m.units[24]={id,star:2,gear:-1,items:[8,14,20]};__t.draw();at(24).click();const b=box(C),B=C.querySelector('.cardBody');
+    if(C.hidden||C.scrollWidth>C.clientWidth+2||b.top<stage.top||b.bottom>stage.bottom+1||b.right>stage.right+1||mine.some(t=>over(t,b))||innerHeight>=700&&wide&&(over(b,people)||box(C.querySelector('.skillCard')).bottom>box(B).bottom)||!C.innerText.includes(Skills.cards[id][0])||!C.innerText.includes(p.name)||C.querySelectorAll('.peekRecommendations .workIcon').length!==5||C.querySelectorAll('.wornCells .workIcon').length!==3||C.querySelectorAll('.cardTraits>div').length<p.tags.length||/undefined|NaN/.test(C.innerText))out.push('선택 창 '+p.name);at(24).click();if(!C.hidden)out.push('창 안 닫힘 '+p.name)}
+   at(24).click();const opened=performance.now();while(performance.now()-opened<4300){await rest(200);__t.draw()}if(C.hidden)out.push('창이 5초 전에 닫힘');await rest(1000);if(!C.hidden)out.push('5초 뒤에도 창이 열림');at(24).click();at(24).click();if(!C.hidden)out.push('두 번째 눌러도 안 닫힘');
+   at(24).click();at(25).click();if(!m.units[25]||!C.hidden)out.push('옮겨도 창이 남음');at(25).click();at(24).click();if(!m.units[24]||!C.hidden)out.push('되돌려도 창이 남음');at(24).click();m.units[24].star=3;__t.draw();if(!C.innerText.includes('★★★'))out.push('별이 창에 안 바뀜');for(const q of ['.wornCells','.peekRecommendations']){const l=C.querySelector(q+' .itemLink'),d=()=>document.querySelector('dialog[open]');l.click();if(d()?.querySelector('.workshop')?.dataset.showing!==l.dataset.look||!d().innerText.includes(Studio.all[l.dataset.look].effect))out.push('아이템 도감 '+q);d()?.close();if(C.hidden)out.push('도감 뒤 창 닫힘')}
+   C.querySelector('.shutCard').click();if(!C.hidden)out.push('× 로 안 닫힘');
+   __t.draw();at(24).click();if(C.hidden)out.push('다시 안 열림');return out});
+  errs.push(...r);await p.screenshot({path:out+'/vitals_'+w+'.png'});await p.evaluate(()=>{const m=__t.me();document.querySelector('#sell').click();if(m.units[24]||!document.querySelector('#sideCard').hidden)throw Error('판매한 화가의 창이 남음');m.units.fill(null);__t.draw()})}
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);
@@ -87,17 +93,19 @@ const dragging=async(p,w,errs)=>{
  // Tap a piece, then an empty tile, also works.
  // A click right after a drop (80 ms) is ignored on purpose, so wait a moment.
  await reset();await p.waitForTimeout(120);q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
+ // A tapped piece shows its card; dragging that piece away takes the card with it.
+ {const card=()=>p.evaluate(()=>!document.querySelector('#sideCard').hidden);await reset();await p.waitForTimeout(120);q=await spots(9);await p.mouse.click(...q.body);const open=await card();await pull(false,q.body,q.free);if(!open||await card()||(await ids())[12]!==13)errs.push('끌면 창 닫기 '+open);await p.waitForTimeout(120)}
  // Too few pieces: a large faint 4/5 on my half, away from the timer, never blocking a tile. Gone when full.
  await reset();const count=()=>p.evaluate(()=>{const f=document.querySelector('#field'),c=getComputedStyle(f,'::after'),h=f.clientHeight,t=parseFloat(c.top),half=parseFloat(c.fontSize)/2,k=document.querySelector('#prepClock');
   return {text:c.content,shown:c.display!=='none',size:parseFloat(c.fontSize)/document.querySelector('#stage').clientWidth,faint:+c.opacity<.6,free:c.pointerEvents==='none',clear:t-half>k.offsetTop+k.offsetHeight/2&&t+half<=h+2,timer:getComputedStyle(k.lastChild,'::before').content}});
  const few=await count();if(!few.text.includes('3/5')||!few.shown||few.size<.1||!few.faint||!few.free||!few.clear||few.timer.includes('/'))errs.push('배치 숫자 '+JSON.stringify(few));
  await p.screenshot({path:out+'/count_'+w+'.png'});
  await p.evaluate(()=>{__t.me().level=3;__t.draw()});const full=await count();if(full.text.includes('/'))errs.push('배치 숫자 남음 '+full.text);
- // On the bench a tap looks and a drag moves: tapping two artists in turn must not swap them, and a double tap opens the second card.
+ // On the bench a tap looks and a drag moves: tapping two artists in turn must not swap them, and the card shows the one tapped last.
  const taps=await p.evaluate(async()=>{const m=__t.me();m.level=5;m.units.fill(null);[[3,7],[28,8],[30,17]].forEach(([i,id])=>m.units[i]={id,star:1,gear:-1,items:[]});__t.draw();
   const at=()=>m.units.flatMap((u,i)=>u?[i+':'+u.id]:[]).join(' '),tap=i=>document.querySelector('#board [data-slot="'+i+'"]').click(),before=at();
-  tap(28);tap(30);tap(30);const card=!document.querySelector('#traitPeek').hidden,same=__t.me().units.flatMap((u,i)=>u?[i+':'+u.id]:[]).join(' ')===before;
-  tap(28);tap(32);const stays=!!__t.me().units[28]&&!__t.me().units[32];tap(28);tap(10);return [same,card,stays,!!__t.me().units[10]&&!__t.me().units[28]].join()});
+  tap(28);tap(30);const card=document.querySelector('#sideCard header b')?.textContent===Atelier.names[17],same=__t.me().units.flatMap((u,i)=>u?[i+':'+u.id]:[]).join(' ')===before;
+  tap(30);tap(28);tap(32);const stays=!!__t.me().units[28]&&!__t.me().units[32];tap(28);tap(10);return [same,card,stays,!!__t.me().units[10]&&!__t.me().units[28]].join()});
  if(taps!=='true,true,true,true')errs.push('대기석 누르기 '+taps);
  // Star rank at a glance: 1 star unchanged, 2 stars yellow, 3 stars soft teal; larger on the bench.
  const rims=await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[1,2,3].forEach((star,k)=>{m.units[k*2+7]={id:13,star,gear:-1,items:[]};m.units[28+k]={id:13,star,gear:-1,items:[]}});__t.draw();
