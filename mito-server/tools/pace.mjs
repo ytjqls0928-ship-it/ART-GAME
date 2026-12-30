@@ -28,7 +28,6 @@ async function student(room,g,i){
  let done,together=false;
  const sync=async(claim,o)=>{const v=await call('sync',{state:state(),claim,order:o,done});heed(v.clock);together=!!v.together;return v};
  const rest=async ms=>{for(const until=now+ms;now<until;){await wait(Math.min(900,until-now));if(now<until)await sync()}};
- const eager=rnd()<.5;
  for(;;){
   const plan=M.monthlyDraft(room.draftSeed,g.state.seat);let kind=round%6===0?'특별전':[7,14,20].includes(round)?'영감':'보통';
   const opened=now;
@@ -42,8 +41,7 @@ async function student(room,g,i){
    if(!(await sync(id,++order)).ok)continue;let q=A.unit(id);for(;;){const same=me.units.flatMap((u,j)=>u&&u.id===id&&u.star===q.star&&q.star<3?[j]:[]);if(same.length<2)break;same.slice(0,2).forEach(j=>me.units[j]=null);q={...q,star:q.star+1}}
    const on=me.units.slice(0,28).filter(Boolean).length,to=on<me.level?[...Array(28).keys()].map(j=>(j*11+3)%28).find(j=>!me.units[j]):me.units.indexOf(null,28);if(to>=0)me.units[to]=q}
   // Keep arranging until the clock runs out: the room's clock if there is one, else thirty seconds of one's own.
-  // Half of the class starts the first monsters as soon as they are ready.
-  const early=round<3&&eager?now+span(5000,12000):Infinity;let held=0;for(;;){const c=clock?.round===round?clock:null,end=Math.min(early,c?.busy?Infinity:c?.end??own);if(c?.busy)held+=Math.min(900,end-now);if(now>=end)break;await wait(Math.min(900,end-now));if(now<end)await sync()}
+  let held=0;for(;;){const c=clock?.round===round?clock:null,end=c?.busy?Infinity:c?.end??own;if(c?.busy)held+=Math.min(900,end-now);if(now>=end)break;await wait(Math.min(900,end-now));if(now<end)await sync()}
   // A phone that is locked for a while.
   if(process.env.SLEEP&&i===6&&round===+process.env.SLEEP)await wait(+process.env.FOR||20000);
   const ready=now;if(round>3){out.prep.push(ready-from);place['남의 선택이 끝나기를(배치 가능)'].push(held)}else if(round===3)place['1-3에서 모두 모이기를(배치 가능)'].push(held);await sync();let v;

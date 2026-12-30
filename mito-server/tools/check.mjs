@@ -106,9 +106,13 @@ for(let n=2;n<=8;n++){const ids=Array.from({length:n},(_,i)=>'p'+i),met={},extra
   // The last-resort limit comes after the clock at its slowest, so no one is dropped while time is left.
   for(let r=3;r<=30;r++)assert(prepare.hold+prepare.time+prepare.grace<formationLimit(r)-5000,'배치 제한 '+r);assert(prepare.hold+prepare.late+prepare.time+prepare.grace<formationLimit(3)+60000-5000);
   assert.equal(go(0,'sync').clock.ms,prepare.monster);
-  for(let r=1;r<=2;r++)for(let i=0;i<4;i++){if(r===2&&i===3)now+=9000;won(i,go(i,'fight'))}
+  for(let r=1;r<=2;r++){for(let i=0;i<4;i++)assert(go(i,'fight').waiting,'괴물전도 시계를 기다린다');for(let i=0;i<4;i++){now=Math.max(now,x.games[i].free.at+prepare.monster);if(r===2&&i===3)now+=9000;for(let k=0;k<4;k++)go(k,'sync');won(i,go(i,'fight'))}}
   // Round three opens a full preparation after the last player is back, so nobody arrives at a clock of their own.
   const at=[0,1,2,3].map(i=>go(i,'sync').clock);assert(at.every(c=>c.round===3&&c.ms===at[0].ms&&c.ms>=prepare.time+M.stageTime),JSON.stringify(at));
+  // Nobody can start early: with every formation in, the fight still waits for the clock and then begins for all at once.
+  {const y=makeRoom([1,2,3,4].map(uid=>({uid,nick:'s'})),'2099-01');for(const g of y.games){g.round=3;g.last=2;g.free={round:3,at:now};g.state.round=3}
+   const say=i=>play(y,y.games[i],'fight',{key:y.games[i].key,state:{...structuredClone(y.games[i].state),paint:4}},()=>{}),was=now;
+   for(const i of [0,1,2,3])assert(say(i).waiting);now=was+prepare.time-1;assert(say(0).waiting);now++;for(const i of [0,1,2,3])assert(!say(i).waiting);now=was}
   now+=at[0].ms;for(const i of [0,1])assert(go(i,'fight').waiting);
   // The shop stays open after confirming: the purchase is granted, and the confirmed formation does not change.
   {const id=A.painters.findIndex((p,j)=>p.c===1&&!p.retired&&!me.some(m=>m.units.some(u=>u?.id===j))),before=structuredClone(x.games[1].ready);

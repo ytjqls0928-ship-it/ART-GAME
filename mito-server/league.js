@@ -17,7 +17,7 @@ export const formationLimit = (round) =>
 // One clock for the whole room. After the longest duel everyone walks home together, prepares for the same `time`
 // and starts the next fight together. Shortly after that, a formation that never arrived is taken from what
 // the player last had on the board. One slow choice holds the clock for `hold` at most.
-// The first two monsters are fought alone, after `monster` at most. Nobody gets less than thirty seconds (the teacher's rule).
+// The first two monsters are fought alone, after `monster`. Nobody gets less than thirty seconds (the teacher's rule).
 // `time` is also timing.prepare in board.js. A student who came late may still be on the monsters when the others
 // reach round three, so there the clock may be held for `late` longer.
 export const prepare = { time: 35000, monster: 30000, grace: 2500, hold: 45000, late: 30000 };
@@ -455,6 +455,9 @@ function fight(room, g, s, score) {
     if (r >= 3 && live(ai)) ai.ready = ai.state;
   }
   if (r <= 2) {
+    // The monsters keep the clock too. A student who rushed ahead would cut the others' preparation in round three.
+    const left = g.free.at + prepare.monster - Date.now();
+    if (left > 0) return { waiting: 1, seconds: Math.ceil(left / 1000) };
     finish(g, r, Match.score(s, seed()));
     return g.result;
   }
@@ -464,8 +467,9 @@ function fight(room, g, s, score) {
   const { at } = startTime(room, r);
   if (at && Date.now() >= at + prepare.grace) for (const q of missing()) standIn(q, r, room.season);
   const waiting = missing();
-  if (waiting.length && Date.now() < deadline)
-    return { waiting: waiting.length, seconds: Math.ceil((deadline - Date.now()) / 1000) };
+  // Even with every formation in, nobody starts before the clock: all of them have the same time to arrange.
+  if ((waiting.length || !(Date.now() >= at)) && Date.now() < deadline)
+    return { waiting: waiting.length || 1, seconds: Math.ceil((deadline - Date.now()) / 1000) };
   for (const q of waiting) q.left = true;
   const active = Match.order(room.games.filter(live).sort((a, b) => (a.key < b.key ? -1 : 1)), r);
   if (active.length < 2) {

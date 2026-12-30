@@ -2,6 +2,8 @@
 // Setup (in a copy of the repository, never in the repository itself): put the SHA-256 of `local-test-key`
 // into mito-server/setup.js as activationDigest, then in that copy run
 //   npx wrangler@latest dev --local --port 8801 --ip 127.0.0.1
+// No fight starts before the room's clock, so a real-time game takes half an hour. For a quick run shorten the clock
+// in that copy's mito-server/league.js: `prepare.time` 35000 -> 1500, `prepare.monster` 30000 -> 1500 and `Match.fightTime(longest)` -> 300.
 // Run here after `node mito-server/prepare.mjs`:
 //   node mito-server/tools/class.mjs <students> <late students> <students who quit in round 5> <port>
 // Output: rooms, last rounds, rivals met, response times, errors. A run takes 3 to 6 minutes. Use one server per run.

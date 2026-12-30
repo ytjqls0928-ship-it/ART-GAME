@@ -40,10 +40,15 @@ const extra=async(p,w,errs)=>{
    return out});
   errs.push(...r);await p.evaluate(()=>[...document.querySelectorAll('.traitRow')].find(r=>r.querySelector('b').textContent==='다다이즘').click());await p.waitForTimeout(150);await p.screenshot({path:out+'/dada_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
   await p.screenshot({path:out+'/redesign_'+w+'.png'});await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());__t.me().units.fill(null)});await p.waitForTimeout(2600)}
+ // No start button: the clock alone starts a fight. The button returns only to reopen a closed choice.
+ {const r=await p.evaluate(async()=>{const out=[],m=__t.me(),b=document.querySelector('#fight'),seen=()=>b.offsetWidth>0,rest=ms=>new Promise(r=>setTimeout(r,ms)),A=Atelier,close=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+   m.level=5;m.technique=null;m.units.fill(null);m.units[10]=A.unit(0);__t.draw();if(seen())out.push('시작 버튼이 보임 '+b.textContent);b.click();await rest(150);if(__t.busy())out.push('버튼으로 시작됨');
+   ['마송','미로','에른스트'].forEach((n,i)=>m.units[11+i]={...A.unit(A.names.indexOf(n)),star:2});__t.draw();close();__t.draw();if(!seen()||!b.textContent.includes('기법'))out.push('기법 버튼 '+b.textContent);b.click();if(!document.querySelector('dialog[open]'))out.push('기법 창');close();
+   m.units.fill(null);__t.draw();return out});errs.push(...r)}
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);
- await p.evaluate(()=>document.querySelector('#fight').click());
+ await p.evaluate(()=>__t.end(0));
  const seen=await cast;if(!seen)errs.push('부셰 기술이 나오지 않음');
  await p.screenshot({path:out+'/boucher_battle_'+w+'.png'});
  console.log(w,'부셰 설명·전투',seen,errs);
@@ -101,7 +106,7 @@ const raid=async(p,errs)=>{
  await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const m=__t.me(),q=__t.q();m.units.fill(null);for(const [i,id] of [[0,7],[2,17],[4,22],[6,29],[9,14],[22,8]])m.units[i]={id,star:3,gear:-1,items:i===2?[8,1]:[]};m.level=9;m.life=100;q.gear.fill(0);q.gear[3]=1;q.reforge=1;__t.round(5);__t.draw()});
  await drag('[data-tool=tongs]','[data-slot="2"]');let s=await snap();if(s.tongs!==2||s.worn||total(s.bag)!==3)errs.push('집게 '+JSON.stringify(s));
  await drag('[data-tool=reforge]','[data-item="3"]');s=await snap();if(s.reforge||s.bag[3]||total(s.bag)!==3||s.bag[8]!==1)errs.push('재조합기 '+JSON.stringify(s));
- await p.evaluate(()=>document.querySelector('#fight').click());
+ await p.evaluate(()=>__t.end(0));
  await p.waitForSelector('#raidBanner',{timeout:70000});
  await p.evaluate(()=>document.querySelector('#library').click());
  const now=await p.evaluate(()=>document.querySelector('.roadBar .now')?.textContent);if(now!=='난입')errs.push('스테이지 표시 '+now);
@@ -137,7 +142,7 @@ const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
  if(u.startsWith('/api/')){const a=u.split('/').pop();r.setHeader('content-type','application/json');
   return r.end(JSON.stringify(a==='login'?{nick:'테스트'}:a==='ranks'?{month:'2026-12',rows:[],accountLevel:1,xp:0}:a==='start'?{key:'testkey1234567',first:0,season:'2026-12'}:{peers:[]}))}
- const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
+ const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint,end:ms=>{if(!countdown)startPreparation();countdown.end=Date.now()+ms},busy:()=>!!battle};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
  const base='http://127.0.0.1:'+srv.address().port,b=await chromium.launch();let bad=0;
  await Promise.all([[1280,800],[1024,768],[844,390],[390,844]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(15000);const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss()});
   try{await p.goto(base+'/games/mitochess/?embedded=1');

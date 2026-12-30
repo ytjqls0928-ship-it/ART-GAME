@@ -292,8 +292,8 @@ function tickCountdown(){
   if(!ms&&quest.hand)draftAction({turn:gifts.length,place:0,gift:quest.hand[0].id});
   return
  }
- prepClock.hidden=!!channel.starting;
  if(channel.starting)return;
+ prepClock.hidden=false;
  prepClock.style.setProperty('--left-time',ms/clock.duration);
  if(prepClock.lastChild.textContent!==text){
   prepClock.lastChild.textContent=text;
@@ -306,7 +306,7 @@ function tickCountdown(){
  clock.retry=now+2000;
  if(book.open)book.close();
  view=0;
- startBattle(true)
+ startBattle()
 }
 
 function showDraft(){
@@ -1677,7 +1677,7 @@ $('#tools').addEventListener('click',e=>{
  synergy();
  if(btn){rememberPage();tagPage(btn.hasAttribute('data-accord')?'후기인상주의':Object.keys(effects)[+btn.dataset.school])}
 });
-$('#stage').insertAdjacentHTML('beforeend','<button id="fight">⚔ 전투 시작</button><div id="ink"></div>');
+$('#stage').insertAdjacentHTML('beforeend','<button id="fight" hidden></button><div id="ink"></div>');
 let battle=null;
 $('#stage').insertAdjacentHTML('beforeend','<div id="awayInk"></div><div id="homePlayer" class="duelist"></div><div id="awayPlayer" class="duelist"></div>');
 function showSide(side,q){
@@ -1716,7 +1716,6 @@ function meter(p,enemy,scout){
  plate.classList.toggle('next',next);
  plate.onclick=next?e=>{if(!e.target.closest('button'))scoutBoard(scout)}:null;
  if(next){plate.querySelector('small').textContent='⚔ 다음 상대';plate.title=enemy.name+' · 눌러서 전투판 보기'}
- $('#fight').hidden=!!view;
 }
 function scoutBoard(i){view=i;clear();draw()}
 function finish(result){
@@ -1725,7 +1724,6 @@ function finish(result){
  $('#raidBanner')?.remove();
  $('#stage').classList.remove('playing');
  $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
- $('#fight').disabled=false;$('#fight').textContent='⚔ 전투 시작';
  if(result&&raid)result=nextRound(raid.text+' · '+raidReport(raid),raid.from);
  else if(result){
   if(result.includes('승리'))wins++;
@@ -1756,14 +1754,11 @@ function temporarySlots(){
  for(const i of slots.slice(excess))delete a[i].temporary;
  return slots.slice(0,excess)
 }
-function settleExhibit(automatic){
+function settleExhibit(){
  const a=me.units;
  const slots=temporarySlots();
  const bench=a.flatMap((u,i)=>i>=28&&u?[i]:[]);
  const needed=slots.length-(9-bench.length);
- if(needed>0&&!automatic){
-  say('대기석이나 빨간 칸의 캐릭터를 '+needed+'명 판매하세요');return false
- }
  for(const u of a)if(u?.temporary==='open')delete u.temporary;
  const sold=[];
  for(let n=0;n<needed;n++){
@@ -1778,7 +1773,6 @@ function settleExhibit(automatic){
   const text='대기석 자동 판매 · '+sold.join(', ');
   logEvent(text);say(text)
  }
- return true
 }
 function fillFormation(){
  const a=me.units;
@@ -1802,27 +1796,32 @@ function lockFormation(locked){
  for(const el of $('#stage').children)if(el!==toolPanel&&el.id!=='dock')el.inert=locked;
  lockNonItemTools(locked)
 }
-$('#fight').onclick=()=>startBattle(false);
-async function startBattle(automatic){
+// There is no start button: the clock starts every fight, so in a ranked room everyone begins together.
+// This button is only there to reopen a choice that was closed.
+function offerChoice(){
+ const text=battle||view||me.ended||channel.starting?'':!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'';
+ $('#fight').textContent=text;$('#fight').hidden=!text
+}
+$('#fight').onclick=()=>promptRewards(true);
+async function startBattle(){
  if(board.hidden||battle||!me.life||me.ended||channel.starting||view)return;
  let rival=opponent(players());
  if(!me.units.some(Boolean))return say('출전할 미술가가 없어요');
  if(!channel.ranked&&!rival.units.slice(0,28).some(Boolean))return say('상대가 배치 중이에요');
  if(book.open)return;
- if(channel.orders.size)return say('카드 구매가 끝나면 시작하세요.');
- if(!settleExhibit(automatic))return;
+ if(channel.orders.size)return;
+ settleExhibit();
  hidePeek();clear();
  const added=fillFormation();
- if(automatic&&!me.technique&&Dream.status(me.units).ready)chooseStyle('auto');
+ if(!me.technique&&Dream.status(me.units).ready)chooseStyle('auto');
  draw(added?'대기석에서 '+added+'명 자동 배치':'');
  if(book.open||promptRewards(true))return;
  const current=channel;
- if(current.starting||current.orders.size)return say('카드 구매가 끝나면 시작하세요.');
+ if(current.starting||current.orders.size)return;
  current.starting=true;lockFormation(true);
- prepClock.hidden=true;
- const fight=$('#fight'),labelBeforeStart=fight.textContent;
- fight.textContent='준비 중…';
- let verdict=null,told=false,locked=null;
+ offerChoice();
+ prepClock.lastChild.textContent='곧 시작해요';
+ let verdict=null,locked=null;
  try{
   await sync();
   if(!current.connected||current!==channel||board.hidden||me.ended)return;
@@ -1836,10 +1835,6 @@ async function startBattle(automatic){
     if(current!==channel||board.hidden)return;
     if(verdict.closed)return endRun('대전 종료',round-1);
     if(!verdict.waiting)break;
-    // Only somebody who is ready early waits here, so tell them when the fight starts.
-    const left=Math.ceil(((roomClock()?.end||0)-Date.now())/1000);
-    fight.textContent=left>0?left+'초 뒤 시작':'상대 대기 중';
-    if(left>2&&!told){told=true;say('배치 확정 · '+verdict.waiting+'명 준비 중')}
     await new Promise(resolve=>setTimeout(resolve,400))
    }while(!board.hidden&&current===channel);
    heed(verdict.clock);verdict.home=performance.now()+(verdict.back||0);
@@ -1854,11 +1849,10 @@ async function startBattle(automatic){
   }
  }catch(e){
   if(e.status===401||e.status===409)return disconnect();
-  return say(e.status?e.message:'결과 확인이 지연되고 있어요. 다시 눌러 주세요.')
+  return say(e.status?e.message:'결과 확인이 지연되고 있어요. 잠시 뒤 다시 시도해요.')
  }finally{
   current.starting=false;locked=current.locked;current.locked=null;
-  if(current===channel)lockFormation(false);
-  if(current===channel)fight.textContent=labelBeforeStart
+  if(current===channel)lockFormation(false)
  }
  // Show the formation the server fought with: the one confirmed here, or its last known one if this came too late.
  const mine=verdict?.mine||locked;
@@ -1876,7 +1870,6 @@ function clash(rival,verdict,raid){
  const random=verdict?Match.rng(verdict.seed):Math.random;
  stopCountdown();hideUnlocked();
  $('#stage').classList.add('playing');
- $('#fight').disabled=true;$('#fight').textContent=raid?'괴물 난입!':'⚔ 전투 중';
 
  const field=$('#field'),cells=[...field.querySelectorAll('button')];
  const rect=field.getBoundingClientRect();
@@ -2837,8 +2830,8 @@ function draw(msg){
  }
  if(view)$('#dock b').textContent=p.name;
  meter(me,enemy,revealed?0:all.indexOf(enemy));if(msg)say(msg);
+ offerChoice();
  if(!battle&&!me.ended){
-  if(!channel.starting)$('#fight').textContent=!me.technique&&Dream.status(me.units).ready?'✧ 기법 선택':needsExhibition()?'✦ 특별전':'⚔ 전투 시작';
   promptRewards();
   if(unveiled.length)setTimeout(unveil,150)
  }
