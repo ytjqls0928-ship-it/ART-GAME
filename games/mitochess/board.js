@@ -1586,6 +1586,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDrag()}
 function wornLine(u){
  return u?.items?.length?'<span class="wornLine">'+u.items.map(iconOf).join('')+'</span>':''
 }
+// Health, mana and items above a piece on the board, never on the bench. One health cell is 100 points, one mana cell is 10.
+function vitals(u,s,gain=''){
+ const cap=u.monster?0:Combat.roles[roles[u.id]][3];
+ return '<span class="vitals'+(u.monster?' beast':figures.has(u.id)?'':' low')+(s.max>1000?' many':'')+'" style="--cells:'+s.max/100+';--sips:'+cap/10+'">'+gain+'<span class="hp"><span></span><i></i></span>'+
+  (cap?'<span class="mana"><span style="width:'+Math.min(100,100*(s.startMana||0)/cap)+'%"></span></span>':'')+wornLine(u)+'</span>'
+}
+// What a new star or item just added to my piece, shown for a moment even if the board is drawn again.
+const vitalLog=new WeakMap(),gainTime=1500;
+function gained(u,s){
+ const was=vitalLog.get(u),now={max:s.max,mana:s.startMana||0,kit:u.star+'/'+(u.items||[]).join(),gain:was?.gain};
+ if(was&&was.kit!==now.kit){
+  const text=[[now.max-was.max,'❤ +'],[now.mana-was.mana,'💧 +']].filter(([n])=>n>0).map(([n,t])=>t+n).join(' ');
+  if(text)now.gain={text,at:performance.now()}
+ }
+ vitalLog.set(u,now);
+ const age=now.gain?performance.now()-now.gain.at:gainTime;
+ return age<gainTime?'<b class="gain" style="animation-delay:-'+Math.round(age)+'ms">'+now.gain.text+'</b>':''
+}
 function workshop(id=-1,notice=''){
  const bag=quest.gear,ready=readyWorks();
  if(id<0)id=ready[0]??Studio.finished.find(i=>bag[i])??Studio.base.find(i=>bag[i])??me.units[selected]?.items?.[0]??8;
@@ -1874,6 +1892,8 @@ function clash(rival,verdict,raid){
  });
  const mine=verdict?.reverse?1:0;
  if(mine){cells.reverse();layout.reverse()}
+ // The two far rows have little room above the heads; the style sheet needs to know who stands there.
+ const place=(el,pos)=>{Object.assign(el.style,layout[pos]);const far=layout[pos].zIndex-3;if(far<2)el.dataset.far=far;else delete el.dataset.far};
  const teams=(mine?[rival,me]:[me,rival]).map((p,side)=>{
   const group=p.units.slice(0,28).filter(Boolean);
   return p.units.slice(0,28).map((u,j)=>{
@@ -1882,9 +1902,11 @@ function clash(rival,verdict,raid){
    el.replaceWith(document.createElement('span'));
    field.append(el);
    el.classList.add('fighter');
-   Object.assign(el.style,layout[pos]);
-   el.insertAdjacentHTML('beforeend','<span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment" aria-hidden="true"></span>');
-   return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...stats(u,group,p,j,p===me?paint:p.paint)}
+   place(el,pos);
+   const s=stats(u,group,p,j,p===me?paint:p.paint);
+   el.querySelector('.vitals')?.remove();
+   el.insertAdjacentHTML('beforeend',vitals(u,s)+'<span class="pigment" aria-hidden="true"></span>');
+   return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...s}
   }).filter(Boolean)
  });
  const state=battle={falls:0,steps:0,rush:false,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
@@ -1894,8 +1916,8 @@ function clash(rival,verdict,raid){
   const el=u.el=document.createElement('button');
   el.className='fighter dreamPhantom'+(u.side!==mine?' enemy':'');
   el.tabIndex=-1;el.setAttribute('aria-label','자동기술법 환영');
-  el.innerHTML='<span class="unit">'+art(source.id)+'<em>환영</em></span><span class="hp"><span></span><i></i></span><span class="mana"></span><span class="pigment"></span>';
-  Object.assign(el.style,layout[u.pos]);field.append(el);state.fighters.push(u)
+  el.innerHTML='<span class="unit">'+art(source.id)+'<em>환영</em></span>'+vitals({id:source.id},u)+'<span class="pigment"></span>';
+  place(el,u.pos);field.append(el);state.fighters.push(u)
  },
  print(from,to){
   const stamp=document.createElement('span');
@@ -1931,7 +1953,7 @@ function clash(rival,verdict,raid){
  move(u,dest){
   sfx('step',{rate:.9+.2*Math.random()});
   u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
-  Object.assign(u.el.style,layout[dest])
+  place(u.el,dest)
  },
  heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
@@ -2114,13 +2136,15 @@ function clash(rival,verdict,raid){
     u.el.hidden=true;continue
    }
    if(u===peekRage)showRage(u);
-   u.el.querySelector('.hp span').style.width=100*u.hp/u.max+'%';
-   u.el.querySelector('.hp i').style.width=100*u.shield/u.max+'%';
+   // The shield follows the health that is left, or covers the end of a full bar. Unchanged bars are not touched.
+   const bar=u.bar||=Object.assign(['.hp span','.hp i','.mana span'].map(q=>u.el.querySelector(q)),{at:[]});
+   const life=100*u.hp/u.max,cover=Math.min(100,100*u.shield/u.max),show=[life,cover,u.cap?100*u.mana/u.cap:0].map(v=>Math.round(v*5)/5);
+   if(show[0]!==bar.at[0]||show[1]!==bar.at[1])bar[1].style.left=Math.min(life,100-cover)+'%';
+   show.forEach((v,k)=>{if(v!==bar.at[k]&&bar[k])bar[k].style.width=v+'%'});bar.at=show;
    if(u.stunned!==u.lastStun)u.el.classList.toggle('stunned',u.lastStun=u.stunned);
    if(u.pigment!==u.lastPigment){
     u.el.querySelector('.pigment').dataset.hits=u.pigment;u.lastPigment=u.pigment
    }
-   u.el.querySelector('.mana').style.width=(u.cap?58*u.mana/u.cap:0)+'%'
   }
   if(result){
    state.allies=teams[mine].filter(u=>u.hp>0).length;
@@ -2542,8 +2566,9 @@ function move(i){
  if(gear>=0){
  if(equipmentLocked())return;
  if(!a[i])return say('빈칸에는 장착할 수 없어요');
- const msg=Studio.equip(quest.gear,a[i],gear),name=Studio.all[gear].name;
- clear();draw(msg||names[a[i].id]+' · '+name+' 장착');sync();return
+ const now=()=>stats(a[i],i<28?a.slice(0,28).filter(Boolean):[],me,i,paint).max;
+ const was=now(),msg=Studio.equip(quest.gear,a[i],gear),name=Studio.all[gear].name,max=now();
+ clear();draw((msg||names[a[i].id]+' · '+name+' 장착')+(max>was?' · 체력 '+was+' → '+max:''));sync();return
  }
  if(selected<0){if(!a[i])return say('먼저 미술가를 선택하세요');selected=i;return draw()}
  const copy=a.slice();[copy[i],copy[selected]]=[copy[selected],copy[i]];
@@ -2761,7 +2786,14 @@ function draw(msg){
  const seals=gear===sealTool?pact(active):null;
  const pulling=gear===kits.tongs.gear;
  const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const away=guests.slice(0,28).filter(Boolean),host=channel.locked&&!view?{...me,units:a}:me;
+ // Above the heads: my pieces and, once shown, theirs.
+ const above=(u,i,other)=>{
+  if(battle||i>=28)return '';
+  const s=other?stats(u,away,enemy,i,enemy.paint):stats(u,active,host,i,paint);
+  return vitals(u,s,other?'':gained(u,s))
+ };
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span>'+above(u,i,true)+'</button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+(i<28?'':wornLine(u))+'</span>'+above(u,i,other):'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&!channel.starting&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;

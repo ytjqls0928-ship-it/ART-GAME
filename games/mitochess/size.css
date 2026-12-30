@@ -173,9 +173,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage.playing #field button:before,#stage.playing #field button:after{opacity:0}
 #stage.playing #field .unit{animation:floatUnit 1.6s ease-in-out infinite alternate}
 @keyframes floatUnit{to{translate:0 -3px}}
-#stage .hp{position:absolute;bottom:7%;left:21%;width:58%;height:9%;background:#171427;box-shadow:0 0 0 1px #160e22;z-index:2}
-.hp span{display:block;height:100%;background:#4cf5ca;transition:width .2s}
-.enemy .hp span{background:#ff6986}
 .spark{position:absolute;width:1.1cqw;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 0 6px 4px,0 0 20px 7px;pointer-events:none;z-index:6}
 @media(max-aspect-ratio:13/10){
 #stage #fight{left:31%;top:.5%;height:4%;width:24%;font-size:clamp(11px,2.5cqw,18px)}
@@ -448,8 +445,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #traitPeek header small{margin-left:auto;color:inherit}
 #stage.playing #field button.fighter{position:absolute;z-index:3;margin:0}
 #stage.playing #field .row{pointer-events:none}
-#stage .hp i{position:absolute;right:0;top:0;height:100%;background:white;width:0}
-#stage .mana{position:absolute;bottom:0;left:21%;height:5%;background:#48adff;z-index:2;width:0}
 /* Keep the light inside each hexagon, clear of the pieces and interaction states. */
 #stage:not(.playing) #field .row:has(>button.balanced)>button:not(.temporary,.dropHere,.on,.canSeal)::before{
  opacity:1;
@@ -1328,17 +1323,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 #stage:not(.playing) #field button[data-slot]:has(.sculptor) *{pointer-events:none}
 #stage:not(.playing) #field button[data-slot]:has(.sculptor):enabled::before{pointer-events:auto}
 
-/* Combat only: replace the nameplate with stacked health and mana tracks. */
-#stage.playing #field .fighter{--mana-height:max(2px,5cqh)}
+/* Combat only: no nameplate. */
 #stage.playing #field .fighter .unit>em{display:none}
-#stage.playing #field .fighter>.hp{
- top:auto;bottom:calc(var(--mana-height) + 1px);height:max(3px,8cqh);pointer-events:none
-}
-#stage.playing #field .fighter>.hp::after{
- content:"";position:absolute;left:0;top:calc(100% + 1px);width:100%;
- height:var(--mana-height);background:#14203b;box-shadow:0 0 0 1px #160e22
-}
-#stage.playing #field .fighter>.mana{top:auto;bottom:0;height:var(--mana-height);pointer-events:none;z-index:3}
 
 /* Keep faces clear of the preceding row's meters during combat. */
 #stage.playing #field button.fighter .unit .art.sculptor{
@@ -2005,7 +1991,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  #stage #soundPanel{top:calc(var(--bar-top) + var(--bar-height) + 4px)}
 }
 /* End of a fight: health bars leave, the winners hop. */
-#stage #field.curtain .fighter>:is(.hp,.mana,.pigment){opacity:0;transition:opacity .25s}
+#stage #field.curtain .fighter>:is(.vitals,.pigment){opacity:0;transition:opacity .25s}
 #stage .cheerSpark{position:absolute;z-index:8;left:50%;bottom:92%;color:#ffe48a;font-size:clamp(12px,2cqw,26px);line-height:1;text-shadow:0 0 6px #ff9d3c;pointer-events:none;animation:cheerSpark .72s ease-out 2 both}
 @keyframes cheerSpark{0%{opacity:0;transform:translate(-50%,60%) scale(.5)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1.15)}}
 /* Unlocked artists over the board. */
@@ -2159,3 +2145,30 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #book .skillItems li{display:flex;align-items:center;gap:.6em;font-size:.92em;line-height:1.35}
 #book .skillItems li .workIcon{flex:none;font-size:24px}
 #book .skillItems b{display:block}
+/* Health, mana and items above each piece on the board; the bench has none. One health cell is 100 points, one mana cell 10. */
+:root #stage #field .vitals{--figure:min(var(--cap,146cqh),142cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*.96 - 6%);width:72cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
+:root #stage.playing #field .vitals{--figure:min(60cqw + 62cqh,142cqw)}
+:root #stage #field .vitals.low{bottom:calc(var(--figure)*var(--grow,1)*.54 + 20%)}
+:root #stage #field .vitals.beast{bottom:112%}
+/* The two far rows stop below the rival's bench. Their items sit at the feet, so the faces stay visible. */
+:root #stage #field :is(.row:nth-child(1),.fighter[data-far="0"]) .vitals{top:-12cqw}
+:root #stage #field :is(.row:nth-child(2),.fighter[data-far="1"]) .vitals{top:calc(-90cqh - 12cqw)}
+.vitals .hp,.vitals .mana{position:relative;display:block;overflow:hidden;background:#171126}
+.vitals .hp{flex:none;margin-top:auto;height:max(5px,8.5cqw);border-radius:2px;box-shadow:0 0 0 1px var(--rim,#0d0818)}
+.vitals .mana{flex:none;height:max(3px,4cqw);border-radius:1px;box-shadow:0 0 0 1px #0d0818}
+.vitals .hp span,.vitals .hp i,.vitals .mana span{position:absolute;top:0;left:0;height:100%;width:0}
+.vitals .hp span{width:100%;background:linear-gradient(#7dfbb0,#23c66f)}
+.enemy .vitals .hp span{background:linear-gradient(#ff9a90,#e83b4e)}
+.vitals .hp i{background:#f6f3ff}
+.vitals .mana span{background:linear-gradient(#83d0ff,#2b8cf0)}
+.vitals .hp::after,.vitals .mana::after{--w:calc(100%/var(--cells));content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(var(--w) - 1px),#0d0818 calc(var(--w) - 1px) var(--w))}
+.vitals .mana::after{--w:calc(100%/var(--sips));opacity:.55}
+/* Over 1,000 points: thin lines for each 100 and a full line for each 500. */
+.vitals.many .hp::after{background:repeating-linear-gradient(90deg,#0000 0 calc(var(--w)*5 - 1.5px),#0d0818 calc(var(--w)*5 - 1.5px) calc(var(--w)*5)),repeating-linear-gradient(90deg,#0000 0 calc(var(--w) - 1px),#0d081880 calc(var(--w) - 1px) var(--w))}
+:root #stage #field .vitals .wornLine{display:flex;position:static;transform:none;justify-content:center;gap:1px;margin-top:1px}
+:root #stage #field .vitals .workIcon{font-size:17cqw;padding:0;border-radius:18%}
+:root #stage #field :is(.row:nth-child(-n+2),.fighter[data-far]) .vitals .wornLine{position:absolute;left:50%;top:var(--feet,calc(12cqw + 100cqh));bottom:auto;transform:translate(-50%,-100%);margin:0}
+:root #stage #field :is(.row:nth-child(2),.fighter[data-far="1"]) .vitals{--feet:calc(12cqw + 190cqh)}
+.vitals .gain{align-self:center;margin:auto 0 1px;white-space:nowrap;font:800 clamp(11px,1.25cqi,18px)/1.2 system-ui;color:#a8ffce;text-shadow:0 1px 2px #06240f,0 0 5px #06240f;animation:gain 1.5s ease-out both}
+.vitals .gain+.hp{margin-top:0}
+@keyframes gain{0%{opacity:0;translate:0 60%}12%,70%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -45%}}

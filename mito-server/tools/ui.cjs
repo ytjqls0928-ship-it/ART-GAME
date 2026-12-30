@@ -3,6 +3,7 @@
 // `extra` is the part to rewrite for the feature you changed. window.__t is injected by this fake server only.
 const out=process.argv[2]||require('os').tmpdir();
 const extra=async(p,w,errs)=>{
+ await p.evaluate(()=>__t.end(100000)); // The clock starts fights by itself; keep it away from these checks.
  // Item cells are square and big enough to see; five-letter names fit with the count right behind them.
  {const s=await p.evaluate(()=>{const A=Atelier,m=__t.me(),q=__t.q(),by=t=>A.painters.findIndex(p=>!p.retired&&p.tags.includes(t));m.level=9;m.units.fill(null);
    ['신고전주의','초현실주의','인상주의','후기인상주의'].forEach((t,i)=>m.units[8+i]=A.unit(by(t)));q.gear.fill(0);[0,1,3,8,12].forEach(i=>q.gear[i]=1);__t.draw();
@@ -45,6 +46,19 @@ const extra=async(p,w,errs)=>{
    m.level=5;m.technique=null;m.units.fill(null);m.units[10]=A.unit(0);__t.draw();if(seen())out.push('시작 버튼이 보임 '+b.textContent);b.click();await rest(150);if(__t.busy())out.push('버튼으로 시작됨');
    ['마송','미로','에른스트'].forEach((n,i)=>m.units[11+i]={...A.unit(A.names.indexOf(n)),star:2});__t.draw();close();__t.draw();if(!seen()||!b.textContent.includes('기법'))out.push('기법 버튼 '+b.textContent);b.click();if(!document.querySelector('dialog[open]'))out.push('기법 창');close();
    m.units.fill(null);__t.draw();return out});errs.push(...r)}
+ // Above the heads: one cell per 100 health, more with a star or a health item, mana and items; nothing on the bench. The skill card stays until tapped.
+ {const r=await p.evaluate(async()=>{const out=[],m=__t.me(),q=__t.q(),A=Atelier,C=document.querySelector('#traitPeek'),at=s=>document.querySelector('#board [data-slot="'+s+'"]'),cells=s=>+at(s).querySelector('.vitals').style.getPropertyValue('--cells'),box=e=>e.getBoundingClientRect(),rest=ms=>new Promise(r=>setTimeout(r,ms));
+   m.level=9;m.units.fill(null);[[0,8,3],[3,57,2],[10,24,1],[13,4,2],[21,14,1],[27,6,3]].forEach(([i,id,star])=>m.units[i]={id,star,gear:-1,items:i%2?[8,26,14]:[]});m.units[30]={id:24,star:2,gear:-1,items:[26]};__t.unlock();__t.draw();
+   if(document.querySelector('#bench .vitals')||!at(30).querySelector('.wornLine'))out.push('대기석 막대');if(document.querySelectorAll('#field .vitals').length!==document.querySelectorAll('#field .unit').length)out.push('막대 수');
+   const g=m.units.slice(0,28).filter(Boolean),want=A.stats(m.units[10],g,m,10,__t.paint()).max/100;if(Math.abs(cells(10)-want)>.01)out.push('체력 칸 '+cells(10)+'/'+want);
+   const before=cells(10);m.units[10].star=2;__t.draw();const star=cells(10);q.gear.fill(0);q.gear[25]=1;__t.draw();document.querySelector('.itemGrid [data-item="25"]').click();at(10).click();const item=cells(10);
+   if(!(star>before*1.7&&item>star))out.push('칸이 안 늘어남 '+[before,star,item]);if(!/❤ \+\d/.test(at(10).querySelector('.gain')?.textContent||''))out.push('늘어난 체력 글자');if(!/체력 \d+ → \d+/.test(document.querySelector('#tip').textContent))out.push('장착 안내 '+document.querySelector('#tip').textContent);
+   if(!at(3).querySelector('.vitals .mana span').style.width.match(/[1-9]/)||at(3).querySelectorAll('.vitals .workIcon').length!==3)out.push('마나·아이템');
+   const stage=box(document.querySelector('#stage')),rack=box(document.querySelector('#rival'));for(const v of document.querySelectorAll('#field .vitals .hp')){const b=box(v);if(b.top<rack.bottom-6||b.left<stage.left||b.right>stage.right||b.width<20||b.height<4.5)out.push('막대 자리 '+[b.top,b.width,b.height].map(Math.round))}
+   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+   for(const [id,p] of A.painters.entries()){if(p.retired)continue;m.units[24]={id,star:2,gear:-1,items:[8,14,20]};__t.draw();at(24).click();at(24).click();const b=box(C);if(C.hidden||C.scrollHeight>C.clientHeight+2||C.scrollWidth>C.clientWidth+2||b.top<stage.top||b.bottom>stage.bottom+1||b.right>stage.right+1||!C.innerText.includes(Skills.cards[id][0])||C.querySelectorAll('.peekRecommendations .workIcon').length!==5||/undefined|NaN/.test(C.innerText))out.push('스킬 카드 '+p.name);C.click();if(!C.hidden)out.push('카드 안 닫힘 '+p.name)}
+   at(24).click();at(24).click();await rest(3300);if(C.hidden)out.push('카드가 저절로 닫힘');return out});
+  errs.push(...r);await p.screenshot({path:out+'/vitals_'+w+'.png'});await p.evaluate(()=>{document.querySelector('#traitPeek').click();__t.me().units.fill(null);__t.draw()})}
  // One practice battle: her skill appears and nothing breaks.
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);
