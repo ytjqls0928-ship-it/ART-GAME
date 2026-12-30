@@ -1422,6 +1422,8 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
  content:"";position:absolute;right:-.1em;top:50%;margin-top:-.1em;width:.2em;height:.2em;
  background:white;border-radius:50%;box-shadow:0 0 .08em .05em currentColor,0 0 .22em .08em var(--edge),-.19em .09em 0 -.08em white,-.35em -.07em 0 -.075em currentColor
 }
+.paintCast.manet{color:#ffa692;--edge:#75ac75}
+.paintCast.manet b::after{right:-.15em;width:.49em;height:.29em;margin-top:-.145em;background:transparent url(sprites/manet-rocket-v1.webp) center/contain no-repeat;border-radius:0;box-shadow:none}
 .paintCast.titian b{margin-left:0;translate:-100% 0;height:.035em;margin-top:-.0175em}
 .paintCast.titian b::after{transform:scale(.55)}
 @keyframes paintPulse{0%{opacity:0;transform:scale(.2)}57%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
@@ -1730,6 +1732,13 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 }
 .paintCast.morisot.bloom u::after{border-color:#adebff;transform:rotate(32deg) scale(1.3,.55)}
 
+.sculptor.falconet{--portrait:url(sprites/falconet-small-v1.webp);--poses:url(sprites/falconet-v1.webp);--face-size:225%;--face-center:60% 40%}
+.sculptor.houdon{--portrait:url(sprites/houdon-small-v1.webp);--poses:url(sprites/houdon-v1.webp);--face-size:240%;--face-center:56% 34%}
+.sculptor.eakins{--portrait:url(sprites/eakins-small-v1.webp);--poses:url(sprites/eakins-v1.webp);--face-size:240%;--face-center:56% 28%}
+.sculptor.manet{--portrait:url(sprites/manet-small-v1.webp);--poses:url(sprites/manet-v1.webp);--face-size:250%;--face-center:51% 32%}
+.sculptor.goya{--portrait:url(sprites/goya-small-v1.webp);--poses:url(sprites/goya-v1.webp);--face-size:240%;--face-center:53% 31%}
+.sculptor.constable{--portrait:url(sprites/constable-small-v1.webp);--poses:url(sprites/constable-v1.webp);--face-size:235%;--face-center:59% 26%}
+.sculptor.cassatt{--portrait:url(sprites/cassatt-small-v1.webp);--poses:url(sprites/cassatt-v1.webp);--face-size:245%;--face-center:55% 29%}
 .sculptor.renoir{--portrait:url(sprites/renoir-small-v1.webp);--poses:url(sprites/renoir-v1.webp);--face-size:252%;--face-center:53% 23%}
 .paintCast.renoir{color:#ffbada;--edge:#95f6de}
 .paintCast.renoir b{background:linear-gradient(90deg,transparent,#b8aeff,#91f0ed,#fff1b6,#ffb8da)}
