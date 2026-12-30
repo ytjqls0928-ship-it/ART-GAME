@@ -1,6 +1,6 @@
 // Rule regression check. Run after `node mito-server/prepare.mjs`; the last line must be OK.
 import assert from 'node:assert';
-import {Atelier as A,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
+import {Atelier as A,Combat as C,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
 const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크');
 assert.equal(P.length,77);assert.equal(L,40);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
 const live=P.filter(p=>!p.retired);assert(live.every(p=>sub(p).length<=2));
@@ -162,4 +162,17 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
 // The Fauvism plan is backed by the Post-Impressionists, with two gold movements at eight.
 {const F=A.plans.야수주의.spots,g=F.map(([,id])=>({id,star:1,gear:-1}));assert.equal(new Set(F.map(x=>x[0])).size,8);
  assert.deepEqual(F.slice(5).map(x=>P[x[1]].name),['세잔','고갱','고흐']);assert.deepEqual(['야수주의','후기인상주의'].map(t=>A.synergyGrade(t,g)),['금','금'])}
+// Skill cards: every artist has one, the items exist, and each number is the one the fight uses.
+{const K=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/skills.js',import.meta.url),'utf8')+';Skills',{Atelier:A,Combat:C}),c=C.craft,n=x=>String(x).replace(/^0/,''),pc=x=>Math.round(100*x)+'%',a=x=>'{A'+n(x)+'}',h=x=>'{H'+n(x)+'}';
+ P.forEach((p,i)=>{if(p.retired)return;const k=K.cards[i];assert(k?.length===5&&k[0]&&k[2]&&k[3],p.name+' 스킬');assert(k[4].length===5&&new Set(k[4]).size===5&&k[4].every(id=>id>=8&&Studio.all[id]?.name),p.name+' 추천 아이템');
+  for(const s of [undefined,1,2,3])assert(!/undefined|NaN|[{}]/.test(K.card(i,s)),p.name)});
+ assert.equal(Object.keys(K.cards).length,live.length);
+ const says={0:[a(c.monet)],1:[a(c.renoir)],3:[a(C.gogh.power),a(c.gogh.star),c.gogh.stars+'명'],4:[pc(c.cezanne.grow),pc(c.cezanne.most)],5:[a(c.gauguin.power),pc(c.gauguin.drink)],7:[a(c.raphael)],10:[a(c.botticelli.heal)],11:[a(c.titian.layer),c.titian.most+'번'],12:[a(c.durer.pierce)],14:[a(c.ingres.line)],17:[pc(c.david.shield)],
+  22:[pc(C.patron.shield),pc(C.patron.below)],25:[pc(A.tankSkills[25].bonus.mentor)],30:['+'+c.guggenheim.mana],31:[h(c.canova.heal)],32:[a(c.kauffman.heal),c.kauffman.children+'명'],33:['−'+pc(c.friedrich.calm)],34:[a(1.6+c.gericault.rage)],35:['+'+pc(c.delacroix.speed)],36:[a(c.turner)],37:[a(c.millet.now),a(c.millet.later)],38:[a(c.daumier)],39:[h(c.courbet.hit),pc(c.courbet.crack)],
+  41:['+'+pc(c.signac.speed),Math.round(c.signac.most/c.signac.speed)+'번'],43:['+'+pc(c.braqueYoung.speed)],44:[a(c.dufy)],45:[a(c.vlaminck.power),a(c.vlaminck.drip)],47:['+'+pc(c.matisse.speed),c.matisse.allies+'명'],48:[a(c.kandinsky.dot),a(c.kandinsky.line),a(c.kandinsky.plane)],50:[pc(c.braque.limit)],51:[a(A.modern.shotPower/100)],52:c.duchamp.map(a),54:[a(c.miro.star)],56:[a(c.magritte.power),'여섯 번'],
+  57:[c.dali.stun.map(x=>x/1000).join('/')+'초'],58:[c.oldenburg.stun/1000+'초'],59:[a(c.indiana.heal),a(c.indiana.all)],60:[a(c.warhol.again)],61:[a(A.pop.royPower/100),a(c.lichtenstein.around)],62:[a(A.pop.haringPower/100),a(c.haring.around)],63:['−'+pc(C.houdon.weaken)],64:[pc(C.constable.shield)],65:[' '+C.falconet.mana],66:['+'+pc(C.hals.haste)],67:[a(c.vermeer.beside)],
+  68:['−'+pc(c.goya.weaken)],69:['+'+pc(c.eakins.speed),Math.round(c.eakins.most/c.eakins.speed)+'번'],70:[h(c.arp.low),h(c.arp.high)],71:['+'+pc(c.manRay.expose)],72:['~'+c.picabia.mana],73:[' '+C.hausmann.mana],74:[a(C.heartfield.power)],76:[pc(c.hamilton.paste)],28:[pc(C.cassatt.shield)]};
+ for(const [id,words] of Object.entries(says))for(const w of words)assert(K.cards[id].slice(1,3).join().includes(w),P[id].name+' '+w);
+ // One fight for each artist, so every personal skill runs.
+ live.forEach(p=>{const id=P.indexOf(p),d=M.duel({units:G([id,22,34,48],3),gifts:[],paint:0,level:4},{units:G([4,3,11,id]),gifts:[],paint:0,level:4},M.rng(id));assert(d&&!/NaN/.test(JSON.stringify(d)),p.name+' 전투')})}
 console.log('OK');

@@ -13,11 +13,11 @@ const extra=async(p,w,errs)=>{
  // Boucher's card explains the favorite rule and fits the dialog on every screen.
  const card=await p.evaluate(()=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="22"]').click();
   return {text:d.innerText,wide:d.scrollWidth>d.clientWidth+1,reach:d.scrollHeight<=d.clientHeight+1||/auto|scroll/.test(getComputedStyle(d).overflowY)||[...d.querySelectorAll('*')].some(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))}});
- for(const t of ['마나 10으로 시작','주력 또는 가장 다친 아군','70%'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
+ for(const t of ['장미 장식','마나 10으로 시작','주력의 체력이 70%보다 낮으면','추천 아이템'])if(!card.text.includes(t))errs.push('부셰 설명 '+t);
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  // Tuned artists: the cards show the live numbers.
- for(const [id,t] of [[3,'공격력 135% 피해'],[63,'주는 피해가 25% 줄어요'],[64,'최대 체력의 15%만큼 보호막'],[65,'마나를 15 잃어요'],[66,'공격 속도가 40% 빨라져요'],[73,'마나를 10 잃어요'],[74,'공격력의 200%'],[48,'800'],[49,'600'],[28,'최대 체력의 25%만큼 보호막'],[46,'최대 30%까지']]){
+ for(const [id,t] of [[3,'별이 떨어져'],[63,'주는 피해 −25%'],[64,'최대 체력 15%의 보호막'],[65,'마나 15를 잃음'],[66,'공격 속도 +40%'],[73,'마나 10을 잃음'],[74,'보호막을 없애고'],[48,'800'],[49,'600'],[28,'최대 체력 25%의 보호막'],[46,'최대 30%'],[24,'공방의 가르침'],[52,'퀴즈']]){
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }

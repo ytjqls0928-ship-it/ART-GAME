@@ -1,5 +1,5 @@
 (()=>{
-const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
+const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
 const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('페르메이르'),'vermeer'],[names.indexOf('할스'),'hals'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas']]);
 // Sound is optional: the game runs the same when it is off or fails to load.
@@ -436,16 +436,10 @@ function cards(ids,formation,showRoles=false,showMovement=false){
  }).join('')+'</div>'
 }
 function signatureInfo(i){
- const [range,,speed,cap,basic]=Combat.roles[roles[i]];
- const power=i===modern.picasso?modern.shotPower:i===Atelier.pop.roy?Atelier.pop.royPower:i===Atelier.pop.haring?Atelier.pop.haringPower:0;
- const skill=i===modern.mondrian?'대상과 같은 행 또는 열의 적에게 공격력 '+modern.gridPower+'% 피해':
-  power?'한 적에게 공격력 '+power+'% 추가 타격':
-  i===Combat.patron.id?'주력 또는 가장 다친 아군을 공격력 180%만큼 회복하고 주력을 보호':
-  i===Combat.heartfield.id?basic.replace('180%',Math.round(100*Combat.heartfield.power)+'%'):basic;
- const details='<p>사거리 '+range+'칸 · 초당 '+speed+'회 · 마나 '+cap+'<br>'+skill+'</p>';
- if(!signature[i])return details;
- const [name,text]=signature[i],p=painters[i];
- return details+'<h4>✦ '+name+'</h4><p>'+text+'</p><small>1성 기본 체력 '+p.baseHp+' · 공격력 '+p.baseAtk+'</small>'
+ const [range,,speed]=Combat.roles[roles[i]],p=painters[i];
+ return Skills.card(i)+'<p class="skillKey">숫자는 1성/2성/3성이에요. <b class="byAttack">주황</b>은 공격력, <b class="byHealth">초록</b>은 최대 체력이 오르면 함께 커져요. 💧는 시작 마나/기술에 필요한 마나예요.</p>'+
+  '<p>1성 체력 '+p.baseHp+' · 공격력 '+p.baseAtk+' · 사거리 '+range+'칸 · 초당 '+speed+'회</p>'+
+  '<h4>추천 아이템</h4><ul class="skillItems">'+Skills.items(i).map(k=>'<li>'+iconOf(k)+'<span><b>'+Studio.all[k].name+'</b>'+Studio.all[k].effect+'</span></li>').join('')+'</ul>'
 }
 // The live synergy panel and sample formations share the combat thresholds.
 const effectAmount=(t,v)=>t==='팝아트'?'+'+v+'장 · '+Atelier.pop.power[v]+'%':t==='즉흥'||t==='차가움'?'피해 '+v.toLocaleString('ko-KR')+'마다':'+'+v+(['점묘법','추상'].includes(t)?'':'%');
@@ -1946,7 +1940,6 @@ function clash(rival,verdict,raid){
  if(from.id===sculptor)return;
  const side=from.side^mine;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect(),r=$('#stage').getBoundingClientRect();
- if(from.melting&&!from.mana){to.el.classList.add('melted');setTimeout(()=>to.el.classList.remove('melted'),2000)}
  if(figures.get(from.id)==='bernini'&&!simpleEffects.checked&&!reducedMotion.matches){
   const rays=document.createElement('span');
   rays.className=from.casting?'gildedRays':'marbleHit';
@@ -2123,6 +2116,7 @@ function clash(rival,verdict,raid){
    if(u===peekRage)showRage(u);
    u.el.querySelector('.hp span').style.width=100*u.hp/u.max+'%';
    u.el.querySelector('.hp i').style.width=100*u.shield/u.max+'%';
+   if(u.stunned!==u.lastStun)u.el.classList.toggle('stunned',u.lastStun=u.stunned);
    if(u.pigment!==u.lastPigment){
     u.el.querySelector('.pigment').dataset.hits=u.pigment;u.lastPigment=u.pigment
    }
@@ -2436,31 +2430,26 @@ function hideUnlocked(){
  clearTimeout(unveilTimer);unveilTimer=0;$('#unlocked')?.remove()
 }
 book.addEventListener('close',()=>setTimeout(unveil,120));
-// Finished Studio item IDs. The first three are a complementary set, the rest alternatives.
-const roleItems={
- 탱커:[10,29,11,30,8,26],    // Max HP scales shields and regeneration.
- 전사:[19,21,22,16,18,17],   // Sustain and attack on the front line.
- 명사수:[18,17,42,16,41,20], // Attack speed, critical damage and tank breaking.
- 마법사:[14,23,15,13,38,12], // Mana, attack-scaled area damage and spell crit.
- 수호요정:[14,23,38,12,13,39] // Attack and spell power boost healing, crit does not.
-};
-function recommendedItems(id){
- // These skills have higher attack multipliers than the standard physical attacks.
- if(id===modern.picasso||id===Atelier.pop.roy)return [14,15,17,23,16,18];
- if(id===Atelier.pop.haring)return [19,23,15,14,21,17];
- return roleItems[painters[id].role]
-}
 function peekRecommendations(id){
- const ids=recommendedItems(id);
- if(!ids)return '';
+ const ids=Skills.items(id);
+ if(!ids.length)return '';
  const names=ids.map(i=>Studio.all[i].name).join(', ');
  return '<div class="peekRecommendations" role="img" aria-label="추천 완성 아이템 · '+names+'"><b>추천</b>'+ids.map(iconOf).join('')+'</div>'
 }
+// Health and attack as they are now, with what synergies, items and inspirations add to the bare artist.
+function peekStats(b,id,g,owner,reserve){
+ const slot=+(b.dataset.slot??b.dataset.at),worn=owner.units[slot],fighter=battle?.fighters.find(u=>u.el===b);
+ const now=fighter||(worn?.id===id?stats(worn,reserve?[]:g,owner,slot,owner===me?paint:owner.paint):Skills.base(id,+b.dataset.star)),bare=Skills.base(id,+b.dataset.star);
+ const [range,,speed]=Combat.roles[roles[id]],add=(a,b)=>{const n=Math.round(a)-Math.round(b);return Math.round(a)+(n?'<em>('+(n>0?'+':'')+n+')</em>':'')};
+ return '<p class="peekStats"><span>❤ 체력 <b>'+add(now.max,bare.max)+'</b></span><span>⚔ 공격력 <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 '+range+' · 초당 '+(speed*(1+(now.equip?.speed||0))).toFixed(2).replace(/0$/,'')+'회</span></p>'
+}
 const peek=document.createElement('aside');
+// The card stays until the next tap. A tap on the card itself only closes it.
 peek.id='traitPeek';peek.setAttribute('role','status');peek.hidden=true;
 $('#stage').append(peek);
-let lastTap,peekTimer,peekRage;
-function hidePeek(){lastTap=peekRage=null;clearTimeout(peekTimer);peek.hidden=true}
+peek.addEventListener('pointerdown',e=>e.stopPropagation());
+let lastTap,peekRage;
+function hidePeek(){lastTap=peekRage=null;peek.hidden=true}
 function showRage(u){
  const label=peek.querySelector('.tankSkill strong');
  const text='공격력 +'+Math.round(100*u.tank.rage*u.rageStacks)+'% · '+u.rageStacks+'/'+u.tank.limit;
@@ -2468,7 +2457,7 @@ function showRage(u){
 }
 function peekTank(b,id,g,owner,reserve){
  const skill=Atelier.tankSkills[id];
- if(!skill)return;
+ if(!skill?.waiting&&!skill?.bonus.rage)return; // The skill text already says it; this row shows whether it is on.
  // During combat use the original fighter, even when the player levels or merges cards.
  const fighter=battle?.fighters.find(u=>u.el===b);
  const bonus=fighter?fighter.tank:Atelier.tankBonus(id,+b.dataset.star,g,owner.level);
@@ -2493,7 +2482,8 @@ board.addEventListener('click',e=>{
  const p=painters[id],s=pact(g),stack=Atelier.defense(id,g);
  const role=p.role==='명사수'?'명사수 · 물리 딜러':p.role;
  peek.dataset.cost=p.c;
- peek.innerHTML='<header><span>'+p.name+'</span><b class="peekRole">'+role+'</b><small>'+(reserve?'대기석':'출전')+'</small></header>'+p.tags.map(t=>{
+ peek.innerHTML='<header><span>'+p.name+' ★'+b.dataset.star+'</span><b class="peekRole">'+role+'</b><small>'+p.c+'코 · '+(reserve?'대기석':'출전')+'</small></header>'+
+  peekStats(b,id,g,enemy?rival:view?players()[view]:me,reserve)+Skills.card(id,+b.dataset.star)+p.tags.map(t=>{
   const n=count(g,t),v=t==='후기인상주의'?s.attack:value(t,n),next=thresholds(t).find(k=>k>n);
   let effect=effects[t][0]+' '+effectAmount(t,v);
   if(t==='입체주의')effect='적 피해 감소율 −'+v+'%';
@@ -2528,8 +2518,7 @@ board.addEventListener('click',e=>{
  const stage=$('#stage').getBoundingClientRect(),r=tappedRect,box=peek.getBoundingClientRect();
  const x=Math.min(stage.width-box.width-5,Math.max(5,r.left-stage.left+(r.width-box.width)/2));
  const y=Math.max(4,Math.min(stage.height-box.height-4,r.top-stage.top>box.height+8?r.top-stage.top-box.height-6:r.bottom-stage.top+6));
- peek.style.left=100*x/stage.width+'%';peek.style.top=100*y/stage.height+'%';
- peekTimer=setTimeout(hidePeek,3000)
+ peek.style.left=100*x/stage.width+'%';peek.style.top=100*y/stage.height+'%'
 },true);
 // Inside the bench a tap only looks: it picks the tapped artist, and a double tap opens their card.
 // Artists change places there by dragging.
@@ -2772,7 +2761,7 @@ function draw(msg){
  const seals=gear===sealTool?pact(active):null;
  const pulling=gear===kits.tongs.gear;
  const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span></button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+wornLine(u)+'</span>':'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&!channel.starting&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
@@ -2790,7 +2779,7 @@ function draw(msg){
   field.append(prepClock)
  }
  $('#bench').innerHTML=a.slice(28).map((u,i)=>slot(u,i+28)).join('');
- $('#rival').innerHTML=guests.slice(28).map(u=>slot(u,0,true)).join('');
+ $('#rival').innerHTML=guests.slice(28).map((u,i)=>slot(u,i+28,true)).join('');
  $('#people').classList.toggle('crowd',all.length>4);
  $('#people').innerHTML='<h3>참가자</h3>'+all.map((q,i)=>'<button data-person="'+i+'" class="'+(i===view?'on':'')+'"><img alt=""><span></span></button>').join('')+'<small>캐릭터를 눌러 관전</small>';
  const foe=battle?.rival??channel.opponent??opponent(all,me),fighting=!!(battle||channel.opponent);

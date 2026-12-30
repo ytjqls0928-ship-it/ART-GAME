@@ -283,9 +283,9 @@ const tankSkills={
   brief:`공유 ${workshop.share}% · 피해 감소 +5%p`,waiting:`공유 ${workshop.share}% · ${workshop.guardAt}명에 강화`
  },
  25:{
-  name:'인상주의의 스승',bonus:{mentor:.08},active:(_,g)=>count(g,'인상주의')>=2,
-  text:'자신이 보호막을 얻을 때 체력 비율이 가장 낮은 다른 인상주의 아군 한 명에게 그 아군 최대 체력의 8%만큼 보호막을 줘요. 보호막은 더 큰 쪽만 남아요.',
-  brief:'인상주의 아군 1명 보호막 8%',waiting:'인상주의 2명에 발동'
+  name:'인상주의의 스승',bonus:{mentor:.12},active:(_,g)=>count(g,'인상주의')>=2,
+  text:'자신이 보호막을 얻을 때 체력 비율이 가장 낮은 다른 인상주의 아군 한 명에게 그 아군 최대 체력의 12%만큼 보호막을 줘요. 보호막은 더 큰 쪽만 남아요.',
+  brief:'인상주의 아군 1명 보호막 12%',waiting:'인상주의 2명에 발동'
  },
  46:{
   name:'타오르는 원색',bonus:{rage:.06,limit:5},
@@ -298,47 +298,6 @@ function tankBonus(id,star,g,level){
  if(!skill||skill.active&&!skill.active(star,g,level))return null;
  return skill.bonus
 }
-const signature={
- [pop.oldenburg]:['거대한 빨래집게','자신의 최대 체력 25%만큼 보호막을 만들어요. 반복 인쇄로 주변 아군도 보호해요.'],
- [pop.indiana]:['사랑의 글자','체력 비율이 가장 낮은 아군을 공격력의 180%만큼 회복해요. 반복 인쇄는 다른 다친 아군에게 퍼져요.'],
- [pop.warhol]:['실크스크린','시작 마나 +10. 대상과 주변 한 칸에 공격력의 135%만큼 피해를 줘요. 추가 인쇄는 한 장에 한 명씩 맞혀요.'],
- [pop.roy]:['망점 사격','반복 인쇄가 켜지면 인쇄 망점처럼 주변 적에게도 한 발씩 퍼져요.'],
- [pop.haring]:['춤추는 선','시작 마나 +20. 전열에서 첫 기술을 빨리 쓰고 반복 인쇄로 주변 적까지 맞혀요.'],
- [surreal.masson]:['자동 드로잉','기본 공격이 적중할 때마다 공격 속도가 4%씩 올라요. 최대 5회, 전투가 끝나면 초기화돼요.'],
- [surreal.miro]:['별자리','기술로 체력 비율이 가장 낮은 아군 한 명을 공격력의 180%만큼 회복해요.'],
- [surreal.magritte]:['이미지의 배반','꿈의 통로로 맞힌 적의 위치에 2초 동안 표식이 남아요.'],
- [surreal.dali]:['기억의 지속','광역 기술에 맞은 적은 2초 동안 공격 속도가 10% 느려져요. 같은 감속은 겹치지 않아요.'],
- [names.indexOf('우동')]:['살아 있는 눈빛','기술에 맞은 적은 3초 동안 주는 피해가 25% 줄어요.'],
- [names.indexOf('컨스터블')]:['구름 연구','가장 다친 아군을 회복한 뒤, 체력 비율이 낮은 아군 두 명에게 각자 최대 체력의 15%만큼 보호막을 줘요. 보호막은 더 큰 쪽만 남아요.'],
- [names.indexOf('팔코네')]:['쉿, 비밀이야','보호막 기술을 쓸 때 주변 1칸 안의 적은 마나를 15 잃어요.'],
- [names.indexOf('할스')]:['빠른 붓질','기술을 쓴 뒤 3초 동안 자신의 공격 속도가 40% 빨라져요.'],
- [names.indexOf('하우스만')]:['소리시','광역 기술에 맞은 적은 마나를 10 잃어요.'],
- [names.indexOf('하트필드')]:['사진은 무기','대상의 보호막을 없앤 뒤 공격력의 200%만큼 피해를 줘요.'],
- [names.indexOf('뒤샹')]:['뒤샹의 퀴즈','배치하면 매 라운드 상점에 한 문제가 나와요. 답을 고르면 상점이 돌아오고, 정답이면 작품을 1점 얻어요. 작품 3점은 물감 5개, 5점은 물감 10개로 교환할 수 있어요.'],
- ...Object.fromEntries(Object.entries(tankSkills).map(([id,s])=>[id,[s.name,s.text]])),
- 0:['수련','광역 기술에 맞은 적은 2초 동안 공격 속도가 10% 느려져요.'],
- 1:['햇살의 축복','기술로 체력을 회복한 아군은 2초 동안 공격 속도가 10% 빨라져요.'],
- 2:['섬세한 붓질','추가 타격이 나오면 다음 기본 공격의 치명타 확률이 10%p 올라요.'],
- 6:['정밀 설계',`별이 오를 때마다 기본 공격력이 ${workshop.growth}씩 올라요. 1성 ${painters[6].baseAtk} · 2성 ${painters[6].baseAtk+workshop.growth} · 3성 ${Math.round(painters[6].baseAtk+(threeStarScale[5]-1)*workshop.growth)}. 광역 기술의 피해도 이 공격력에 따라 달라져요.`],
- 26:['강물의 반영','광역 기술이 같은 자리에 한 번 더 적중해 원래 위력의 35%만큼 피해를 줘요.'],
- 27:['발레리나','근접 기본 공격을 25% 확률로 피하며 빈칸으로 한 칸 물러나요. 전투당 한 번만 성공해요.'],
- 28:['모성','마나 20으로 시작해요. 다친 아군을 치유할 때 그 아군 최대 체력의 25%만큼 보호막도 줘요. 보호막은 더 큰 쪽만 남아요.'],
- 29:['새로운 시대','기술 공격은 적의 피해 감소율을 무시해요. 추가 타격이 나오면 마나를 5 더 얻어요.'],
- 42:['색점의 리듬','세 번째 기본 공격마다 공격력의 40%를 추가 피해로 줘요.'],
- [modern.kandinsky]:['음표','기본 공격과 기술로 적의 체력을 800 깎을 때마다 나이프 또는 붓을 받아요.'],
- [modern.mondrian]:['직선 격자','가로와 세로가 교차하는 적은 한 번만 맞아요. 기본 공격과 기술로 누적 피해 600마다 무료 새로고침을 얻어요.'],
- [modern.braque]:['입체 방패','1성 체력은 200이에요. 앞줄에서 보호막으로 버텨요. 피카소와 함께라면 기본 공격으로 적의 피해 감소율을 낮춰요.'],
- [modern.picasso]:['다중 시점','멀리서 한 명을 집중 공격해요. 입체주의 브라크가 앞에서 약화한 적을 함께 노리세요.'],
- [matisse]:['강렬한 색','첫 기술을 빠르게 쓸 수 있도록 마나 15를 갖고 시작해요.'],
- 15:['한 줄기 빛','첫 공격 피해 +25%'],
- 16:['월계수 갑옷','처음 받는 피해 40% 감소'],
- 18:['거울 너머','공격할 때 적의 피해 감소 효과를 절반만 적용'],
- 19:['겹친 선','세 번째 공격마다 피해 +60%'],
- 20:['대각선 돌진','체력이 절반 이하일 때 공격 피해 +25%'],
- 21:['빛의 여운','치명타가 터지면 다음 공격 피해 +25%'],
- 22:['장미 장식','마나 10으로 시작해요. 수호요정이 아닌 아군 중 공격력이 가장 높은 화가가 주력이에요. 주력의 체력이 70%보다 낮으면 주력을, 아니면 체력 비율이 가장 낮은 아군을 회복해요. 기본 공격은 최대 체력의 4%를 회복하고, 기술을 쓰면 주력에게 최대 체력 15%의 보호막도 줘요. 보호막은 더 큰 쪽만 남아요.'],
- 23:['그네','두 번째 공격마다 치명타 확률 +20%p']
-};
 function extraChance(id,g){
  const tags=painters[id].tags;
  let chance=0;
@@ -351,9 +310,9 @@ function strike(from,to,allies,damage,random=Math.random){
  const precision=from.id===2&&from.double ? .1 : 0;
  const crit=random()<Math.min(1,from.crit+precision+(from.id===23&&from.turns%2===0 ? .2 : 0));
  let scale=1;
- if(from.id===15&&from.turns===1)scale=1.25;
- if(from.id===19&&from.turns%3===0)scale=1.6;
- if(from.id===20&&from.hp<=from.max/2)scale=1.25;
+ if(from.id===15&&from.turns===1)scale=2;
+ if(from.id===19&&from.turns%3===0)scale=2;
+ if(from.id===20&&from.hp<=from.max/2)scale=1.4;
  if(from.id===21&&from.glow)scale=1.25;
  from.glow=crit;
  from.double=random()<Math.min(from.extra,from.impression?impressionRules.cap/100:1);
@@ -452,8 +411,8 @@ function stats(u,g,owner,slot,amount=owner.paint){
  const vigor=p.tags.includes('사실주의')&&count(g,'사실주의')>=realism.full?1+realism.life/100:1;
  const max=Math.round(vigor*factor*(p.baseHp*scale+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
  return {
-  pinnacle:p.c===5&&u.star===3,prints,printRatio:pop.power[prints]/100,
-  dream:buff('초현실주의'),flow:u.id===surreal.masson,markDream:u.id===surreal.magritte,melting:u.id===surreal.dali,
+  star:u.star,pinnacle:p.c===5&&u.star===3,prints,printRatio:pop.power[prints]/100,
+  dream:buff('초현실주의'),flow:u.id===surreal.masson,markDream:u.id===surreal.magritte,
   phantom:owner.technique==='auto'&&p.tags.includes('초현실주의')&&count(g,'초현실주의')>=3,
   equip,max,hp:max,atk:factor*(baseAtk+equip.atk+(u.gear===0?10:u.gear===2?5:0))*(1+sum('공격력')+shared/100+muse.atk/100),
   first:sum('첫 공격 피해')+(equip.opening||0),crit:Math.min(1,equip.crit+sum('치명타 확률')+rococo(g,amount,p.tags[0]==='로코코')/100),
@@ -590,7 +549,7 @@ plans.팝아트={
  counter:'상대가 흩어져 있으면 인쇄할 대상이 줄어요. 팝아트를 상대할 때는 주력 공격수를 전열에서 세 칸 이상 떨어뜨리세요.'
 };
 for(const [name,plan] of Object.entries(plans))builds.push([name,plan.spots.map(([,id])=>id),plan.core]);
-return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,signature,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
+return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
 })();
 
 // Counts in the workshop are loose copies. A worn copy lives only on its artist.
@@ -600,7 +559,7 @@ const Studio=(()=>{
   ['🖌️','붓','최대 체력 +40',{hp:40}],
   ['🎨','팔레트','물리 피해 감소 9%',{armor:.09}],
   ['🥼','앞치마','마법 피해 감소 12%',{magic:.12}],
-  ['🔴','핑크 물감','기술 위력 +12%',{spell:.12}],
+  ['🔴','핑크 물감','기술 위력 +18%',{spell:.18}],
   ['💧','파랑 물감','시작 마나 +10',{mana:10}],
   ['✏️','4B 연필','공격 속도 +10%',{speed:.10}],
   ['🧢','화가 모자','치명타 확률 +12%p',{crit:.12}]
@@ -610,33 +569,33 @@ const Studio=(()=>{
   ['🌌','별이 빛나는 갑옷',[2,5],'반 고흐','별이 빛나는 밤','물리 피해 감소 12% · 시작 마나 +20. 체력 40% 이하에서 한 번, 최대 체력 20%의 보호막.',{armor:.12,mana:20,stars:1}],
   ['🌻','해바라기의 심장',[1,1],'반 고흐','해바라기','최대 체력 +100.',{hp:100}],
   ['🪷','수련의 망토',[3,3],'모네','수련','마법 피해 감소 25%. 2초마다 최대 체력의 3% 회복.',{magic:.25,lily:1}],
-  ['🪄','모나리자의 지팡이',[4,5],'다빈치','모나리자','시작 마나 +12 · 기술 위력 +15%. 5초마다 위력 +10%p, 최대 5회.',{mana:12,spell:.15,mona:1}],
-  ['📕','붉은 방의 마법서',[4,4],'마티스','붉은 방','기술 위력 +35%. 회복과 보호막에도 적용.',{spell:.35}],
+  ['🪄','모나리자의 지팡이',[4,5],'다빈치','모나리자','시작 마나 +12 · 기술 위력 +25%. 5초마다 위력 +15%p, 최대 5회. 마법사와 수호요정은 기본 공격마다 마나 +4.',{mana:12,spell:.25,mona:1.5,muse:4}],
+  ['📕','붉은 방의 마법서',[4,4],'마티스','붉은 방','기술 위력 +50%. 회복과 보호막에도 적용. 마법사와 수호요정은 기본 공격마다 마나 +4.',{spell:.5,muse:4}],
   ['🕰️','기억의 지속을 새긴 검',[5,0],'달리','기억의 지속','공격력 +10 · 시작 마나 +10. 기본 공격마다 마나 +5.',{atk:10,mana:10,clock:1}],
-  ['🧤','아담의 창조를 담은 장갑',[4,7],'미켈란젤로','아담의 창조','기술 위력 +15% · 치명타 확률 +20%p. 공격 기술도 치명타로 1.5배 피해.',{spell:.15,crit:.20,adam:1}],
-  ['⚔️','다비드의 거인 학살검',[0,6],'미켈란젤로','다비드','공격력 +10 · 공격 속도 +12%. 탱커에게 피해 +20%.',{atk:10,speed:.12,giant:1}],
+  ['🧤','아담의 창조를 담은 장갑',[4,7],'미켈란젤로','아담의 창조','기술 위력 +25% · 치명타 확률 +20%p. 공격 기술도 치명타로 1.5배 피해. 마법사와 수호요정은 기본 공격마다 마나 +3.',{spell:.25,crit:.20,adam:1,muse:3}],
+  ['⚔️','다비드의 거인 학살검',[0,6],'미켈란젤로','다비드','공격력 +7 · 공격 속도 +12%. 탱커에게 피해 +20%.',{atk:7,speed:.12,giant:1}],
   ['🗡️','자유의 여신의 검',[0,7],'들라크루아','민중을 이끄는 자유의 여신','공격력 +10 · 치명타 확률 +20%p. 치명타 피해 배율 +0.3.',{atk:10,crit:.20,liberty:1}],
-  ['💃','춤의 격노검',[6,4],'마티스','춤','기술 위력 +15% · 공격 속도 +12%. 매초 공격 속도 +4%p, 최대 10회.',{spell:.15,speed:.12,dance:1}],
+  ['💃','춤의 격노검',[6,4],'마티스','춤','기술 위력 +20% · 공격 속도 +12%. 매초 공격 속도 +4%p, 최대 10회. 마법사와 수호요정은 기본 공격마다 마나 +2.',{spell:.2,speed:.12,dance:1,muse:2}],
   ['😱','절규의 흡혈검',[0,3],'뭉크','절규','공격력 +10 · 마법 피해 감소 15%. 가한 피해의 12% 회복. 체력 40% 이하에서 한 번, 최대 체력 15%의 보호막.',{atk:10,magic:.15,scream:1}],
   ['⚜️','호라티우스의 맹세검',[0,0],'다비드','호라티우스 형제의 맹세','공격력 +17.',{atk:17}],
   ['🌾','이삭 줍는 자의 낫',[0,1],'밀레','이삭 줍는 여인들','공격력 +9 · 최대 체력 +55.',{atk:9,hp:55}],
   ['🛡️','야경의 방패',[0,2],'렘브란트','야경','공격력 +10 · 물리 피해 감소 14%.',{atk:10,armor:.14}],
-  ['🐂','게르니카의 황소 뿔',[0,4],'피카소','게르니카','공격력 +9 · 기술 위력 +22%.',{atk:9,spell:.22}],
+  ['🐂','게르니카의 황소 뿔',[0,4],'피카소','게르니카','공격력 +9 · 기술 위력 +25%. 마법사와 수호요정은 기본 공격마다 마나 +2.',{atk:9,spell:.25,muse:2}],
   ['☂️','햇살을 가리는 양산',[1,3],'모네','양산을 쓴 여인','최대 체력 +60 · 마법 피해 감소 18%.',{hp:60,magic:.18}],
-  ['🌺','꽃무늬 블라우스',[1,4],'마티스','루마니아풍 블라우스','최대 체력 +55 · 기술 위력 +22%.',{hp:55,spell:.22}],
+  ['🌺','꽃무늬 블라우스',[1,4],'마티스','루마니아풍 블라우스','최대 체력 +55 · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{hp:55,spell:.3,muse:3}],
   ['🌅','해돋이의 물결',[1,5],'모네','인상, 해돋이','최대 체력 +50 · 시작 마나 +15. 기술 사용 후 자기 최대 체력의 6% 회복.',{hp:50,mana:15,sunrise:.06}],
   ['🚲','자전거 바퀴의 가속기',[1,6],'뒤샹','자전거 바퀴','최대 체력 +55 · 공격 속도 +20%.',{hp:55,speed:.2}],
   ['🍎','세잔의 과일 바구니',[1,7],'세잔','사과와 오렌지','최대 체력 +55 · 치명타 확률 +22%p.',{hp:55,crit:.22}],
   ['🏰','루앙 대성당의 성벽',[2,2],'모네','루앙 대성당','물리 피해 감소 25%. 전투 시작 시 최대 체력 12%의 보호막.',{armor:.25,cathedral:.12}],
   ['🧱','삼원색의 방벽',[2,3],'몬드리안','빨강, 파랑, 노랑의 구성','물리 피해 감소 15% · 마법 피해 감소 18%.',{armor:.15,magic:.18}],
-  ['🪞','시녀들의 거울',[2,4],'벨라스케스','시녀들','물리 피해 감소 14% · 기술 위력 +22%.',{armor:.14,spell:.22}],
+  ['🪞','시녀들의 거울',[2,4],'벨라스케스','시녀들','물리 피해 감소 14% · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{armor:.14,spell:.3,muse:3}],
   ['🩰','발레 수업의 토슈즈',[2,6],'드가','발레 수업','물리 피해 감소 14% · 공격 속도 +20%.',{armor:.14,speed:.2}],
   ['🦁','사자 사냥의 투구',[2,7],'들라크루아','사자 사냥','물리 피해 감소 14% · 치명타 확률 +22%p.',{armor:.14,crit:.22}],
-  ['🏮','밤의 카페 등불',[3,4],'반 고흐','밤의 카페 테라스','마법 피해 감소 18% · 기술 위력 +22%.',{magic:.18,spell:.22}],
+  ['🏮','밤의 카페 등불',[3,4],'반 고흐','밤의 카페 테라스','마법 피해 감소 18% · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{magic:.18,spell:.3,muse:3}],
   ['🌂','비를 막는 우산',[3,5],'르누아르','우산','마법 피해 감소 18% · 시작 마나 +20.',{magic:.18,mana:20}],
   ['🚂','증기 기관의 망토',[3,6],'터너','비, 증기, 속도','마법 피해 감소 18% · 공격 속도 +20%.',{magic:.18,speed:.2}],
   ['🎩','사과 뒤의 중절모',[3,7],'마그리트','인간의 아들','마법 피해 감소 18% · 치명타 확률 +22%p.',{magic:.18,crit:.22}],
-  ['💎','푸른 마나의 샘',[5,5],'호안 미로','파랑 II','시작 마나 +20. 기술 사용 후 마나 10 회복.',{mana:20,refund:10}],
+  ['💎','푸른 마나의 샘',[5,5],'호안 미로','파랑 II','시작 마나 +20. 기술 사용 후 마나 18 회복.',{mana:20,refund:18}],
   ['🎵','구성 8의 지휘봉',[5,6],'칸딘스키','구성 8','시작 마나 +15 · 공격 속도 +20%.',{mana:15,speed:.2}],
   ['💫','론강의 별빛',[5,7],'반 고흐','론강의 별이 빛나는 밤','시작 마나 +15 · 치명타 확률 +20%p. 첫 기본 공격 피해 +30%.',{mana:15,crit:.2,opening:.3}],
   ['🎹','브로드웨이의 건반',[6,6],'몬드리안','브로드웨이 부기우기','공격 속도 +32%.',{speed:.32}],

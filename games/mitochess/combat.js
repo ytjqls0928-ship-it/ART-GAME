@@ -10,6 +10,19 @@ const Combat=(()=>{
  const houdon={id:63,power:1.6,weaken:.25,time:3000},constable={id:64,shield:.15,allies:2};
  const falconet={id:65,mana:15},hals={id:66,power:1.8,haste:.4,time:3000};
  const hausmann={id:73,mana:10},heartfield={id:74,power:2};
+ // Strengths of the personal skills in create(). Numbers multiply attack; shares of max health and seconds are named.
+ const craft={
+  monet:1.6,renoir:2.2,
+  cezanne:{grow:.1,most:.4},canova:{heal:.03},courbet:{hit:.07,crack:.25},braqueYoung:{speed:.15},goya:{weaken:.1},
+  arp:{low:.15,high:.45},braque:{limit:.15},oldenburg:{stun:800},
+  gauguin:{power:2,drink:.35},durer:{pierce:1},david:{shield:.06},gericault:{rage:.6},delacroix:{speed:.1},
+  vlaminck:{power:1.5,drip:.9},eakins:{speed:.2,most:.8},picabia:{mana:40},hamilton:{paste:.4},haring:{around:.8},
+  gogh:{star:.5,stars:3},botticelli:{heal:.35},turner:1.2,manRay:{expose:.1},matisse:{speed:.06,allies:4},
+  kandinsky:{dot:2.6,line:1.5,plane:1.1},dali:{stun:[800,800,1500]},warhol:{again:.95},
+  titian:{layer:.4,most:3},ingres:{line:.7},daumier:2.1,duchamp:[.26,.34,.42,.5,.58],magritte:{power:.45,men:6},lichtenstein:{around:.6},
+  raphael:2.5,guggenheim:{mana:10},kauffman:{heal:.8,children:3},friedrich:{calm:.15},millet:{now:1,later:1.6},
+  signac:{speed:.05,most:.25},vermeer:{beside:.6},miro:{star:.6},indiana:{heal:1.6,all:.35},dufy:2
+ };
  const drain=(u,n)=>{u.mana=Math.max(0,u.mana-n)};
  const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
  function favorite(allies){
@@ -72,7 +85,7 @@ const Combat=(()=>{
   for(const u of units){
    const [range,step,speed,cap]=roles[u.role];
    Object.assign(u,{range,step,period:1000/speed,cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
-    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,briskUntil:0,evaded:false,double:false})
+    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,weakRate:0,briskUntil:0,exposedUntil:0,calmUntil:0,stunUntil:0,facetUntil:0,paceUntil:0,paceRate:0,tempo:0,casts:0,drips:[],evaded:false,double:false})
    u.equip??={};
    if(u.equip.cathedral)u.shield+=Math.round(u.max*u.equip.cathedral);
    u.recovery=1;u.saved=false;u.casting=false;
@@ -88,14 +101,15 @@ const Combat=(()=>{
    b.struck=true;
    const res=b.res*(time<b.fracturedUntil?1-b.weakness:1)*(a.id===18 ? .5 : 1-(a.pierce||0));
    const tempo=paceAt(size,time);
-   if(time<a.weakUntil){amount*=1-houdon.weaken;piercing*=1-houdon.weaken}
+   if(time<a.weakUntil){amount*=1-a.weakRate;piercing*=1-a.weakRate}
    piercing*=tempo;
    amount*=tempo*(1+(a.passion||0)*Math.min(1,2*(1-a.hp/a.max)));
    // Skills and basic hits keep separate resistances. True damage bypasses both.
    const magic=a.role==='마법사'||a.role==='수호요정';
    const block=(magic?b.equip.magic:b.equip.armor)||0;
-   const boost=(a.equip.giant&&b.role==='탱커'?1.2:1)*(a.casting?a.skillCrit:1);
-   const hit=Math.max(0,Math.round(((amount-piercing)*(1-res)*(1-block)+piercing)*(guard ? .6 : 1)*boost));
+   const boost=(a.equip.giant&&b.role==='탱커'?1.2:1)*(a.casting?a.skillCrit:1)*(time<b.exposedUntil?1+craft.manRay.expose:1)*(time<b.calmUntil?1-craft.friedrich.calm:1);
+   let hit=Math.max(0,Math.round(((amount-piercing)*(1-res)*(1-block)+piercing)*(guard ? .6 : 1)*boost));
+   if(time<b.facetUntil)hit=Math.min(hit,Math.round(b.max*craft.braque.limit));
    const before=b.hp;
    b.hp=Math.max(b.pinnacle&&b.side===guaranteed?1:0,b.hp-Math.max(0,hit-b.shield));
    b.shield=Math.max(0,b.shield-hit);
@@ -130,13 +144,13 @@ const Combat=(()=>{
    hooks.portal?.(a,target)
   }
   function skillBoost(a){
-   return 1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1:0)
+   return 1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1*a.equip.mona:0)
   }
   function skillPower(a){return basePower(a)*skillBoost(a)}
   function basePower(a){
    if(a.role==='탱커')return a.max*.25;
-   if(a.role==='수호요정')return a.atk*1.8;
-   if(a.role==='마법사')return a.atk*(a.id===gogh.id?gogh.power:1.35);
+   if(a.role==='수호요정')return a.atk*(a.id===1?craft.renoir:1.8);
+   if(a.role==='마법사')return a.atk*(a.id===gogh.id?gogh.power:a.id===0?craft.monet:1.35);
    return a.atk*(a.shotPower||(a.id===heartfield.id?heartfield.power:a.role==='전사'?1.6:1.8))
   }
   // A print is a single effect. Never recast the skill or copy its area.
@@ -154,13 +168,143 @@ const Combat=(()=>{
     else if(heal){
      const before=t.hp;
      t.hp=Math.min(t.max,t.hp+amount*t.recovery);
-     hooks.heal(a,t.hp-before)
+     hooks.heal(a,t.hp-before,t)
     }else damage(a,t,amount);
     hooks.print?.(a,t)
    }
   }
+  // Building blocks for the personal skills below.
+  const force=(a,m)=>a.atk*m*skillBoost(a);
+  const quiet=(a,t,n)=>{const m=t.mana;damage(a,t,n);t.mana=m}; // Repeated hits give mana only once.
+  const guard=(t,n)=>{t.shield=Math.max(t.shield,n)};
+  const wall=(a,k=1)=>guard(a,a.max*.25*k*skillBoost(a));
+  function mend(a,t,n){
+   const before=t.hp,full=before+n*t.recovery;
+   t.hp=Math.min(t.max,full);hooks.heal(a,t.hp-before,t);
+   return Math.max(0,full-t.max)
+  }
+  const quicken=(t,rate,ms)=>{t.paceRate=time<t.paceUntil?Math.max(t.paceRate,rate):rate;t.paceUntil=time+ms};
+  const weaken=(t,rate,ms)=>{t.weakRate=time<t.weakUntil?Math.max(t.weakRate,rate):rate;t.weakUntil=time+ms};
+  const stun=(t,ms)=>{t.stunUntil=Math.max(t.stunUntil,time+ms)};
+  const byHurt=g=>g.filter(u=>!u.illusion).sort((p,q)=>p.hp/p.max-q.hp/q.max);
+  const nearest=(a,g)=>g.filter(u=>u!==a&&!u.illusion).sort((p,q)=>distance(a.pos,p.pos)-distance(a.pos,q.pos));
+  const around=(c,g,r=1)=>g.filter(t=>alive(t)&&distance(t.pos,c.pos)<=r);
+  const sameRow=(c,g)=>g.filter(t=>row(t.pos)===row(c.pos));
+  const strikeAll=(a,g,m)=>{for(const t of g)damage(a,t,force(a,m))};
+  // Health and shield taken from t by hit().
+  const taken=(t,hit)=>{const before=t.hp+t.shield;hit();return Math.max(0,before-t.hp-t.shield)};
+  // Personal skills by artist id: caster, target, living allies, living enemies.
+  // They return whoever the effect should point at when that is not the target.
+  const arts={
+   // Tanks
+   4(a){wall(a,1+Math.min(craft.cezanne.most,craft.cezanne.grow*(a.casts-1)));return a},
+   31(a,b,friends){wall(a);mend(a,byHurt(friends)[0],a.max*craft.canova.heal*skillBoost(a));return a},
+   39(a,b){
+    wall(a);damage(a,b,a.max*craft.courbet.hit*skillBoost(a));
+    b.weakness=Math.max(time<b.fracturedUntil?b.weakness:0,craft.courbet.crack);b.fracturedUntil=time+3000;return a
+   },
+   43(a,b,friends){wall(a);for(const t of friends)if(distance(a.pos,t.pos)===1)quicken(t,craft.braqueYoung.speed,3000);return a},
+   68(a,b,friends,foes){wall(a);for(const t of nearest(a,foes).slice(0,2))weaken(t,craft.goya.weaken,3000);return a},
+   70(a){const {low,high}=craft.arp;guard(a,a.max*(low+(high-low)*random())*skillBoost(a));return a},
+   50(a){wall(a);a.facetUntil=time+3000;return a},
+   58(a,b){wall(a);stun(b,craft.oldenburg.stun);return a},
+   // Warriors
+   5(a,b){mend(a,a,craft.gauguin.drink*taken(b,()=>damage(a,b,force(a,craft.gauguin.power))))},
+   12(a,b,friends,foes){
+    damage(a,b,force(a,1.6));
+    const behind=foes.filter(t=>t!==b&&alive(t)&&distance(t.pos,b.pos)===1&&distance(t.pos,a.pos)===2).sort((p,q)=>(a.side?1:-1)*(p.pos-q.pos))[0];
+    if(behind)damage(a,behind,force(a,craft.durer.pierce))
+   },
+   17(a,b,friends){damage(a,b,force(a,1.6));for(const t of [a,...nearest(a,friends).slice(0,2)])guard(t,t.max*craft.david.shield*skillBoost(a))},
+   34(a,b){damage(a,b,force(a,1.6+craft.gericault.rage*(1-a.hp/a.max)))},
+   35(a,b,friends){damage(a,b,force(a,1.6));for(const t of [a,...nearest(a,friends).slice(0,2)])quicken(t,craft.delacroix.speed,3000)},
+   45(a,b){damage(a,b,force(a,craft.vlaminck.power));b.drips.push({from:a,amount:force(a,craft.vlaminck.drip)/6,left:6})},
+   69(a,b){damage(a,b,force(a,1.6));a.tempo=Math.min(craft.eakins.most,a.tempo+craft.eakins.speed)},
+   72(a,b){damage(a,b,force(a,1.6));a.mana=Math.floor(random()*(craft.picabia.mana+1))},
+   76(a,b){guard(a,craft.hamilton.paste*taken(b,()=>damage(a,b,force(a,1.6))))},
+   62(a,b,friends,foes){damage(a,b,force(a,a.shotPower));strikeAll(a,around(b,foes).filter(t=>t!==b),craft.haring.around)},
+   // Mages
+   3(a,b,friends,foes){
+    const hit=around(b,foes),far=foes.filter(t=>!hit.includes(t));
+    strikeAll(a,hit,gogh.power);
+    for(let i=0;i<craft.gogh.stars&&far.length;i++)damage(a,far.splice(Math.floor(random()*far.length),1)[0],force(a,craft.gogh.star))
+   },
+   10(a,b,friends,foes){strikeAll(a,around(b,foes),1.35);mend(a,byHurt(friends)[0],force(a,craft.botticelli.heal))},
+   36(a,b,friends,foes){strikeAll(a,sameRow(b,foes),craft.turner)},
+   71(a,b,friends,foes){for(const t of around(b,foes)){damage(a,t,force(a,1.35));t.exposedUntil=time+3000}},
+   75(a,b,friends,foes){
+    let best=b,most=around(b,foes).length;
+    for(const t of foes){const n=around(t,foes).length;if(n>most){most=n;best=t}}
+    strikeAll(a,around(best,foes),1.35);return best
+   },
+   47(a,b,friends,foes){strikeAll(a,around(b,foes),1.35);for(const t of [a,...nearest(a,friends).slice(0,craft.matisse.allies)])quicken(t,craft.matisse.speed,3000)},
+   48(a,b,friends,foes){
+    const {dot,line,plane}=craft.kandinsky,turn=(a.casts-1)%3;
+    if(!turn)damage(a,b,force(a,dot));
+    else if(turn===1)strikeAll(a,sameRow(b,foes),line);
+    else strikeAll(a,around(b,foes,2),plane)
+   },
+   57(a,b,friends,foes){for(const t of around(b,foes)){damage(a,t,force(a,1.35));stun(t,craft.dali.stun[a.star-1])}},
+   60(a,b,friends,foes){
+    const hit=around(b,foes);strikeAll(a,hit,1.35);
+    const next=hit.some(t=>!alive(t))&&nearest(b,foes.filter(alive))[0];
+    if(next)strikeAll(a,around(next,foes),craft.warhol.again)
+   },
+   // Marksmen
+   11(a,b){damage(a,b,force(a,1.8+craft.titian.layer*Math.min(craft.titian.most,a.casts-1)))},
+   14(a,b,friends,foes){
+    damage(a,b,force(a,1.8));
+    const far=foes.filter(t=>t!==b&&alive(t)).sort((p,q)=>distance(a.pos,q.pos)-distance(a.pos,p.pos))[0];
+    if(far)damage(a,far,force(a,craft.ingres.line))
+   },
+   38(a,b,friends,foes){const t=foes.filter(t=>!t.illusion).sort((p,q)=>q.atk-p.atk)[0]||b;damage(a,t,force(a,craft.daumier));return t},
+   52(a,b,friends,foes){combo(a,b,foes,craft.duchamp)},
+   51(a,b,friends,foes){combo(a,b,foes,Array(3).fill(a.shotPower/3))},
+   56(a,b,friends,foes){
+    for(let i=0;i<craft.magritte.men;i++){
+     const g=foes.filter(alive);if(!g.length)return;
+     quiet(a,g[Math.floor(random()*g.length)],force(a,craft.magritte.power))
+    }
+   },
+   61(a,b,friends,foes){damage(a,b,force(a,a.shotPower));strikeAll(a,around(b,foes).filter(t=>t!==b),craft.lichtenstein.around)},
+   // Guardians
+   7(a,b,friends){
+    const g=byHurt(friends),lost=g.reduce((n,t)=>n+t.max-t.hp,0),n=Math.min(lost,force(a,craft.raphael));
+    if(lost)for(const t of g)mend(a,t,n*(t.max-t.hp)/lost);
+    return g[0]
+   },
+   30(a,b,friends){
+    const t=byHurt(friends)[0],star=favorite(friends);mend(a,t,force(a,1.8));
+    if(star)star.mana=Math.min(star.cap,star.mana+craft.guggenheim.mana);
+    return t
+   },
+   32(a,b,friends){const g=byHurt(friends).slice(0,craft.kauffman.children);for(const t of g)mend(a,t,force(a,craft.kauffman.heal));return g[0]},
+   33(a,b,friends){const t=byHurt(friends)[0];mend(a,t,force(a,1.8));t.calmUntil=time+2000;return t},
+   37(a,b,friends){
+    const t=byHurt(friends)[0];mend(a,t,force(a,craft.millet.now));
+    t.drips.push({from:a,amount:force(a,craft.millet.later)/6,left:6,heal:true});return t
+   },
+   41(a,b,friends){const t=byHurt(friends)[0];mend(a,t,force(a,1.8));t.tempo=Math.min(craft.signac.most,t.tempo+craft.signac.speed);return t},
+   44(a,b,friends){const t=byHurt(friends)[0],over=mend(a,t,force(a,craft.dufy));if(over)guard(t,over);return t},
+   67(a,b,friends){const t=byHurt(friends)[0];mend(a,t,force(a,1.8));for(const u of friends)if(distance(u.pos,t.pos)===1)mend(a,u,force(a,craft.vermeer.beside));return t},
+   54(a,b,friends){
+    const t=byHurt(friends)[0];mend(a,t,force(a,1.8));
+    const far=nearest(t,friends).filter(u=>u.hp<u.max).pop();if(far)mend(a,far,force(a,craft.miro.star));
+    return t
+   },
+   59(a,b,friends){const [t,...rest]=byHurt(friends);mend(a,t,force(a,craft.indiana.heal));for(const u of rest)mend(a,u,force(a,craft.indiana.all));return t}
+  };
+  // Several blows in a row. When the target falls, the rest go to the nearest enemy.
+  function combo(a,t,foes,blows){
+   for(const [i,m] of blows.entries()){
+    if(!alive(t))t=nearest(a,foes.filter(alive))[0];
+    if(!t)return;
+    (i?quiet:damage)(a,t,force(a,m))
+   }
+  }
   function cast(a,b,friends,foes){
-   a.mana=0;
+   a.mana=0;a.casts++;
+   if(arts[a.id])return arts[a.id](a,b,friends,foes);
    if(a.role==='탱커'){
     a.shield=Math.max(a.shield,skillPower(a));
     if(a.id===falconet.id)for(const t of foes)if(distance(a.pos,t.pos)===1)drain(t,falconet.mana);
@@ -188,7 +332,7 @@ const Combat=(()=>{
     if(a.id===cassatt.id&&before<t.max)t.shield=Math.max(t.shield,t.max*cassatt.shield);
     if(a.id===constable.id)for(const q of [...friends].sort((p,q)=>p.hp/p.max-q.hp/q.max).slice(0,constable.allies))
      q.shield=Math.max(q.shield,q.max*constable.shield);
-    hooks.heal(a,t.hp-before);return t
+    hooks.heal(a,t.hp-before,t);return t
    }else if(a.gridPower){
     // Use the logical 7 × 8 board even though odd rows are offset on screen.
     const targets=foes.filter(t=>row(t.pos)===row(b.pos)||t.pos%7===b.pos%7);
@@ -199,14 +343,14 @@ const Combat=(()=>{
      const power=skillPower(a);
      damage(a,t,power);
      if(a.id===hausmann.id)drain(t,hausmann.mana);
-     if(a.id===0||a.melting)t.slowUntil=time+2000;
+     if(a.id===0)t.slowUntil=time+2000;
      if(a.id===26&&alive(t))damage(a,t,power*.35)
     }
    }else{
     const power=skillPower(a);
     if(a.id===heartfield.id)b.shield=0;
     damage(a,b,power,a.id===29?power:0);
-    if(a.id===houdon.id)b.weakUntil=time+houdon.time;
+    if(a.id===houdon.id)weaken(b,houdon.weaken,houdon.time);
     if(a.id===hals.id)a.briskUntil=time+hals.time
    }
   }
@@ -227,13 +371,24 @@ const Combat=(()=>{
     if(u.ready>time-50){
      if(time<=u.slowUntil)u.ready+=5;
      if(time<=u.hasteUntil)u.ready-=5;
-     if(time<=u.briskUntil)u.ready-=50*hals.haste
+     if(time<=u.briskUntil)u.ready-=50*hals.haste;
+     if(time<=u.paceUntil)u.ready-=50*u.paceRate
     }
     if(u.move&&time>=u.move.end){u.pos=u.move.dest;u.move=null}
     occupied.add(u.pos);
     if(u.move)occupied.add(u.move.dest)
    }
+   // Paint still running and seeds still growing: one step every half second.
+   if(time%500===0)for(const u of live){
+    for(const d of u.drips){
+     if(!alive(u))break;
+     if(d.heal)mend(d.from,u,d.amount);else quiet(d.from,u,d.amount);
+     d.left--
+    }
+    u.drips=u.drips.filter(d=>d.left)
+   }
    for(const u of live){
+    u.stunned=time<u.stunUntil;
     u.recovery=pearls.some(p=>p.side!==u.side&&alive(p)&&distance(u.pos,p.pos)<=2) ? .7 : 1;
     if(u.equip.lily&&time%2000===0)u.hp=Math.min(u.max,u.hp+u.max*.03*u.recovery)
    }
@@ -241,7 +396,7 @@ const Combat=(()=>{
    reverse=!reverse;
    const attacks=[];
    for(const u of reverse?live:live.reverse()){
-    if(u.illusion)continue;
+    if(u.illusion||u.stunned||!alive(u))continue;
     const foes=teams[1-u.side].filter(alive);
     const dist=t=>distance(u.pos,t.pos);
     // A step reserves both endpoints. Strike as soon as either enters range,
@@ -291,8 +446,8 @@ const Combat=(()=>{
       portal(a,b);
       if(a.flow)a.strokes=Math.min(5,(a.strokes||0)+1)
      }
-     a.mana=Math.min(a.cap,a.mana+10+(a.equip.clock?5:0));
-     a.ready=time+a.period/(1+.04*(a.strokes||0)+(a.equip.speed||0)+(a.equip.dance ? .04*Math.min(10,Math.floor(time/1000)):0));
+     a.mana=Math.min(a.cap,a.mana+10+(a.equip.clock?5:0)+(a.role==='마법사'||a.role==='수호요정'?a.equip.muse||0:0));
+     a.ready=time+a.period/(1+a.tempo+.04*(a.strokes||0)+(a.equip.speed||0)+(a.equip.dance ? .04*Math.min(10,Math.floor(time/1000)):0));
      if(!missed)hooks.effect(a,b)
     }
    }
@@ -306,5 +461,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance,pace,paceAt,gogh,cassatt,houdon,constable,falconet,hals,hausmann,heartfield,patron,patronTarget}
+ return {create,roles,distance,pace,paceAt,craft,gogh,cassatt,houdon,constable,falconet,hals,hausmann,heartfield,patron,patronTarget}
 })();
