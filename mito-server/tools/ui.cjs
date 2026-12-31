@@ -76,7 +76,8 @@ const extra=async(p,w,errs)=>{
 // Dragging pieces by mouse and by finger: every visible part grabs, text is never selected, no piece is lost.
 const dragging=async(p,w,errs)=>{
  const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
- const reset=()=>p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,9],[23,19],[8,24],[2,30]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw();
+ // The clock starts fights by itself, so wind it up again each time. More than a full clock would cover tiles.
+ const reset=()=>p.evaluate(()=>{const m=__t.me();__t.end(34000);m.level=5;m.units.fill(null);[[13,9],[23,19],[8,24],[2,30]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw();
   const s=document.querySelector('#stage');getSelection().removeAllRanges();s.scrollIntoView()});
  const spots=s=>p.evaluate(s=>{const c=(b,x=.5,y=.5)=>{const r=b.getBoundingClientRect();return [r.x+r.width*x,r.y+r.height*y]},b=document.querySelector('[data-slot="'+s+'"]');
   return {body:c(b),head:c(b.querySelector('.art'),.5,.22),name:c(b.querySelector('em')),nameEdge:c(b.querySelector('em'),.04),free:c(document.querySelector('[data-slot="12"]')),swap:c(document.querySelector('[data-slot="24"]'))}},s);
@@ -95,6 +96,15 @@ const dragging=async(p,w,errs)=>{
  await reset();await p.waitForTimeout(120);q=await spots(9);await p.mouse.click(...q.body);await p.waitForTimeout(100);await p.mouse.click(...q.free);if((await ids())[12]!==13)errs.push('눌러서 배치');
  // A tapped piece shows its card; dragging that piece away takes the card with it.
  {const card=()=>p.evaluate(()=>!document.querySelector('#sideCard').hidden);await reset();await p.waitForTimeout(120);q=await spots(9);await p.mouse.click(...q.body);const open=await card();await pull(false,q.body,q.free);if(!open||await card()||(await ids())[12]!==13)errs.push('끌면 창 닫기 '+open);await p.waitForTimeout(120)}
+ // Holding a piece by the head and dropping it on the tile behind that head is so short that the browser also sends a tap there.
+ // A slow tablet handles that tap long after the release. It must still not pick the piece that was just dropped.
+ {await reset();const hop=await p.evaluate(()=>{const units=__t.me().units,on=(x,y)=>+(document.elementFromPoint(x,y)?.closest('#board button[data-slot]')?.dataset.slot??-1);
+   for(const from of [19,9]){const r=document.querySelector('[data-slot="'+from+'"] .sculptor').getBoundingClientRect();
+    for(let v=.12;v<.6;v+=.04)for(let h=.3;h<.71;h+=.05){const x=r.left+r.width*h,y=r.top+r.height*v,to=on(x,y);if(to<0||to>27||units[to])continue;
+     for(let k=0;k<12;k++){const a=x+12*Math.cos(k*Math.PI/6),b=y+12*Math.sin(k*Math.PI/6);if(on(a,b)===to)return {from,to,down:[x,y],up:[a,b]}}}}});
+  if(hop){await p.evaluate(()=>{window.taps=0;addEventListener('click',e=>{if(e.detail)taps++},{once:true,capture:true});addEventListener('pointerup',()=>{for(const t=performance.now();performance.now()-t<160;);},{once:true})});
+  const id=(await ids())[hop.from];await pull(true,hop.down,hop.up,3);await p.waitForTimeout(150);const [taps,picked]=await p.evaluate(()=>[window.taps,!!document.querySelector('#board [data-slot].on')||!document.querySelector('#sideCard').hidden]);
+  if((await ids())[hop.to]!==id||!taps||picked)errs.push('늦게 온 누르기 '+JSON.stringify([hop,taps,picked]))}else if(w===844)errs.push('늦게 온 누르기 자리')}
  // Too few pieces: a large faint 4/5 on my half, away from the timer, never blocking a tile. Gone when full.
  await reset();const count=()=>p.evaluate(()=>{const f=document.querySelector('#field'),c=getComputedStyle(f,'::after'),h=f.clientHeight,t=parseFloat(c.top),half=parseFloat(c.fontSize)/2,k=document.querySelector('#prepClock');
   return {text:c.content,shown:c.display!=='none',size:parseFloat(c.fontSize)/document.querySelector('#stage').clientWidth,faint:+c.opacity<.6,free:c.pointerEvents==='none',clear:t-half>k.offsetTop+k.offsetHeight/2&&t+half<=h+2,timer:getComputedStyle(k.lastChild,'::before').content}});
@@ -125,7 +135,7 @@ const raid=async(p,errs)=>{
  const snap=()=>p.evaluate(()=>({r:__t.round(),paint:__t.paint(),tongs:__t.q().tongs,reforge:__t.q().reforge,bag:__t.q().gear.slice(),worn:__t.me().units[2]?.items?.length||0}));
  const total=b=>b.reduce((x,y)=>x+y),mid=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},s);
  const drag=async(from,to)=>{const a=await mid(from),b=await mid(to);await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(a[0]+15,a[1]+4,{steps:3});await p.mouse.move(...b,{steps:5});await p.waitForTimeout(80);await p.mouse.up();await p.waitForTimeout(80)};
- await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const m=__t.me(),q=__t.q();m.units.fill(null);for(const [i,id] of [[0,7],[2,17],[4,22],[6,29],[9,14],[22,8]])m.units[i]={id,star:3,gear:-1,items:i===2?[8,1]:[]};m.level=9;m.life=100;q.gear.fill(0);q.gear[3]=1;q.reforge=1;__t.round(5);__t.draw()});
+ await p.evaluate(()=>{__t.end(34000);document.querySelectorAll('dialog[open]').forEach(d=>d.close());const m=__t.me(),q=__t.q();m.units.fill(null);for(const [i,id] of [[0,7],[2,17],[4,22],[6,29],[9,14],[22,8]])m.units[i]={id,star:3,gear:-1,items:i===2?[8,1]:[]};m.level=9;m.life=100;q.gear.fill(0);q.gear[3]=1;q.reforge=1;__t.round(5);__t.draw()});
  await drag('[data-tool=tongs]','[data-slot="2"]');let s=await snap();if(s.tongs!==2||s.worn||total(s.bag)!==3)errs.push('집게 '+JSON.stringify(s));
  await drag('[data-tool=reforge]','[data-item="3"]');s=await snap();if(s.reforge||s.bag[3]||total(s.bag)!==3||s.bag[8]!==1)errs.push('재조합기 '+JSON.stringify(s));
  await p.evaluate(()=>__t.end(0));

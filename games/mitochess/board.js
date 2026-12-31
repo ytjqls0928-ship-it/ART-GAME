@@ -2611,7 +2611,7 @@ function move(i){
  if(selected!==i&&Math.min(selected,i)<28)sfx('place');me.units=copy;clear();draw(returned?'대기석으로 이동 · 징표 회수':'');sync()
 }
 // Dragging is a second way to call move(). Tapping a piece and then a tile still works.
-let carry=null,ignoreClick=0;
+let carry=null,ignoreClick=0,dropped=-1e9;
 const sameUnit=(u,d)=>!!u&&u.id===d.id&&u.star===d.star;
 const canCarry=d=>!board.hidden&&!book.open&&!view&&!me.ended&&!channel.starting&&d.round===round&&
  !(battle&&d.from<28)&&sameUnit(me.units[d.from],d);
@@ -2704,7 +2704,7 @@ board.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',e=>{
  const d=carry;
  if(!d||d.pointer!==e.pointerId)return;
- if(d.ghost){d.x=e.clientX;d.y=e.clientY;aimUnit();ignoreClick=Infinity;queueMicrotask(()=>{ignoreClick=performance.now()+80})} // counted from the end of this drop, however long a slow tablet takes to draw it
+ if(d.ghost){d.x=e.clientX;d.y=e.clientY;aimUnit();dropped=e.timeStamp;ignoreClick=Infinity;queueMicrotask(()=>{ignoreClick=performance.now()+80})} // counted from the end of this drop, however long a slow tablet takes to draw it
  const ready=carry===d&&d.ghost&&d.to!=null;
  stopCarry();
  if(!ready)return;
@@ -2720,8 +2720,9 @@ board.addEventListener('touchmove',e=>{if(carry&&e.cancelable)e.preventDefault()
 // A touch is first captured by the tile itself. Losing that one is part of a normal lift.
 board.addEventListener('lostpointercapture',e=>{if(e.target===board&&e.pointerId===carry?.pointer)stopCarry()});
 // Releasing a drag can also produce a click. It must not select the piece underneath.
+// A slow tablet may deliver that click late, but it still carries the moment of the release.
 window.addEventListener('click',e=>{
- if(e.detail&&performance.now()<ignoreClick){ignoreClick=0;e.stopPropagation();e.preventDefault()}
+ if(e.detail&&(performance.now()<ignoreClick||Math.abs(e.timeStamp-dropped)<80)){ignoreClick=0;dropped=-1e9;e.stopPropagation();e.preventDefault()}
 },true);
 board.addEventListener('contextmenu',e=>{if(carry||e.pointerType==='touch'&&e.target.closest('[data-slot][data-peek]'))e.preventDefault()});
 window.addEventListener('blur',stopCarry);
@@ -2809,6 +2810,7 @@ function draw(msg){
  $('#refill').textContent='해금 '+quest.open.size+'/'+locks.length+' · 수입 +'+income(paint);
  const all=players(),p=all[view],// Scouting shows only the other player, across from me as in the real fight. My own pieces stay on my board.
   enemy=battle?.rival??channel.opponent??(view?p:opponent(all)),revealed=!!(battle||channel.opponent||view||enemy.monster),guests=revealed?enemy.units:Array(37).fill(null),a=view?Array(37).fill(null):channel.locked?[...channel.locked.units.slice(0,28),...me.units.slice(28)]:me.units,active=a.slice(0,28).filter(Boolean);
+ if(selected>=0&&!a[selected])selected=-1; // Nothing there any more.
  const seals=gear===sealTool?pact(active):null;
  const pulling=gear===kits.tongs.gear;
  const highlight=u=>pulling?u?.items?.length:seals&&u&&(u.seal||(seals.ready&&seals.marked.size<me.seals&&canSeal(u.id)&&!seals.marked.has(u.id)));
