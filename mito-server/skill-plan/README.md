@@ -77,20 +77,20 @@ node mito-server/skill-plan/lab/run.mjs league 5
 
 세기는 "가"를 함께 적용했을 때의 값이고(역할마다 420판, 오차 약 ±3%p), "가" 없이 넣으면 탱커에게 끼운 것이 +9~15로 더 세고 마법사의 비너스는 −7로 약하다. 화가 한 명과 특히 잘 맞는 경우를 302쌍에서 찾아본 결과 가장 큰 값은 약 +19%p였다(들라크루아·니케, 해밀턴·라오콘).
 
-**다시 찾은 이야기와 근거**
+**학생이 읽을 한 줄과 다시 찾은 이야기**(학생에게는 누가 찾았는지보다 작품의 뜻을 보여 준다)
 
-| 작품 | 이야기 | 효과로 옮긴 것 | 자료 |
-|---|---|---|---|
-| 사모트라케의 니케 | 1863년에 조각난 채 발견해 다시 맞췄다. 머리와 두 팔은 찾지 못했다 | 날개 | [루브르](https://www.louvre.fr/en/explore/the-palace/a-stairway-to-victory) |
-| 라오콘 군상 | 1506년 로마의 포도밭에서 나왔다. 1905년에 찾은 팔 조각이 반세기 뒤 잃어버린 오른팔로 확인되어 다시 붙었다(1906년이라고 적은 자료도 있다) | 몸을 감는 뱀 | [내셔널 지오그래픽](https://www.nationalgeographic.com/history/history-magazine/article/laocoon-and-his-sons-michelangelo) |
-| 라스코 동굴벽화 | 1940년에 십 대 소년들이 발견했다. 사냥의 성공을 빌었다는 설명은 여러 해석 가운데 하나다 | 사냥 | [History](https://www.history.com/this-day-in-history/september-12/lascaux-cave-paintings-discovered) |
-| 투탕카멘의 황금 가면 | 1922년에 무덤을, 1925년에 가면을 찾았다. 왕을 죽었다가 되살아난 신 오시리스의 모습으로 나타냈다 | 되살아나기 | [위키백과](https://en.wikipedia.org/wiki/Mask_of_Tutankhamun) |
-| 로제타석 | 1799년에 발견했다. 같은 내용이 세 가지 글자로 적혀 있어 상형 문자를 읽는 열쇠가 되었다. 미술 작품보다는 역사 유물이다 | 같은 말을 한 번 더 | [World History](https://www.worldhistory.org/Rosetta_Stone/) |
-| 밀로의 비너스 | 1820년에 두 팔이 없는 채로 발견되었다 | 팔이 없어 공격하지 않는다 | [History](https://www.history.com/articles/what-happened-to-the-venus-de-milos-arms) |
-| 병마용 | 1974년에 진시황릉 근처에서 발견되었다. 병사마다 얼굴이 다르다 | 흙으로 빚은 병사 | [유네스코](https://whc.unesco.org/en/list/441) |
-| 백제금동대향로 | 1993년 부여 능산리 절터의 진흙 속에서 나왔다 | 퍼지는 향 | [서울신문](https://m.seoul.co.kr/news/2023/12/12/20231212500190) |
-| 네페르티티 흉상 | 1912년 이집트 아마르나에 있던 조각가의 작업장에서 나왔다 | 모두의 눈길 | [Smarthistory](https://smarthistory.org/thutmose-model-bust-of-queen-nefertiti) |
-| 천마총 금관 | 1973년 경주에서 발굴했다 | 왕의 부 | [한국민족문화대백과](https://encykorea.aks.ac.kr/Article/E0055858) |
+| 작품 | 학생이 읽을 한 줄 | 다시 찾은 이야기 | 효과로 옮긴 것 | 자료 |
+|---|---|---|---|---|
+| 사모트라케의 니케 | 승리의 여신이 뱃머리에 내려앉는 순간이에요. 바람에 날리는 옷으로 움직임을 나타냈어요 | 1863년에 조각난 채 발견해 다시 맞췄다. 머리와 두 팔은 찾지 못했다 | 날개 | [루브르](https://www.louvre.fr/en/explore/the-palace/a-stairway-to-victory) |
+| 라오콘 군상 | 뱀에 감긴 고통을 온몸으로 드러낸 조각이에요. 미켈란젤로가 큰 영향을 받았어요 | 1506년 로마의 포도밭에서 나왔다. 1905년에 찾은 팔 조각이 반세기 뒤 잃어버린 오른팔로 확인되어 다시 붙었다(1906년이라고 적은 자료도 있다) | 몸을 감는 뱀 | [내셔널 지오그래픽](https://www.nationalgeographic.com/history/history-magazine/article/laocoon-and-his-sons-michelangelo) |
+| 라스코 동굴벽화 | 글자가 없던 시대의 그림이에요. 사냥과 풍요를 빌었다고 짐작해요 | 1940년에 십 대 소년들이 발견했다. 사냥의 성공을 빌었다는 설명은 여러 해석 가운데 하나다 | 사냥 | [메트로폴리탄 미술관](https://www.metmuseum.org/essays/lascaux-ca-15000-b-c), [History](https://www.history.com/this-day-in-history/september-12/lascaux-cave-paintings-discovered) |
+| 투탕카멘의 황금 가면 | 왕이 죽은 뒤 저세상의 신 오시리스처럼 되기를 바라며 씌운 가면이에요 | 1922년에 무덤을, 1925년에 가면을 찾았다 | 되살아나기 | [Smarthistory](https://smarthistory.org/tutankhamuns-tomb-innermost-coffin-and-death-mask/), [위키백과](https://en.wikipedia.org/wiki/Mask_of_Tutankhamun) |
+| 로제타석 | 같은 글이 세 가지 글자로 새겨져 있어, 이집트 상형 문자를 읽는 열쇠가 되었어요 | 1799년에 발견했다. 미술 작품보다는 역사 유물이다 | 같은 말을 한 번 더 | [World History](https://www.worldhistory.org/Rosetta_Stone/) |
+| 밀로의 비너스 | 그리스 사람들이 생각한 이상적인 아름다움을 보여 주는 조각이에요 | 1820년에 두 팔이 없는 채로 발견되었다 | 팔이 없어 공격하지 않는다 | [루브르](https://www.louvre.fr/en/explore/the-palace/ideal-greek-beauty), [History](https://www.history.com/articles/what-happened-to-the-venus-de-milos-arms) |
+| 병마용 | 죽은 뒤에도 황제를 지키라고 흙으로 빚은 군대예요. 얼굴이 저마다 달라요 | 1974년에 진시황릉 근처에서 발견되었다 | 흙으로 빚은 병사 | [유네스코](https://whc.unesco.org/en/list/441), [World History](https://www.worldhistory.org/Terracotta_Army/) |
+| 백제금동대향로 | 신선이 사는 산과 연꽃, 용과 봉황으로 백제 사람이 꿈꾼 이상 세계를 나타냈어요 | 1993년 부여 능산리 절터의 진흙 속에서 나왔다 | 퍼지는 향 | [한국민족문화대백과](https://encykorea.aks.ac.kr/Article/E0024394), [서울신문](https://m.seoul.co.kr/news/2023/12/12/20231212500190) |
+| 네페르티티 흉상 | 앞에서 보면 얼굴의 좌우가 똑같아요. 이집트의 새로운 아름다움을 보여 줘요 | 1912년 이집트 아마르나에 있던 조각가의 작업장에서 나왔다 | 모두의 눈길 | [베를린 신박물관](https://www.smb.museum/en/museums-institutions/aegyptisches-museum-und-papyrussammlung/collection-research/bust-of-nefertiti/the-bust/), [Smarthistory](https://smarthistory.org/thutmose-model-bust-of-queen-nefertiti) |
+| 천마총 금관 | 나뭇가지 모양은 하늘과 땅을 잇는 나무를 나타낸다고 보아요 | 1973년 경주에서 발굴했다 | 왕의 부 | [국립경주박물관](https://gyeongju.museum.go.kr/kor/html/sub02/0202.html?mode=VD&d_mng_no=43), [한국민족문화대백과](https://encykorea.aks.ac.kr/Article/E0055858) |
 
 **규칙과 얻는 곳(Claude의 제안)**
 - 조합이나 재조합기로 만들 수 없다. 화가 한 명에게 1개만 끼운다(비너스와 로제타석이 겹치는 것을 막는다). 집게로 뺄 수 있다.
@@ -114,7 +114,24 @@ node mito-server/skill-plan/lab/run.mjs league 5
 | 4 | 틀리거나 시간이 지나면 완성 아이템 4개 중 1개를 고르고(10초) 물감 5개를 받는다 |
 | 5 | 맞혀도 틀려도 답과 설명 한 줄을 보여 준다. 고르지 않으면 맨 앞의 것을 받는다 |
 
-사용자는 맞혔을 때 "1개 제공"이라고만 했다. **셋 중 하나를 고르게 한 것은 Claude의 제안**이다(내 덱에 쓸 화가가 없는 아이템이 나올 수 있어서). 문제는 `quiz.mjs`에 30개(작품마다 3개)이고 사실은 위의 자료와 아래 자료로 확인했다. 사용자의 검토를 기다린다.
+사용자는 맞혔을 때 "1개 제공"이라고만 했다. **셋 중 하나를 고르게 한 것은 Claude의 제안**이다(내 덱에 쓸 화가가 없는 아이템이 나올 수 있어서).
+
+**문제 44개**(`quiz.mjs`, 사용자가 보고 승인하기로 했다). 처음의 30개는 작품을 누가 언제 찾았는지를 많이 물어서 모두 버렸다. 사용자의 지시(2026-12-31): "라스코 동굴벽화를 누가 발견했는지 같은 지엽적인 질문 말고 미술사적 지식이 실질적으로 늘 수 있는걸 해줘".
+
+| 사용자가 말한 주제 | 번호 |
+|---|---|
+| 이집트 미술, 정면성의 법칙 | 2~4 |
+| 르네상스 3대 거장 | 8~12 |
+| 인상주의의 과학적 배경(사진기, 색채학, 튜브 물감), 점묘법 | 19~23 |
+| 초현실주의의 배경(제1차 세계 대전, 프로이트, 무의식과 꿈) | 33~36 |
+| 추상표현주의, 액션 페인팅, 잭슨 폴록 | 37~39 |
+| 팝아트, 실크스크린, 워홀, 리히텐슈타인 | 40~43 |
+
+- 나머지는 "등등"에 따라 Claude가 골랐다: 선사 1, 그리스 5~6, 중세 7, 바로크 13~14, 로코코 15, 신고전 16, 낭만 17, 사실 18, 후기인상 24~25, 야수 26, 입체 27~28, 추상 29~30, 다다 31~32, 비디오 아트 44. 차례대로 읽으면 미술사의 흐름이 된다.
+- 31개는 "왜, 무엇을 위해"를 묻고 13개는 꼭 알아야 할 이름과 용어를 묻는다. 틀린 보기는 되도록 다른 사조의 특징에서 가져와, 따져 보면 풀 수 있게 했다.
+- 문제와 보기를 합쳐 85자, 설명은 50자를 넘지 않는다(15초 안에 읽고 고르기). 게임에 이미 있는 특별전 24문제, 뒤샹 36문제와 같은 문제는 없다(원근법처럼 소재가 같은 것은 있고, 그쪽은 주로 화가와 사조의 이름을 묻는다).
+- 파일에는 정답이 맨 앞에 있다. **게임에서는 보기를 섞어야 한다.**
+- 근거는 `quiz.mjs`의 `sources`에 사조마다 있다. 원문이 아니라 검색 결과에 인용된 내용으로 확인했다. 해석이 갈리는 것은 그렇게 썼다: 동굴 벽화의 까닭(1번)은 "짐작", 사진기가 화가들을 바꾸었다는 것(19번)은 널리 쓰이는 설명이다.
 
 **다른 프리즘 카드와 견준 세기**(덱 하나에만 카드를 주었을 때의 승률, 528판씩, 오차 약 ±3%p, 카드가 없으면 46 / 48%)
 
@@ -135,7 +152,7 @@ node mito-server/skill-plan/lab/run.mjs league 5
 - 시간: 영감 25초 + 퀴즈 15초 + 고르기 10초 = 최대 50초. 랭크에서 한 명 때문에 멈추는 것은 45초까지라, 가장 늦은 학생도 준비 시간이 30초는 남는다(사용자 규칙). `league.js`의 `formationLimit`도 25초 늘린다.
 - 서버는 답이 맞았는지 알 수 없다(뒤샹 퀴즈와 같다). 대신 부활템 개수를 이 카드와 특별전(24·30라운드)에서 받을 수 있는 수로 제한한다.
 - AI 연습 상대도 같은 카드를 고를 수 있으므로 `giftsFor`에서 결과를 정해 준다.
-- 더 확인한 자료: [라오콘 이야기](https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/museo-pio-clementino/Cortile-Ottagono/laocoonte.html), [미켈란젤로와 라오콘](https://www.worldhistory.org/article/1495/laocoon-the-suffering-of-a-trojan-priest--its-afte/), [라스코](https://www.worldhistory.org/Lascaux_Cave/), [카터와 투탕카멘](https://www.worldhistory.org/article/2063/the-discovery-of-tutankhamuns-tomb/), [샹폴리옹](https://www.livescience.com/archaeology/science-history-rosetta-stone-is-deciphered-opening-a-window-into-ancient-egyptian-civilization-sept-27-1822), [비너스](https://www.louvre.fr/en/explore/the-palace/ideal-greek-beauty), [병마용](https://www.history.com/articles/5-things-you-may-not-know-about-the-terra-cotta-army), [백제금동대향로](https://encykorea.aks.ac.kr/Article/E0024394)와 [향 연기 실험](https://koreascience.kr/article/JAKO201932555265763.page?lang=en), [네페르티티](https://www.smb.museum/en/museums-institutions/aegyptisches-museum-und-papyrussammlung/collection-research/bust-of-nefertiti/discovery-and-partage/), [천마도](https://encykorea.aks.ac.kr/Article/E0055853).
+- 긴 문제(34번)를 넣어 본 창은 1333×750, 844×390, 390×844에서 잘리지 않았다. 세로 휴대폰에서 부활템을 고르는 창만 조금 넘겨야 한다.
 
 ## 예전 2단계 안
 찬란한 아이템 36개와 유물 12개를 넣으려던 안은 위의 10개로 바꾸자고 제안했다. 승인되면 `items.json`, `skills.mjs`, `trial.patch`는 지워도 된다(`skills.mjs`는 1단계의 설계 기록이다).
