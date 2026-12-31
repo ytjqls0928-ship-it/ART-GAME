@@ -2149,8 +2149,8 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 :root #stage #field :is(.row:nth-child(1),.fighter[data-far="0"]) .vitals{top:-12cqw}
 :root #stage #field :is(.row:nth-child(2),.fighter[data-far="1"]) .vitals{top:calc(-90cqh - 12cqw)}
 .vitals .hp,.vitals .mana{position:relative;display:block;overflow:hidden;background:#171126}
-.vitals .hp{flex:none;margin-top:auto;height:max(5px,10cqw);border-radius:2px;box-shadow:0 0 0 1px var(--rim,#0d0818)}
-.vitals .mana{flex:none;height:max(3px,5cqw);border-radius:1px;box-shadow:0 0 0 1px #0d0818}
+.vitals .hp{flex:none;margin-top:auto;height:max(3px,5.5cqw);border-radius:2px;box-shadow:0 0 0 1px var(--rim,#0d0818)}
+.vitals .mana{flex:none;height:max(2px,2.8cqw);border-radius:1px;box-shadow:0 0 0 1px #0d0818}
 .vitals .hp span,.vitals .hp i,.vitals .mana span{position:absolute;top:0;left:0;height:100%;width:0}
 .vitals .hp span{width:100%;background:linear-gradient(#7dfbb0,#23c66f)}
 .enemy .vitals .hp span{background:linear-gradient(#ff9a90,#e83b4e)}
