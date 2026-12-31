@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('페르메이르'),'vermeer'],[names.indexOf('할스'),'hals'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('카사트'),'cassatt'],[names.indexOf('고야'),'goya'],[names.indexOf('컨스터블'),'constable'],[names.indexOf('팔코네'),'falconet'],[names.indexOf('우동'),'houdon'],[names.indexOf('에이킨스'),'eakins'],[names.indexOf('마네'),'manet'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시냐크'),'signac'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas'],[names.indexOf('쇠라'),'seurat'],[names.indexOf('아르프'),'arp'],[names.indexOf('만 레이'),'manray']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('페르메이르'),'vermeer'],[names.indexOf('할스'),'hals'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('카사트'),'cassatt'],[names.indexOf('고야'),'goya'],[names.indexOf('컨스터블'),'constable'],[names.indexOf('팔코네'),'falconet'],[names.indexOf('우동'),'houdon'],[names.indexOf('에이킨스'),'eakins'],[names.indexOf('마네'),'manet'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시냐크'),'signac'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas'],[names.indexOf('쇠라'),'seurat'],[names.indexOf('아르프'),'arp'],[names.indexOf('만 레이'),'manray'],[names.indexOf('피카비아'),'picabia']]);
 // Sound is optional: the game runs the same when it is off or fails to load.
 const sfx=(name,options)=>window.Sound?.play(name,options);
 const simpleEffects=$('#simpleEffects');
@@ -77,7 +77,7 @@ function rangedEffect(kind,a,b,r,casting=false){
 }
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
- if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley','degas','cassatt','vermeer','hals','goya','constable','falconet','houdon','eakins','manet','signac','seurat','arp','manray'].includes(figures.get(from.id))&&reducedMotion.matches))return;
+ if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley','degas','cassatt','vermeer','hals','goya','constable','falconet','houdon','eakins','manet','signac','seurat','arp','manray','picabia'].includes(figures.get(from.id))&&reducedMotion.matches))return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
  if(from!==to)figure.style.scale=b.left<a.left?'-1 1':'1 1';
  // Single packed image. Hold each pose until the next one, without sliding.
@@ -1977,6 +1977,29 @@ function clash(rival,verdict,raid){
   return;
  }
  const kind=figures.get(from.id);
+ if(kind==='picabia'){
+  if(simpleEffects.checked||reducedMotion.matches)return;
+  const stage=$('#stage'),sx=stage.offsetWidth/r.width,sy=stage.offsetHeight/r.height;
+  const dx=(b.left+b.width/2-a.left-a.width/2)*sx,dy=(b.top+b.height*.33-a.top-a.height*.33)*sy;
+  const size=a.width*sx;
+  [...'DADA'].forEach((letter,i)=>{
+   const glyph=document.createElement('span');
+   glyph.className='dadaGlyph';
+   glyph.textContent=letter;
+   glyph.style.cssText='left:'+(a.left+a.width/2-r.left)*sx+'px;top:'+(a.top+a.height*.33-r.top)*sy+'px;font-size:'+size*.29+'px';
+   stage.append(glyph);
+   const arc=(i-1.5)*size*.32;
+   const pose=(t,h,s)=>'translate(-50%,-50%) translate('+dx*t+'px,'+(dy*t+arc*h)+'px) rotate('+((i%2?1:-1)*(1-t)*55)+'deg) scale('+s+')';
+   const flight=glyph.animate([
+    {transform:pose(.17,.45,.35),opacity:0},
+    {transform:pose(.55,1,1),opacity:1,offset:.38},
+    {transform:pose(1,.12,1.18),opacity:1,offset:.78},
+    {transform:pose(1.05,.35,1.45),opacity:0}
+   ],{delay:140+i*22,duration:245});
+   flight.onfinish=flight.oncancel=()=>glyph.remove();
+  });
+  return;
+ }
  if(kind==='manray'){
   if(simpleEffects.checked||reducedMotion.matches)return;
   const flash=document.createElement('span');
