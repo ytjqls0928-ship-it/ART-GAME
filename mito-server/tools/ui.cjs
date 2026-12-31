@@ -18,14 +18,14 @@ const extra=async(p,w,errs)=>{
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  // Tuned artists: the cards show the live numbers.
- for(const [id,t] of [[3,'별 피해'],[63,'−25%'],[64,'체력의 15%'],[65,'−15'],[66,'+40%'],[73,'−10'],[74,'보호막을 없앤 뒤'],[48,'800'],[49,'600'],[28,'체력의 25%'],[46,'최대 +30%'],[24,'공방의 가르침'],[52,'퀴즈']]){
+ for(const [id,t] of [[3,'별 피해'],[63,'−25%'],[64,'체력의 15%'],[65,'−15'],[66,'+40%'],[73,'−10'],[74,'보호막을 없앤 뒤'],[48,'800'],[49,'600'],[28,'체력의 25%'],[46,'최대 +30%'],[24,'공방의 가르침'],[52,'퀴즈'],[77,'색유리의 빛']]){
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }
  // The Fauvism plan shows its new supporters at seven and eight.
  for(const n of [7,8]){
   const d=await p.evaluate(n=>{document.querySelector('#library').click();const d=()=>[...document.querySelectorAll('dialog[open]')].pop();d().querySelector('[data-style="야수주의"]').click();d().querySelector('[data-size="'+n+'"]').click();return {text:d().innerText,wide:d().scrollWidth>d().clientWidth+1}},n);
-  if(d.wide||['와토','부셰','로코코'].some(x=>d.text.includes(x))||!['고갱','세잔',...(n===8?['고흐']:[])].every(x=>d.text.includes(x)))errs.push('야수주의 추천 덱 '+n);
+  if(d.wide||['와토','부셰','로코코','브라크'].some(x=>d.text.includes(x))||!['루오','고갱','세잔',...(n===8?['고흐']:[])].every(x=>d.text.includes(x)))errs.push('야수주의 추천 덱 '+n);
   if(n===8)await p.screenshot({path:out+'/fauve_'+w+'.png'});
   await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  }
@@ -162,8 +162,8 @@ const atlas=async(p,w,errs)=>{
  await p.screenshot({path:out+'/lobby_'+w+'.png'});
  const phone=w<500;await p.locator(phone?'#shortcuts button:text-is("사조별 도감")':'#atlasOpen').click();await p.waitForTimeout(400);
  const r=await p.evaluate(()=>{const A=Atelier,d=document.querySelector('#atlas'),b=[...d.querySelectorAll('.artists button')],text=b.map(x=>x.innerText);
-  return {old:document.body.innerText.includes('수업 입장 완료'),missing:A.painters.filter(q=>!q.retired&&!text.some(t=>t.includes(q.name)&&t.includes(q.role))).map(q=>q.name),first:[...d.querySelectorAll('h3')].slice(0,3).map(h=>h.firstChild.data).join(),blank:b.filter(x=>{const s=x.querySelector('span'),c=getComputedStyle(s);return s.offsetWidth<40||c.backgroundImage==='none'}).length,wide:document.querySelector('#atlasList').scrollWidth>document.querySelector('#atlasList').clientWidth+1,room:document.querySelector('#atlasList').clientHeight,narrow:d.querySelector('article').offsetWidth<document.querySelector('#atlasList').clientWidth-2}});
- if(r.old||r.missing.length||r.blank||r.wide||r.narrow||r.room<130||r.first!=='르네상스,바로크,로코코')errs.push('사조별 도감 '+JSON.stringify(r));
+  return {old:document.body.innerText.includes('수업 입장 완료'),braque:[...d.querySelectorAll('article')].filter(a=>a.innerText.includes('브라크')).map(a=>a.querySelector('h3').firstChild.data).join(),missing:A.painters.filter(q=>!q.retired&&!text.some(t=>t.includes(q.name)&&t.includes(q.role))).map(q=>q.name),first:[...d.querySelectorAll('h3')].slice(0,3).map(h=>h.firstChild.data).join(),blank:b.filter(x=>{const s=x.querySelector('span'),c=getComputedStyle(s);return s.offsetWidth<40||c.backgroundImage==='none'}).length,wide:document.querySelector('#atlasList').scrollWidth>document.querySelector('#atlasList').clientWidth+1,room:document.querySelector('#atlasList').clientHeight,narrow:d.querySelector('article').offsetWidth<document.querySelector('#atlasList').clientWidth-2}});
+ if(r.old||r.missing.length||r.blank||r.wide||r.narrow||r.room<130||r.first!=='르네상스,바로크,로코코'||r.braque!=='입체주의')errs.push('사조별 도감 '+JSON.stringify(r));
  await p.locator('#atlas .artists button').first().click();await p.screenshot({path:out+'/atlas_'+w+'.png'});
  if(!await p.locator('#atlas .note').first().isVisible())errs.push('감상 포인트');
  await p.locator('#atlasNav button:text-is("팝아트")').click();await p.waitForTimeout(100);await p.screenshot({path:out+'/atlas2_'+w+'.png'});

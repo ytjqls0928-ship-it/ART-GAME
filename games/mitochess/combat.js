@@ -13,7 +13,7 @@ const Combat=(()=>{
  // Strengths of the personal skills in create(). Numbers multiply attack; shares of max health and seconds are named.
  const craft={
   monet:1.6,renoir:2.2,
-  cezanne:{grow:.1,most:.4},canova:{heal:.03},courbet:{hit:.07,crack:.25},braqueYoung:{speed:.15},goya:{weaken:.1},
+  cezanne:{grow:.1,most:.4},canova:{heal:.03},courbet:{hit:.07,crack:.25},rouault:{speed:.15},goya:{weaken:.1},
   arp:{low:.15,high:.45},braque:{limit:.15},oldenburg:{stun:800},
   gauguin:{power:2,drink:.35},durer:{pierce:1},david:{shield:.06},gericault:{rage:.6},delacroix:{speed:.1},
   vlaminck:{power:1.5,drip:.9},eakins:{speed:.2,most:.8},picabia:{mana:40},hamilton:{paste:.4},haring:{around:.8},
@@ -203,7 +203,7 @@ const Combat=(()=>{
     wall(a);damage(a,b,a.max*craft.courbet.hit*skillBoost(a));
     b.weakness=Math.max(time<b.fracturedUntil?b.weakness:0,craft.courbet.crack);b.fracturedUntil=time+3000;return a
    },
-   43(a,b,friends){wall(a);for(const t of friends)if(distance(a.pos,t.pos)===1)quicken(t,craft.braqueYoung.speed,3000);return a},
+   77(a,b,friends){wall(a);for(const t of friends)if(distance(a.pos,t.pos)===1)quicken(t,craft.rouault.speed,3000);return a},
    68(a,b,friends,foes){wall(a);for(const t of nearest(a,foes).slice(0,2))weaken(t,craft.goya.weaken,3000);return a},
    70(a){const {low,high}=craft.arp;guard(a,a.max*(low+(high-low)*random())*skillBoost(a));return a},
    50(a){wall(a);a.facetUntil=time+3000;return a},
@@ -294,6 +294,7 @@ const Combat=(()=>{
    },
    59(a,b,friends){const [t,...rest]=byHurt(friends);mend(a,t,force(a,craft.indiana.heal));for(const u of rest)mend(a,u,force(a,craft.indiana.all));return t}
   };
+  arts[43]=arts[77]; // The retired early Braque, for games already under way.
   // Several blows in a row. When the target falls, the rest go to the nearest enemy.
   function combo(a,t,foes,blows){
    for(const [i,m] of blows.entries()){

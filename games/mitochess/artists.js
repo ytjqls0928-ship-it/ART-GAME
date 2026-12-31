@@ -58,7 +58,7 @@ const painters=[
 '마티스 5 마법사 야수주의 회화가 색채감각|〈모자를 쓴 여인〉 속 얼굴에는 초록과 주황도 있어요. 피부색을 자유롭게 바꾸면 어떤 느낌이 드나요?',
 '칸딘스키 5 마법사 즉흥 추상|칸딘스키의 〈즉흥〉 연작에는 선과 색의 리듬이 있어요. 음악을 떠올리며 따뜻한 추상을 감상해 보세요.',
 '몬드리안 5 마법사 차가움 추상|몬드리안의 차가운 추상에서 수평선과 수직선이 만든 칸을 찾아보세요. 빨강·파랑·노랑의 크기가 어떻게 다른가요?',
-'브라크 4 탱커 입체주의 추상 콜라주|피카소와 함께 여러 시점으로 사물을 그렸어요. 〈바이올린과 촛대〉에서 잘게 나뉜 형태를 찾아보세요. 초기 야수파 시절은 별도 카드예요.',
+'브라크 4 탱커 입체주의 추상 콜라주|피카소와 함께 여러 시점으로 사물을 그렸어요. 〈바이올린과 촛대〉에서 잘게 나뉜 형태를 찾아보세요.',
 '피카소 5 명사수 입체주의 추상 콜라주|〈만돌린을 든 소녀〉에서 여러 방향으로 본 모습을 한 화면에 담은 흔적을 찾아보세요. 추상은 이 게임에서 공유하는 표현 특성이에요.',
 '뒤샹 3 명사수 다다이즘 반예술 레디메이드|마르셀 뒤샹은 이미 만들어진 물건을 골라 작품으로 제시했어요. 〈샘〉은 무엇이 예술이 될 수 있는지 묻는 작품이에요.',
 '마송 1 전사 초현실주의 회화가 선의표현|앙드레 마송은 자동기술법으로 손이 먼저 움직이도록 했어요. 선이 어떤 모습으로 변하는지 살펴보세요.',
@@ -84,7 +84,8 @@ const painters=[
 '하우스만 4 마법사 다다이즘 조각가 콜라주|라울 하우스만은 뜻 없는 글자를 소리 내어 읽는 소리시를 발표했어요. 〈기계 머리〉에 붙은 자와 부품을 찾아보세요.',
 '하트필드 5 명사수 다다이즘 콜라주|존 하트필드는 신문과 책에 실린 사진을 오려 붙여 독재와 전쟁을 비판했어요. 서로 다른 사진이 만나면 뜻이 어떻게 달라지나요?',
 '샤갈 2 마법사 초현실주의 회화가 색채감각|마르크 샤갈은 초현실주의 모임에 들어가지는 않았지만, 꿈같은 그림으로 초현실주의자들의 관심을 받았어요. 〈나와 마을〉에서 크기가 이상한 것을 찾아보세요.',
-'해밀턴 2 전사 팝아트 회화가 콜라주|리처드 해밀턴은 1956년에 잡지 광고를 오려 붙인 콜라주를 만들었어요. 팝아트 초기의 대표작으로 꼽혀요. 방 안에서 광고에 나올 법한 물건을 찾아보세요.'
+'해밀턴 2 전사 팝아트 회화가 콜라주|리처드 해밀턴은 1956년에 잡지 광고를 오려 붙인 콜라주를 만들었어요. 팝아트 초기의 대표작으로 꼽혀요. 방 안에서 광고에 나올 법한 물건을 찾아보세요.',
+'루오 1 탱커 야수주의 회화가 선의표현|조르주 루오는 마티스와 같은 스승에게 배웠어요. 야수파와 함께 전시했지만 자기만의 길을 걸었어요. 〈늙은 왕〉의 굵고 검은 선을 따라가 보세요. 스테인드글라스의 검은 테두리와 닮았나요?'
 ].map(line=>{
  const spaced={페기구겐하임:'페기 구겐하임',키스해링:'키스 해링',만레이:'만 레이'};
  const [info,note]=line.split('|'),[name,c,role,...tags]=info.split(' ');
@@ -94,18 +95,19 @@ const painters=[
  return {name:spaced[name]||name,c:+c,baseAtk,baseHp,role,tags,note}
 });
 // Retired artists keep their index so saved boards stay readable, but never appear again.
-const retired=new Set([painters.findIndex(p=>p.name==='로트레크')]);
+// Braque appears only as a Cubist (the teacher's choice). Rouault took the place of his early Fauvist card.
+const retired=new Set(['로트레크','브라크·초기'].map(name=>painters.findIndex(p=>p.name===name)));
 painters.forEach((p,i)=>p.retired=retired.has(i));
 const names=painters.map(p=>p.name),roles=painters.map(p=>p.role),cost=i=>painters[i].c;
 const pop={royPower:210,haringPower:280,power:[0,50,75,100],oldenburg:names.indexOf('올덴버그'),indiana:names.indexOf('인디애나'),warhol:names.indexOf('워홀'),roy:names.indexOf('리히텐슈타인'),haring:names.indexOf('키스 해링')};
-const matisse=names.indexOf('마티스');
+const matisse=names.indexOf('마티스'),rouault=names.indexOf('루오');
 const modern={
  kandinsky:names.indexOf('칸딘스키'),mondrian:names.indexOf('몬드리안'),
  braque:names.indexOf('브라크'),picasso:names.indexOf('피카소'),
  note:800,grid:600,gridPower:135,shotPower:320
 };
 function picassoGoal(stars){
- return [stars.has(modern.braque),'입체주의 브라크 2성 달성']
+ return [stars.has(modern.braque),'브라크 2성 달성']
 }
 // Van Gogh joins once his two colleagues are ready, so nobody has to find him among twelve expensive artists.
 const vanGogh={id:names.indexOf('고흐'),cezanne:names.indexOf('세잔'),gauguin:names.indexOf('고갱')};
@@ -454,7 +456,7 @@ const builds=[
 ];
 // Each spot uses the home half of the 7-column board, starting in the front row.
 // Keep the movement roster separate from the extra positions in mixed teams.
-const fauveCore=[[1,46],[2,43],[7,45],[15,matisse],[17,44]];
+const fauveCore=[[1,46],[2,rouault],[7,45],[15,matisse],[17,44]];
 // Cézanne, Gauguin, then Van Gogh: the Post-Impressionists the Fauves learned from.
 const fauveSupport=[[3,4],[8,5]];
 const fauveQuest={id:matisse,min:milestones.야수주의[1],bursts:8};
@@ -495,15 +497,15 @@ const plans={
  },
  야수주의:{
   title:'원색 폭발',defaultSize:5,
-  early:[[2,43],[7,45],[17,44]],
+  early:[[2,rouault],[7,45],[17,44]],
   middle:fauveCore,
   seven:[...fauveCore,...fauveSupport],
   spots:[...fauveCore,...fauveSupport,[19,3]],brush:matisse,shield:46,
-  core:'1코 브라크와 뒤피, 블라맹크로 시작해요. 야수주의 '+fauveQuest.min+'명 이상 출전한 전투에서 원색 폭발을 총 '+fauveQuest.bursts+'회 일으키면 마티스가 열려요.',
-  learn:'야수파는 실제 색과 달라도 강렬한 색을 선택했어요. 마티스와 드랭은 1905년 콜리우르에서 함께 작업했어요. 두 사람은 고흐의 자유로운 붓질과 고갱의 넓은 색면에서 영향을 받았어요. 마티스는 1899년에 산 세잔의 〈세 명의 목욕하는 여인들〉을 1936년 미술관에 기증할 때까지 간직했어요.',
-  sevenStep:'고갱과 세잔을 더하면 회화가가 6명이 되어 공격력이 35% 올라요. 세잔은 초기 브라크와 형태력을, 고갱은 드랭과 색면을 공유해요. 세잔을 2성으로 키우고 고갱을 출전시키면 고흐가 열려요. 고흐까지 모이면 후기인상주의도 금색이 돼요.',
+  core:'1코 루오와 뒤피, 블라맹크로 시작해요. 야수주의 '+fauveQuest.min+'명 이상 출전한 전투에서 원색 폭발을 총 '+fauveQuest.bursts+'회 일으키면 마티스가 열려요.',
+  learn:'야수파는 실제 색과 달라도 강렬한 색을 선택했어요. 마티스와 드랭은 1905년 콜리우르에서 함께 작업했어요. 두 사람은 고흐의 자유로운 붓질과 고갱의 넓은 색면에서 영향을 받았어요. 마티스는 1899년에 산 세잔의 〈세 명의 목욕하는 여인들〉을 1936년 미술관에 기증할 때까지 간직했어요. 루오의 굵고 검은 선과 뒤피의 가볍고 빠른 선을 비교해 보세요.',
+  sevenStep:'고갱과 세잔을 더하면 회화가가 6명이 되어 공격력이 35% 올라요. 고갱은 드랭과 색면을 공유해요. 세잔을 2성으로 키우고 고갱을 출전시키면 고흐가 열려요. 고흐까지 모이면 후기인상주의도 금색이 돼요.',
   steps:[
-   '1코 브라크를 앞줄에 세우고 뒤피를 뒤에 둬요. 블라맹크를 더하면 원색 폭발 피해가 20%로 올라요.',
+   '1코 루오를 앞줄에 세우고 뒤피를 뒤에 둬요. 두 사람은 선의표현을 함께 받아 치명타 확률이 12% 올라요. 블라맹크를 더하면 원색 폭발 피해가 20%로 올라요.',
    '드랭은 5레벨부터, 해금한 마티스는 7레벨부터 만나요. 다섯 명을 모으면 원색 폭발로 적 최대 체력의 22%만큼 피해를 줘요. 드랭과 블라맹크로 같은 적을 노려요.',
    '야수파에 영감을 준 고흐·고갱·세잔이 지원해요. 세 명이 모두 모이면 후기인상주의도 금색이라 메인 사조 두 개가 최고 단계예요. 세잔은 앞줄을 지키고 고흐는 뒤에서 광역 기술을 써요.'
   ],
@@ -549,7 +551,7 @@ plans.팝아트={
  counter:'상대가 흩어져 있으면 인쇄할 대상이 줄어요. 팝아트를 상대할 때는 주력 공격수를 전열에서 세 칸 이상 떨어뜨리세요.'
 };
 for(const [name,plan] of Object.entries(plans))builds.push([name,plan.spots.map(([,id])=>id),plan.core]);
-return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
+return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,rouault,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
 })();
 
 // Counts in the workshop are loose copies. A worn copy lives only on its artist.

@@ -1,16 +1,20 @@
 // Rule regression check. Run after `node mito-server/prepare.mjs`; the last line must be OK.
 import assert from 'node:assert';
 import {Atelier as A,Combat as C,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
-const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크');
-assert.equal(P.length,77);assert.equal(L,40);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
+const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크'),gone=[L,N.indexOf('브라크·초기')];
+assert.equal(P.length,78);assert.deepEqual(gone,[40,43]);assert.deepEqual(P.flatMap((p,i)=>p.retired?[i]:[]),gone);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
 const live=P.filter(p=>!p.retired);assert(live.every(p=>sub(p).length<=2));
 assert.deepEqual(P[N.indexOf('마네')].tags.slice(0,2),['인상주의','사실주의']);
+// One Braque, a Cubist. Rouault fills his old place among the Fauves: same tier, role and strength.
+assert.deepEqual(live.filter(p=>p.name.includes('브라크')).map(p=>p.name+p.tags[0]),['브라크입체주의']);
+assert.deepEqual(A.members('야수주의').map(i=>N[i]),['뒤피','블라맹크','드랭','마티스','루오']);
+assert.deepEqual(P[77].tags,['야수주의','회화가','선의표현']);for(const k of ['c','role','baseHp','baseAtk'])assert.equal(P[77][k],P[43][k],'루오 '+k);
 const c={};live.forEach(p=>p.tags.forEach(t=>c[t]=(c[t]||0)+1));
 for(const t in c){assert(A.effects[t],t);const top=A.thresholds(t).at(-1);assert(t==='바로크'?c[t]*3>=top:c[t]>=top||t==='신인상주의',t+c[t]+'/'+top)}
 const tool=poolTools(P,A.unit,[7,14,20],()=>9);
-for(let i=0;i<5000;i++)assert.notEqual(tool.starter(),40);
-const left=tool.availableStock([{life:100,units:[{id:40,star:1},{id:0,star:2}]}]);assert.equal(left[40],0);assert.equal(left[0],45);assert.equal(left[2],48);
-for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40));
+for(let i=0;i<5000;i++)assert(!gone.includes(tool.starter()));
+const left=tool.availableStock([{life:100,units:[{id:40,star:1},{id:0,star:2}]}]);assert(gone.every(i=>left[i]===0));assert.equal(left[0],45);assert.equal(left[2],48);
+for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>gone.includes(o.id)));
 // Shop odds depend on the player's level alone. Every movement in a tier has the same chance, however few copies are left.
 {const {odds,drawArtist,shares}=tool,five=P.flatMap((p,i)=>p.c===5?[i]:[]);
  assert(odds.length===10&&odds.every(r=>r.length===5&&r.reduce((a,b)=>a+b,0)===100));assert.deepEqual(odds.map(r=>r[4]),[0,0,0,0,0,0,1,3,8,16]);
@@ -27,7 +31,7 @@ for(let i=0;i<2000;i++)assert(!Dream.exhibition(6,left).offers.some(o=>o.id===40
 const G=(ids,st=2)=>{const w=Array(37).fill(null);ids.forEach((id,j)=>w[j]={id,star:st,gear:-1});return w};
 assert.equal(A.workshopGoal(G([8,9,7,10]))[0],true);assert.equal(A.workshopGoal(G([8,9,7]))[0],false);
 // Every movement: the steps, and what gold is worth. One card copy more or less would also be refused by the server.
-assert.deepEqual(P.slice(63).map(p=>p.name+p.c),['우동5','컨스터블5','팔코네4','할스3','페르메이르1','고야1','에이킨스1','아르프1','만 레이2','피카비아2','하우스만4','하트필드5','샤갈2','해밀턴2']);
+assert.deepEqual(P.slice(63).map(p=>p.name+p.c),['우동5','컨스터블5','팔코네4','할스3','페르메이르1','고야1','에이킨스1','아르프1','만 레이2','피카비아2','하우스만4','하트필드5','샤갈2','해밀턴2','루오1']);
 assert.deepEqual(['세잔','고갱','고흐','칸딘스키','몬드리안'].map(n=>P[N.indexOf(n)].c),[3,4,5,5,5]);
 assert.deepEqual([0,11,14,42,29].map(id=>left[id]+(id===0?3:0)),[48,30,21,10,10]);
 for(const [t,steps,values,gold] of [['르네상스',[1,3,5,7,9],[5,7,10,15,25],38],['바로크',[1,4,10,13,18],[10,17,24,32,45],32],['로코코',[1,2,3,4],[2,3,5,8],24],['신고전주의',[2,3,5],[12,15,19],26],['낭만주의',[2,3,5],[25,42,55],40],['사실주의',[1,3,5],[20,40,60],40],['인상주의',[2,4,6],null,38],['후기인상주의',[2,3],[15,20],38],['야수주의',[2,3,5],[10,20,22],38],['초현실주의',[1,3,5],[50,150,220],38],['팝아트',[2,3,5],[1,2,3],40],['다다이즘',[2,4,6],[30,55,90],40]]){
@@ -53,9 +57,9 @@ assert.deepEqual([50,48,49].map(id=>P[id].name+A.picassoGoal(new Set([id]))[0]),
 // handoff regression: 사실주의 1 / 3 / 5, 인상 1
 for(const [n,g,b,pi] of [[1,'활성',0,20],[3,'은',null,40],[4,'금',45,60]]){const u=[39,37,38,29].slice(0,n).map(id=>({id,star:1,gear:-1}));console.log('사실',n,A.synergyGrade('사실주의',u),A.mainRate('사실주의',u),A.value('사실주의',n));}
 console.log('인상1',JSON.stringify(A.synergyGrade('인상주의',[{id:0,star:1}])));
-// saved board containing the retired artist still fights
-M.duel({units:G([40,39,37]),gifts:[],paint:0,level:3},{units:G([8,9]),gifts:[],paint:0,level:3},M.rng(1));
-for(const [n,ids] of A.builds){assert(!ids.includes(40));const g=ids.map(id=>({id,star:1,gear:-1}));console.log(n,[...new Set(g.flatMap(u=>sub(P[u.id])))].filter(t=>A.value(t,A.count(g,t))).map(t=>t+A.count(g,t)).join(' '))}
+// saved board containing the retired artists still fights
+M.duel({units:G([40,43,39,37]),gifts:[],paint:0,level:3},{units:G([8,9]),gifts:[],paint:0,level:3},M.rng(1));
+for(const [n,ids] of A.builds){assert(!ids.some(i=>gone.includes(i)));const g=ids.map(id=>({id,star:1,gear:-1}));console.log(n,[...new Set(g.flatMap(u=>sub(P[u.id])))].filter(t=>A.value(t,A.count(g,t))).map(t=>t+A.count(g,t)).join(' '))}
 assert.deepEqual([2,3,5].map(n=>A.value('야수주의',n)),[10,20,22]);
 assert.deepEqual([1,3,5,7,9].map(n=>A.value('르네상스',n)),[5,7,10,15,25]);
 for(const b of A.builds)if(!A.plans[b[0]])assert(b[3]?.learn&&b[3]?.look,b[0]+' 미술사 이야기');
@@ -166,7 +170,7 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
 {const K=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/skills.js',import.meta.url),'utf8')+';Skills',{Atelier:A,Combat:C}),c=C.craft,n=x=>String(x).replace(/^0/,''),pc=x=>Math.round(100*x)+'%',a=x=>'{A'+n(x)+'}',h=x=>'{H'+n(x)+'}';
  P.forEach((p,i)=>{if(p.retired)return;const k=K.cards[i];assert(k?.length===5&&k[0]&&k[2]&&k[3],p.name+' 스킬');assert(k[4].length===5&&new Set(k[4]).size===5&&k[4].every(id=>id>=8&&Studio.all[id]?.name),p.name+' 추천 아이템');
   for(const s of [undefined,1,2,3])assert(!/undefined|NaN|[{}]/.test(K.card(i,s)),p.name)});
- assert.equal(Object.keys(K.cards).length,live.length);
+ assert.equal(Object.keys(K.cards).filter(id=>!P[id].retired).length,live.length);
  // A random amount is shown as one range for each star.
  assert.equal(K.card(70,1).match(/<b class="byHealth range">(.*?)<\/b>/)[1].replace(/<\/?em>/g,''),'<u>24~72</u>/<s>48~144</s>/<s>56~169</s>','아르프 범위');
  // Easy to read: one effect per line, words first and short, the amount last, at most one group of three numbers.
@@ -176,7 +180,7 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
  }
  const says={0:[a(c.monet)],1:[a(c.renoir)],3:[a(C.gogh.power),a(c.gogh.star),c.gogh.stars+'명'],4:[pc(c.cezanne.grow),pc(c.cezanne.most)],5:[a(c.gauguin.power),pc(c.gauguin.drink)],7:[a(c.raphael)],10:[a(c.botticelli.heal)],11:[a(c.titian.layer),c.titian.most+'번'],12:[a(c.durer.pierce)],14:[a(c.ingres.line)],17:[pc(c.david.shield)],
   22:[pc(C.patron.shield),pc(C.patron.below)],25:[pc(A.tankSkills[25].bonus.mentor)],30:['+'+c.guggenheim.mana],31:[h(c.canova.heal)],32:[a(c.kauffman.heal),c.kauffman.children+'명'],33:['−'+pc(c.friedrich.calm)],34:[a(1.6+c.gericault.rage)],35:['+'+pc(c.delacroix.speed)],36:[a(c.turner)],37:[a(c.millet.now),a(c.millet.later)],38:[a(c.daumier)],39:[h(c.courbet.hit),pc(c.courbet.crack)],
-  41:['+'+pc(c.signac.speed),Math.round(c.signac.most/c.signac.speed)+'번'],43:['+'+pc(c.braqueYoung.speed)],44:[a(c.dufy)],45:[a(c.vlaminck.power),a(c.vlaminck.drip)],47:['+'+pc(c.matisse.speed),c.matisse.allies+'명'],48:[a(c.kandinsky.dot),a(c.kandinsky.line),a(c.kandinsky.plane)],50:[pc(c.braque.limit)],51:[a(A.modern.shotPower/100)],52:[a(Math.round(100*c.duchamp.reduce((s,x)=>s+x))/100)],54:[a(c.miro.star)],56:[a(c.magritte.power),'여섯 번'],
+  41:['+'+pc(c.signac.speed),Math.round(c.signac.most/c.signac.speed)+'번'],77:['+'+pc(c.rouault.speed)],44:[a(c.dufy)],45:[a(c.vlaminck.power),a(c.vlaminck.drip)],47:['+'+pc(c.matisse.speed),c.matisse.allies+'명'],48:[a(c.kandinsky.dot),a(c.kandinsky.line),a(c.kandinsky.plane)],50:[pc(c.braque.limit)],51:[a(A.modern.shotPower/100)],52:[a(Math.round(100*c.duchamp.reduce((s,x)=>s+x))/100)],54:[a(c.miro.star)],56:[a(c.magritte.power),'여섯 번'],
   57:[c.dali.stun[0]/1000+'초(3성 '+c.dali.stun[2]/1000+'초)'],58:[c.oldenburg.stun/1000+'초'],59:[a(c.indiana.heal),a(c.indiana.all)],60:[a(c.warhol.again)],61:[a(A.pop.royPower/100),a(c.lichtenstein.around)],62:[a(A.pop.haringPower/100),a(c.haring.around)],63:['−'+pc(C.houdon.weaken)],64:[pc(C.constable.shield)],65:['−'+C.falconet.mana],66:['+'+pc(C.hals.haste)],67:[a(c.vermeer.beside)],
   68:['−'+pc(c.goya.weaken)],69:['+'+pc(c.eakins.speed),Math.round(c.eakins.most/c.eakins.speed)+'번'],70:[h(c.arp.low),h(c.arp.high)],71:['+'+pc(c.manRay.expose)],72:['~'+c.picabia.mana],73:['−'+C.hausmann.mana],74:[a(C.heartfield.power)],76:[pc(c.hamilton.paste)],28:[pc(C.cassatt.shield)]};
  for(const [id,words] of Object.entries(says))for(const w of words)assert(K.cards[id].slice(1,3).join().includes(w),P[id].name+' '+w);

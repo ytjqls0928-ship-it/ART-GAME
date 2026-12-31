@@ -508,7 +508,7 @@ function combatPlan(t,tab=0,size=plans[t].defaultSize||8){
  if(tab===0){
   const idSet=new Set(spots.map(([,i])=>i));
   const brush=idSet.has(plan.brush)?plan.brush:t==='팝아트'?Atelier.pop.warhol:t==='초현실주의'?(idSet.has(19)?19:53):t==='인상주의'?0:t==='후기인상주의'?5:45;
-  const shield=idSet.has(plan.shield)?plan.shield:43;
+  const shield=idSet.has(plan.shield)?plan.shield:Atelier.rouault;
   const tip=spots===plan.seven?plan.sevenStep:plan.steps[[plan.early,plan.middle,plan.spots].indexOf(spots)];
   body=levels+'<div>'+summary+'</div>'+diagram(spots,g,t)+'<div class="loadout"><b>나이프　'+names[brush]+'</b><b>붓　'+names[shield]+'</b></div><p>'+tip+'</p>'
  }else if(tab===1){
