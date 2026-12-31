@@ -83,8 +83,8 @@ const Combat=(()=>{
   const size=Math.max(...rosters.map(g=>g.length));
   let time=0,reverse=false;
   for(const u of units){
-   const [range,step,speed,cap]=roles[u.role];
-   Object.assign(u,{range,step,period:1000/speed,cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
+   const [range,step,speed,full]=roles[u.role],cap=full&&u.castAt||full;
+   Object.assign(u,{range,step,period:1000/(speed*(u.speedRate||1)),cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
     lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,weakRate:0,briskUntil:0,exposedUntil:0,calmUntil:0,stunUntil:0,facetUntil:0,paceUntil:0,paceRate:0,tempo:0,casts:0,drips:[],evaded:false,double:false})
    u.equip??={};
    if(u.equip.cathedral)u.shield+=Math.round(u.max*u.equip.cathedral);
@@ -143,15 +143,20 @@ const Combat=(()=>{
    damage(a,target,amount);
    hooks.portal?.(a,target)
   }
+  // Attack speed gained so far, from items, synergies and skills.
+  const haste=a=>a.tempo+.04*(a.strokes||0)+(a.equip.speed||0)+(a.equip.dance ? .04*Math.min(10,Math.floor(time/1000)):0);
+  // Skill power: items, then the artist's way of fighting (`ways` in artists.js). For quick hands the attack speed counts too.
   function skillBoost(a){
-   return 1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1*a.equip.mona:0)
+   return (1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1*a.equip.mona:0))*(a.skillRate||1)*(a.quick?1+a.quick*haste(a):1)
   }
+  // What a skill multiplies: the attack, or the artist's own strength when attack items do not count.
+  const might=a=>a.power??a.atk;
   function skillPower(a){return basePower(a)*skillBoost(a)}
   function basePower(a){
    if(a.role==='탱커')return a.max*.25;
-   if(a.role==='수호요정')return a.atk*(a.id===1?craft.renoir:1.8);
-   if(a.role==='마법사')return a.atk*(a.id===gogh.id?gogh.power:a.id===0?craft.monet:1.35);
-   return a.atk*(a.shotPower||(a.id===heartfield.id?heartfield.power:a.role==='전사'?1.6:1.8))
+   if(a.role==='수호요정')return might(a)*(a.id===1?craft.renoir:1.8);
+   if(a.role==='마법사')return might(a)*(a.id===gogh.id?gogh.power:a.id===0?craft.monet:1.35);
+   return might(a)*(a.shotPower||(a.id===heartfield.id?heartfield.power:a.role==='전사'?1.6:1.8))
   }
   // A print is a single effect. Never recast the skill or copy its area.
   function imprint(a,original,friends,foes){
@@ -174,7 +179,7 @@ const Combat=(()=>{
    }
   }
   // Building blocks for the personal skills below.
-  const force=(a,m)=>a.atk*m*skillBoost(a);
+  const force=(a,m)=>might(a)*m*skillBoost(a);
   const quiet=(a,t,n)=>{const m=t.mana;damage(a,t,n);t.mana=m}; // Repeated hits give mana only once.
   const guard=(t,n)=>{t.shield=Math.max(t.shield,n)};
   const wall=(a,k=1)=>guard(a,a.max*.25*k*skillBoost(a));
@@ -337,7 +342,7 @@ const Combat=(()=>{
    }else if(a.gridPower){
     // Use the logical 7 × 8 board even though odd rows are offset on screen.
     const targets=foes.filter(t=>row(t.pos)===row(b.pos)||t.pos%7===b.pos%7);
-    for(const t of targets)damage(a,t,a.atk*a.gridPower*skillBoost(a));
+    for(const t of targets)damage(a,t,force(a,a.gridPower));
     hooks.grid?.(a,b,targets)
    }else if(a.role==='마법사'){
     for(const t of foes)if(distance(t.pos,b.pos)<=1){
@@ -447,8 +452,8 @@ const Combat=(()=>{
       portal(a,b);
       if(a.flow)a.strokes=Math.min(5,(a.strokes||0)+1)
      }
-     a.mana=Math.min(a.cap,a.mana+10+(a.equip.clock?5:0)+(a.role==='마법사'||a.role==='수호요정'?a.equip.muse||0:0));
-     a.ready=time+a.period/(1+a.tempo+.04*(a.strokes||0)+(a.equip.speed||0)+(a.equip.dance ? .04*Math.min(10,Math.floor(time/1000)):0));
+     a.mana=Math.min(a.cap,a.mana+10+(a.equip.clock?5:0)+(a.pure?a.equip.muse||0:0));
+     a.ready=time+a.period/(1+haste(a));
      if(!missed)hooks.effect(a,b)
     }
    }

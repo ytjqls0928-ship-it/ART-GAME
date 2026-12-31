@@ -101,6 +101,27 @@ painters.forEach((p,i)=>p.retired=retired.has(i));
 const names=painters.map(p=>p.name),roles=painters.map(p=>p.role),cost=i=>painters[i].c;
 const pop={royPower:210,haringPower:280,power:[0,50,75,100],oldenburg:names.indexOf('올덴버그'),indiana:names.indexOf('인디애나'),warhol:names.indexOf('워홀'),roy:names.indexOf('리히텐슈타인'),haring:names.indexOf('키스 해링')};
 const matisse=names.indexOf('마티스'),rouault=names.indexOf('루오');
+// Five ways of fighting. Attack, speed and skill are set together, so that a fitting item makes the skill work.
+// atk, speed and skill are factors, cap is the mana one skill takes, mana a head start.
+// pure: the skill keeps the artist's own strength, whatever the attack and the attack items are.
+// quick: the skill grows with the attack speed, this many times as fast. fits: these stats of an item count `fit` times.
+const fit=1.3,ways={
+ '한 방':{atk:1.1,speed:.75,skill:1.75,cap:40,fits:['atk','crit'],tip:'느리지만 한 번이 아주 세요.',
+  who:'모리조 와토 다비드 벨라스케스 제리코 도미에 해밀턴 뒤러 앵그르 고갱 루벤스 마네 우동 하트필드'},
+ '연타':{atk:.8,speed:1.2,skill:.95,quick:2,cap:30,fits:['speed'],tip:'빠르게 여러 번 때리고 스킬을 자주 써요. 공격 속도가 오르면 스킬도 세져요.',
+  who:'마송 에이킨스 드가 들라크루아 뒤샹 할스 쇠라'},
+ '기술':{atk:.8,speed:1,skill:1.45,pure:true,fits:['spell','mana'],tip:'기본 공격은 약하고 스킬이 세요. 공격력 아이템은 스킬에 도움이 되지 않아요.',role:'마법사',
+  who:'블라맹크 피카비아 키스해링 티치아노 마그리트 리히텐슈타인 피카소'},
+ '회복':{atk:.75,speed:1,skill:1.2,pure:true,fits:['spell','mana'],tip:'스킬로 아군을 돌봐요. 기술 위력이 오르면 더 많이 회복해요.',role:'수호요정'},
+ '버팀':{atk:.9,speed:1,skill:.95,mana:10,fits:['hp','armor','magic'],tip:'앞에서 오래 버티고 보호막을 일찍 써요. 체력이 오르면 보호막도 두꺼워져요.',role:'탱커'}
+};
+const wayNames=painters.map(p=>Object.keys(ways).find(k=>ways[k].who?.split(' ').includes(p.name.replace(' ','')))||
+ Object.keys(ways).find(k=>ways[k].role===p.role)||'한 방');
+const wayOf=id=>ways[wayNames[id]];
+// The skills of a whole movement a little stronger or weaker, so that the movements stay even. Boucher keeps his own strength.
+const skillRates={르네상스:1.16,낭만주의:1.1,로코코:1.06,다다이즘:1.04,후기인상주의:1.03,신인상주의:1.03,인상주의:.94,팝아트:.92,신고전주의:.9};
+const skillRate=id=>wayOf(id).skill*(painters[id].name==='부셰'?1:skillRates[painters[id].tags[0]]??1);
+const manaCost=id=>wayOf(id).cap||Combat.roles[roles[id]][3];
 const modern={
  kandinsky:names.indexOf('칸딘스키'),mondrian:names.indexOf('몬드리안'),
  braque:names.indexOf('브라크'),picasso:names.indexOf('피카소'),
@@ -405,28 +426,31 @@ function stats(u,g,owner,slot,amount=owner.paint){
  const shared=trio.includes(u.id)?alliance.attack-bonus('후기인상주의'):
   alliance.ready&&u.seal&&alliance.marked.has(u.id)?alliance.attack:0;
  const {excess,overlap}=defense(u.id,g);
- const equip=Studio.bonuses(u);
+ const equip=Studio.bonuses(u),way=wayOf(u.id);
+ for(const k of way.fits)equip[k]*=fit;
  equip.speed+=muse.speed/100;
  const factor=1+mainBonus(u.id,g)/100;
  const scale=u.star===3?threeStarScale[p.c]:u.star;
  const baseAtk=Math.round(p.baseAtk+(scale-1)*(u.id===6?workshop.growth:p.baseAtk));
  const vigor=p.tags.includes('사실주의')&&count(g,'사실주의')>=realism.full?1+realism.life/100:1;
+ const strength=1+sum('공격력')+shared/100+muse.atk/100;
  const max=Math.round(vigor*factor*(p.baseHp*scale+equip.hp+(u.gear===1?50:u.gear===2?25:0))*(1+sum('체력')+buff('르네상스')+muse.hp/100-excess/100));
  return {
   star:u.star,pinnacle:p.c===5&&u.star===3,prints,printRatio:pop.power[prints]/100,
   dream:buff('초현실주의'),flow:u.id===surreal.masson,markDream:u.id===surreal.magritte,
   phantom:owner.technique==='auto'&&p.tags.includes('초현실주의')&&count(g,'초현실주의')>=3,
-  equip,max,hp:max,atk:factor*(baseAtk+equip.atk+(u.gear===0?10:u.gear===2?5:0))*(1+sum('공격력')+shared/100+muse.atk/100),
+  equip,max,hp:max,atk:factor*(Math.round(baseAtk*way.atk)+equip.atk+(u.gear===0?10:u.gear===2?5:0))*strength,
+  power:way.pure?factor*baseAtk*strength:undefined,skillRate:skillRate(u.id),quick:way.quick||0,speedRate:way.speed,castAt:way.cap,pure:!!way.pure,
   first:sum('첫 공격 피해')+(equip.opening||0),crit:Math.min(1,equip.crit+sum('치명타 확률')+rococo(g,amount,p.tags[0]==='로코코')/100),
   extra:extraChance(u.id,g),
-  echoPower:impression?factor*p.baseAtk*scale*impressionRules.power/100:undefined,
+  echoPower:impression?factor*p.baseAtk*way.atk*scale*impressionRules.power/100:undefined,
   tank,res:sum('피해 감소')-overlap/100+(paired ? .06 : 0)+(buff('낭만주의')&&count(g,'낭만주의')>=romantic.full ? romantic.guard/100 : 0)+(tank?.res||0),
   dada:buff('다다이즘')?dadaCards(g):undefined,passion:buff('낭만주의'),pierce,third:u.id===42 ? .4 : pierce>=.6 ? .5 : pierce>=.4 ? .3 : 0,
   execute:buff('해부학'),heal:buff('르네상스')?recovery(g):0,
   fracture:buff('입체주의'),
   gridPower:u.id===modern.mondrian?modern.gridPower/100:0,
   shotPower:u.id===modern.picasso?modern.shotPower/100:u.id===pop.roy?pop.royPower/100:u.id===pop.haring?pop.haringPower/100:0,
-  startMana:equip.mana+muse.mana+bonus('점묘법')+bonus('추상')+(u.id===matisse?15:u.id===Combat.patron.id?Combat.patron.mana:u.id===28||u.id===pop.haring?20:u.id===pop.warhol?10:0),fauve:buff('야수주의'),impression
+  startMana:(way.mana||0)+Math.round(equip.mana)+muse.mana+bonus('점묘법')+bonus('추상')+(u.id===matisse?15:u.id===Combat.patron.id?Combat.patron.mana:u.id===28||u.id===pop.haring?20:u.id===pop.warhol?10:0),fauve:buff('야수주의'),impression
  }
 }
 
@@ -551,7 +575,7 @@ plans.팝아트={
  counter:'상대가 흩어져 있으면 인쇄할 대상이 줄어요. 팝아트를 상대할 때는 주력 공격수를 전열에서 세 칸 이상 떨어뜨리세요.'
 };
 for(const [name,plan] of Object.entries(plans))builds.push([name,plan.spots.map(([,id])=>id),plan.core]);
-return {synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,rouault,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
+return {fit,ways,wayNames,wayOf,manaCost,synergyGrade,gradeRate,mainRate,mainBonus,mainRates,pop,surreal,modern,picassoGoal,vanGogh,vanGoghGoal,dada,dadaCards,realism,romantic,goldRates,tallyDamage,rewardProgress,settleArt,impressionRules,extraChance,fauveQuest,rouault,workshopGoal,defense,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,tankSkills,tankBonus,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}
 })();
 
 // Counts in the workshop are loose copies. A worn copy lives only on its artist.
@@ -571,29 +595,29 @@ const Studio=(()=>{
   ['🌌','별이 빛나는 갑옷',[2,5],'반 고흐','별이 빛나는 밤','물리 피해 감소 12% · 시작 마나 +20. 체력 40% 이하에서 한 번, 최대 체력 20%의 보호막.',{armor:.12,mana:20,stars:1}],
   ['🌻','해바라기의 심장',[1,1],'반 고흐','해바라기','최대 체력 +100.',{hp:100}],
   ['🪷','수련의 망토',[3,3],'모네','수련','마법 피해 감소 25%. 2초마다 최대 체력의 3% 회복.',{magic:.25,lily:1}],
-  ['🪄','모나리자의 지팡이',[4,5],'다빈치','모나리자','시작 마나 +12 · 기술 위력 +25%. 5초마다 위력 +15%p, 최대 5회. 마법사와 수호요정은 기본 공격마다 마나 +4.',{mana:12,spell:.25,mona:1.5,muse:4}],
-  ['📕','붉은 방의 마법서',[4,4],'마티스','붉은 방','기술 위력 +50%. 회복과 보호막에도 적용. 마법사와 수호요정은 기본 공격마다 마나 +4.',{spell:.5,muse:4}],
+  ['🪄','모나리자의 지팡이',[4,5],'다빈치','모나리자','시작 마나 +12 · 기술 위력 +25%. 5초마다 위력 +15%p, 최대 5회. 기술형과 회복형은 기본 공격마다 마나 +4.',{mana:12,spell:.25,mona:1.5,muse:4}],
+  ['📕','붉은 방의 마법서',[4,4],'마티스','붉은 방','기술 위력 +50%. 회복과 보호막에도 적용. 기술형과 회복형은 기본 공격마다 마나 +4.',{spell:.5,muse:4}],
   ['🕰️','기억의 지속을 새긴 검',[5,0],'달리','기억의 지속','공격력 +10 · 시작 마나 +10. 기본 공격마다 마나 +5.',{atk:10,mana:10,clock:1}],
-  ['🧤','아담의 창조를 담은 장갑',[4,7],'미켈란젤로','아담의 창조','기술 위력 +25% · 치명타 확률 +20%p. 공격 기술도 치명타로 1.5배 피해. 마법사와 수호요정은 기본 공격마다 마나 +3.',{spell:.25,crit:.20,adam:1,muse:3}],
+  ['🧤','아담의 창조를 담은 장갑',[4,7],'미켈란젤로','아담의 창조','기술 위력 +25% · 치명타 확률 +20%p. 공격 기술도 치명타로 1.5배 피해. 기술형과 회복형은 기본 공격마다 마나 +3.',{spell:.25,crit:.20,adam:1,muse:3}],
   ['⚔️','다비드의 거인 학살검',[0,6],'미켈란젤로','다비드','공격력 +7 · 공격 속도 +12%. 탱커에게 피해 +20%.',{atk:7,speed:.12,giant:1}],
   ['🗡️','자유의 여신의 검',[0,7],'들라크루아','민중을 이끄는 자유의 여신','공격력 +10 · 치명타 확률 +20%p. 치명타 피해 배율 +0.3.',{atk:10,crit:.20,liberty:1}],
-  ['💃','춤의 격노검',[6,4],'마티스','춤','기술 위력 +20% · 공격 속도 +12%. 매초 공격 속도 +4%p, 최대 10회. 마법사와 수호요정은 기본 공격마다 마나 +2.',{spell:.2,speed:.12,dance:1,muse:2}],
+  ['💃','춤의 격노검',[6,4],'마티스','춤','기술 위력 +20% · 공격 속도 +12%. 매초 공격 속도 +4%p, 최대 10회. 기술형과 회복형은 기본 공격마다 마나 +2.',{spell:.2,speed:.12,dance:1,muse:2}],
   ['😱','절규의 흡혈검',[0,3],'뭉크','절규','공격력 +10 · 마법 피해 감소 15%. 가한 피해의 12% 회복. 체력 40% 이하에서 한 번, 최대 체력 15%의 보호막.',{atk:10,magic:.15,scream:1}],
   ['⚜️','호라티우스의 맹세검',[0,0],'다비드','호라티우스 형제의 맹세','공격력 +17.',{atk:17}],
   ['🌾','이삭 줍는 자의 낫',[0,1],'밀레','이삭 줍는 여인들','공격력 +9 · 최대 체력 +55.',{atk:9,hp:55}],
   ['🛡️','야경의 방패',[0,2],'렘브란트','야경','공격력 +10 · 물리 피해 감소 14%.',{atk:10,armor:.14}],
-  ['🐂','게르니카의 황소 뿔',[0,4],'피카소','게르니카','공격력 +9 · 기술 위력 +25%. 마법사와 수호요정은 기본 공격마다 마나 +2.',{atk:9,spell:.25,muse:2}],
+  ['🐂','게르니카의 황소 뿔',[0,4],'피카소','게르니카','공격력 +9 · 기술 위력 +25%. 기술형과 회복형은 기본 공격마다 마나 +2.',{atk:9,spell:.25,muse:2}],
   ['☂️','햇살을 가리는 양산',[1,3],'모네','양산을 쓴 여인','최대 체력 +60 · 마법 피해 감소 18%.',{hp:60,magic:.18}],
-  ['🌺','꽃무늬 블라우스',[1,4],'마티스','루마니아풍 블라우스','최대 체력 +55 · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{hp:55,spell:.3,muse:3}],
+  ['🌺','꽃무늬 블라우스',[1,4],'마티스','루마니아풍 블라우스','최대 체력 +55 · 기술 위력 +30%. 기술형과 회복형은 기본 공격마다 마나 +3.',{hp:55,spell:.3,muse:3}],
   ['🌅','해돋이의 물결',[1,5],'모네','인상, 해돋이','최대 체력 +50 · 시작 마나 +15. 기술 사용 후 자기 최대 체력의 6% 회복.',{hp:50,mana:15,sunrise:.06}],
   ['🚲','자전거 바퀴의 가속기',[1,6],'뒤샹','자전거 바퀴','최대 체력 +55 · 공격 속도 +20%.',{hp:55,speed:.2}],
   ['🍎','세잔의 과일 바구니',[1,7],'세잔','사과와 오렌지','최대 체력 +55 · 치명타 확률 +22%p.',{hp:55,crit:.22}],
   ['🏰','루앙 대성당의 성벽',[2,2],'모네','루앙 대성당','물리 피해 감소 25%. 전투 시작 시 최대 체력 12%의 보호막.',{armor:.25,cathedral:.12}],
   ['🧱','삼원색의 방벽',[2,3],'몬드리안','빨강, 파랑, 노랑의 구성','물리 피해 감소 15% · 마법 피해 감소 18%.',{armor:.15,magic:.18}],
-  ['🪞','시녀들의 거울',[2,4],'벨라스케스','시녀들','물리 피해 감소 14% · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{armor:.14,spell:.3,muse:3}],
+  ['🪞','시녀들의 거울',[2,4],'벨라스케스','시녀들','물리 피해 감소 14% · 기술 위력 +30%. 기술형과 회복형은 기본 공격마다 마나 +3.',{armor:.14,spell:.3,muse:3}],
   ['🩰','발레 수업의 토슈즈',[2,6],'드가','발레 수업','물리 피해 감소 14% · 공격 속도 +20%.',{armor:.14,speed:.2}],
   ['🦁','사자 사냥의 투구',[2,7],'들라크루아','사자 사냥','물리 피해 감소 14% · 치명타 확률 +22%p.',{armor:.14,crit:.22}],
-  ['🏮','밤의 카페 등불',[3,4],'반 고흐','밤의 카페 테라스','마법 피해 감소 18% · 기술 위력 +30%. 마법사와 수호요정은 기본 공격마다 마나 +3.',{magic:.18,spell:.3,muse:3}],
+  ['🏮','밤의 카페 등불',[3,4],'반 고흐','밤의 카페 테라스','마법 피해 감소 18% · 기술 위력 +30%. 기술형과 회복형은 기본 공격마다 마나 +3.',{magic:.18,spell:.3,muse:3}],
   ['🌂','비를 막는 우산',[3,5],'르누아르','우산','마법 피해 감소 18% · 시작 마나 +20.',{magic:.18,mana:20}],
   ['🚂','증기 기관의 망토',[3,6],'터너','비, 증기, 속도','마법 피해 감소 18% · 공격 속도 +20%.',{magic:.18,speed:.2}],
   ['🎩','사과 뒤의 중절모',[3,7],'마그리트','인간의 아들','마법 피해 감소 18% · 치명타 확률 +22%p.',{magic:.18,crit:.22}],

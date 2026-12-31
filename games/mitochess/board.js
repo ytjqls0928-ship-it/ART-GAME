@@ -448,10 +448,12 @@ function cards(ids,formation,showRoles=false,showMovement=false){
   return '<button data-info="'+i+'"'+attrs+'>'+art(i)+(locked?'🔒':'')+names[i]+(caption?'<small>'+caption+'</small>':'')+'</button>'
  }).join('')+'</div>'
 }
+const perSecond=n=>n.toFixed(2).replace(/0$/,'');
 function signatureInfo(i){
- const [range,,speed]=Combat.roles[roles[i]],p=painters[i];
+ const [range,,speed]=Combat.roles[roles[i]],s=Skills.base(i,1),way=Skills.way(i);
  return Skills.card(i)+Skills.key(i)+
-  '<p>1성 체력 '+p.baseHp+' · 공격력 '+p.baseAtk+' · 사거리 '+range+'칸 · 초당 '+speed+'회</p>'+
+  '<p class="fightWay"><b>'+way.name+'</b>'+way.tip+' 아이템의 <strong>'+way.fits+'</strong> 효과가 '+Atelier.fit+'배예요.</p>'+
+  '<p>1성 체력 '+s.max+' · 공격력 '+Math.round(s.atk)+' · 사거리 '+range+'칸 · 초당 '+perSecond(speed*s.speedRate)+'회</p>'+
   '<h4>추천 아이템</h4><ul class="skillItems">'+Skills.items(i).map(k=>'<li>'+iconOf(k)+'<span><b>'+Studio.all[k].name+'</b>'+Studio.all[k].effect+'</span></li>').join('')+'</ul>'
 }
 // The live synergy panel and sample formations share the combat thresholds.
@@ -1600,7 +1602,7 @@ function wornLine(u){
 }
 // Health, mana and items above a piece on the board, never on the bench. One health cell is 100 points, one mana cell is 10.
 function vitals(u,s,gain=''){
- const cap=u.monster?0:Combat.roles[roles[u.id]][3];
+ const cap=u.monster?0:Atelier.manaCost(u.id);
  return '<span class="vitals'+(u.monster?' beast':figures.has(u.id)?'':' low')+(s.max>1000?' many':'')+'" style="--cells:'+s.max/100+';--sips:'+cap/10+'">'+gain+'<span class="hp"><span></span><i></i></span>'+
   (cap?'<span class="mana"><span style="width:'+Math.min(100,100*(s.startMana||0)/cap)+'%"></span></span>':'')+wornLine(u)+'</span>'
 }
@@ -2559,16 +2561,16 @@ function hideUnlocked(){
 }
 book.addEventListener('close',()=>setTimeout(unveil,120));
 function peekRecommendations(id){
- const ids=Skills.items(id);
+ const ids=Skills.items(id),way=Skills.way(id);
  if(!ids.length)return '';
- return '<div class="peekRecommendations"><b>추천</b>'+ids.map(itemLink).join('')+'</div>'
+ return '<div class="fightWay" title="'+way.tip+'"><b>'+way.name+'</b>'+way.fits+' '+Atelier.fit+'배</div><div class="peekRecommendations"><b>추천</b>'+ids.map(k=>itemLink(k)).join('')+'</div>'
 }
 // Health and attack as they are now, with what synergies, items and inspirations add to the bare artist.
 function peekStats(b,id,g,owner,reserve){
  const slot=+(b.dataset.slot??b.dataset.at),worn=owner.units[slot],fighter=battle?.fighters.find(u=>u.el===b);
  const now=fighter||(worn?.id===id?stats(worn,reserve?[]:g,owner,slot,owner===me?paint:owner.paint):Skills.base(id,+b.dataset.star)),bare=Skills.base(id,+b.dataset.star);
  const [range,,speed]=Combat.roles[roles[id]],add=(a,b)=>{const n=Math.round(a)-Math.round(b);return Math.round(a)+(n?'<em>('+(n>0?'+':'')+n+')</em>':'')};
- return '<p class="peekStats"><span title="체력">❤ <b>'+(fighter?'<i class="nowLife"></i>':add(now.max,bare.max))+'</b></span>'+'<span title="공격력">⚔ <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 <b>'+range+'</b></span><span>초당 <b>'+(speed*(1+(now.equip?.speed||0))).toFixed(2).replace(/0$/,'')+'</b>회</span></p>'
+ return '<p class="peekStats"><span title="체력">❤ <b>'+(fighter?'<i class="nowLife"></i>':add(now.max,bare.max))+'</b></span>'+'<span title="공격력">⚔ <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 <b>'+range+'</b></span><span>초당 <b>'+perSecond(speed*now.speedRate*(1+(now.equip?.speed||0)))+'</b>회</span></p>'
 }
 // One tap on any piece, mine or theirs, shows it beside the board: skill, items, synergies and recommended items.
 // It closes after five seconds, on a second tap, or when that piece moves. It covers none of my tiles.
@@ -2619,8 +2621,9 @@ function tankLine(b,id,g,owner,reserve){
 }
 const wornIds=b=>Array.from(b.querySelectorAll('.wornLine .workIcon'),x=>+x.dataset.piece);
 // Pictures only: a tap opens the item book, where the item is explained.
-const itemLink=id=>'<button type="button" class="itemLink" data-look="'+id+'" title="'+Studio.all[id].name+' · 아이템 도감에서 보기" aria-label="'+Studio.all[id].name+' 설명 보기">'+iconOf(id)+'</button>';
-const wornCells=ids=>'<div class="wornCells"><b>장착<br>아이템</b>'+list(3,k=>ids[k]==null?'<i class="none"></i>':itemLink(ids[k])).join('')+'</div>';
+const itemLink=(id,suits)=>'<button type="button" class="itemLink'+(suits===true?' suits':'')+'" data-look="'+id+'" title="'+Studio.all[id].name+(suits===true?' · 잘 맞는 아이템':'')+' · 아이템 도감에서 보기" aria-label="'+Studio.all[id].name+' 설명 보기">'+iconOf(id)+'</button>';
+// A gold frame marks an item whose stats count more on this artist.
+const wornCells=(ids,artist)=>'<div class="wornCells"><b>장착<br>아이템</b>'+list(3,k=>ids[k]==null?'<i class="none"></i>':itemLink(ids[k],Skills.suits(artist,ids[k]))).join('')+'</div>';
 function traitLines(b,id,g,enemy,rival,reserve){
  const s=pact(g),stack=Atelier.defense(id,g);
  return painters[id].tags.map(t=>{
@@ -2650,7 +2653,7 @@ function cardOf(b){
  const rival=battle?.rival??(view?players()[view]:opponent(players())),owner=enemy?rival:me;
  const g=enemy?rival.units.slice(0,28).filter(Boolean):battle?.formation??me.units.slice(0,28).filter(Boolean);
  return '<header>'+art(id)+'<div><b>'+p.name+'</b><span>'+'★'.repeat(star)+' '+p.role+'</span><small>'+p.c+'코 · '+(reserve?'대기석':'출전')+(enemy?' · 상대':'')+'</small></div><button type="button" class="shutCard" aria-label="닫기">×</button></header>'+
-  '<div class="cardBody">'+peekStats(b,id,g,owner,reserve)+Skills.card(id,star)+peekRecommendations(id)+'<div class="cardTraits">'+traitLines(b,id,g,enemy,rival,reserve)+tankLine(b,id,g,owner,reserve)+'</div></div>'+wornCells(ids)
+  '<div class="cardBody">'+peekStats(b,id,g,owner,reserve)+Skills.card(id,star)+peekRecommendations(id)+'<div class="cardTraits">'+traitLines(b,id,g,enemy,rival,reserve)+tankLine(b,id,g,owner,reserve)+'</div></div>'+wornCells(ids,id)
 }
 board.addEventListener('click',e=>{
  if(e.target.closest('.shutCard'))return hideCard();
@@ -2697,8 +2700,8 @@ function move(i){
  if(equipmentLocked())return;
  if(!a[i])return say('빈칸에는 장착할 수 없어요');
  const now=()=>stats(a[i],i<28?a.slice(0,28).filter(Boolean):[],me,i,paint).max;
- const was=now(),msg=Studio.equip(quest.gear,a[i],gear),name=Studio.all[gear].name,max=now();
- clear();draw((msg||names[a[i].id]+' · '+name+' 장착')+(max>was?' · 체력 '+was+' → '+max:''));sync();return
+ const was=now(),id=gear,msg=Studio.equip(quest.gear,a[i],id),name=Studio.all[id].name,max=now();
+ clear();draw((msg||names[a[i].id]+' · '+name+(Skills.suits(a[i].id,id)?' 장착 · 잘 맞아요!':' 장착'))+(max>was?' · 체력 '+was+' → '+max:''));sync();return
  }
  if(selected<0){if(!a[i])return say('먼저 미술가를 선택하세요');selected=i;return draw()}
  const copy=a.slice();[copy[i],copy[selected]]=[copy[selected],copy[i]];

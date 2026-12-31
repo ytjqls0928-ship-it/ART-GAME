@@ -2121,7 +2121,8 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 .skillCard em{margin:0 .07em;opacity:.55}.skillCard .range em{margin:0 .3em}
 .skillCard u{font-weight:800;color:#fff;border-bottom:2px solid currentColor}
 .skillCard .skillWhy{margin-top:.3em;text-wrap:balance;color:#cfc3dd;font-size:.92em}
-.byAttack{color:#ffb07c}.byHealth{color:#7ff0b4}
+.byAttack{color:#ffb07c}.byHealth{color:#7ff0b4}.bySpell{color:#d3b1ff}
+#book .fightWay{margin:.6em 0;line-height:1.5;word-break:keep-all}#book .fightWay b{margin-right:.5em;padding:.1em .55em;border-radius:.4em;background:#f2c765;color:#2a1a05}#book .fightWay strong{color:#ffe3a1}
 #book .skillCard{max-width:30em;padding:.7em .9em;border:1px solid #dbb47688;border-radius:.7em;background:#0000002e}
 #book .skillCard .effect{padding:.26em 0}#book .skillHead{margin-bottom:.1em}
 #book .skillHead small{font-family:inherit;letter-spacing:0;color:#cfc3dd}
@@ -2177,12 +2178,14 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #sideCard .cardBody>*+*{border-top:1px solid #eac07e40}
 #sideCard .peekStats{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 .6em;padding-top:0;color:#ddd3e6;white-space:nowrap;letter-spacing:-.04em;font-size:.94em}
 #sideCard .peekStats b{color:#fff;font-variant-numeric:tabular-nums}#sideCard .peekStats :is(em,i){font-style:normal}#sideCard .peekStats em{color:#7ff0b4;font-size:.86em}
+#sideCard .cardBody>.fightWay{padding-bottom:0;color:#ffe3a1;white-space:nowrap;letter-spacing:-.03em}#sideCard .fightWay b{margin-right:.45em;padding:0 .4em;border-radius:.35em;background:#f2c765;color:#2a1a05;font-weight:700}#sideCard .cardBody>.fightWay+*{border-top:0}
 #sideCard .wornCells{display:flex;align-items:center;justify-content:space-between;gap:.35em;padding:.4em .6em;border-top:1px solid var(--rim);background:#0d0a1a80}
 #sideCard .wornCells b{color:#ffe3a1;line-height:1.2;white-space:nowrap}
 #stage #sideCard .itemLink{position:relative;display:block;flex:none;width:auto;height:auto;min-width:0;overflow:visible;padding:0;margin:0;border:0;border-radius:22%;background:none;box-shadow:none;font:inherit;line-height:0}
 #stage #sideCard .itemLink::before{content:'';position:absolute;inset:-.45em -.15em} /* a little more room for fingers */
 #stage #sideCard .wornCells :is(.workIcon,i.none){flex:none;box-sizing:border-box;width:2.6em;height:2.6em;font:inherit;padding:0;margin:0;border:1px solid #c89758;border-radius:22%;background:#2b213a}
 #stage #sideCard .wornCells i.none{border-style:dashed;opacity:.55}
+#stage #sideCard .wornCells .suits .workIcon{border-color:#ffe07a;box-shadow:0 0 0 1.5px #ffe07a}
 #stage #sideCard .wornCells .workIcon::before{width:100%;height:100%;border-radius:inherit}
 #sideCard .peekRecommendations{display:flex;align-items:center;justify-content:space-between;gap:.2em}
 #sideCard .peekRecommendations b{color:#ffe3a1;white-space:nowrap}

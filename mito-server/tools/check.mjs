@@ -166,19 +166,36 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
 // The Fauvism plan is backed by the Post-Impressionists, with two gold movements at eight.
 {const F=A.plans.야수주의.spots,g=F.map(([,id])=>({id,star:1,gear:-1}));assert.equal(new Set(F.map(x=>x[0])).size,8);
  assert.deepEqual(F.slice(5).map(x=>P[x[1]].name),['세잔','고갱','고흐']);assert.deepEqual(['야수주의','후기인상주의'].map(t=>A.synergyGrade(t,g)),['금','금'])}
+// Five ways of fighting: who fights how, what an item is worth on them, and what a skill grows with.
+{const by={};live.forEach(p=>{const w=A.wayNames[P.indexOf(p)];(by[w]??=[]).push(p.name)});assert.deepEqual(Object.keys(A.ways).map(w=>w+by[w].length),['한 방14','연타7','기술24','회복14','버팀17']);
+ for(const w of Object.values(A.ways))for(const n of (w.who||'').split(' ').filter(Boolean))assert(live.some(p=>p.name.replace(' ','')===n),'방식 '+n);
+ live.forEach(p=>{const w=A.wayNames[P.indexOf(p)];assert({탱커:'버팀',마법사:'기술',수호요정:'회복'}[p.role]===w||['전사','명사수'].includes(p.role)&&['한 방','연타','기술'].includes(w),p.name+' '+w)});
+ const one=(id,items=[])=>{const u={id,star:1,gear:-1,items};return A.stats(u,[u],{units:[u],gifts:[],paint:0,level:8},0)},close=(a,b,t)=>assert(Math.abs(a-b)<1e-9,t+' '+a+' '+b),raw=id=>P[id].baseAtk;
+ // Manet, Duchamp, Turner, Raphael and Rouault: one of each way.
+ assert.deepEqual([29,52,36,7,77].map(id=>[Math.round(one(id).atk),A.manaCost(id),one(id).startMana]),[[42,40,0],[20,30,0],[24,40,0],[19,40,0],[17,50,10]]);
+ // Fitting stats count 1.3 times, the others as they are. Attack items leave a pure skill alone.
+ close(one(29,[20]).atk-one(29).atk,17*1.3,'마네 공격력');close(one(52,[20]).atk-one(52).atk,17,'뒤샹 공격력');close(one(52,[41]).equip.speed,.32*1.3,'뒤샹 속도');close(one(29,[41]).equip.speed,.32,'마네 속도');
+ close(one(36,[13]).equip.spell,.65,'터너 위력');close(one(36,[20]).power,raw(36),'터너 힘');assert.equal(one(29).power,undefined);assert.equal(one(77,[10]).max-one(77).max,130);assert.equal(one(7,[38]).startMana,26);
+ // The first skill in a real fight: the card's number, the attack item only where it belongs, and speed for quick hands.
+ const blow=(id,items)=>{let d=0;const g=[{...one(id,items),id,side:0,pos:28,role:P[id].role,crit:0,extra:0,first:0,third:0,shield:0}],foe={side:1,pos:21,id:-2,star:1,role:'괴물',hp:1e5,max:1e5,atk:0,crit:0,first:0,extra:0,res:0,heal:0,execute:0,equip:{}};g[0].startMana=99;
+  const t=C.create([g,[foe]],{move(){},effect(){},heal(){},attack(){},damage(a,b,n){d+=n}},()=>.9);t();return d},near=(a,b,t)=>assert(Math.abs(a-b)<=1,t+' '+a+' '+b),full=(id,m)=>one(id).skillRate*m;
+ near(blow(29,[]),one(29).atk*full(29,1.8),'마네 스킬');near(blow(29,[20]),one(29,[20]).atk*full(29,1.8),'마네와 맹세검');near(blow(36,[]),raw(36)*full(36,1.2),'터너 스킬');near(blow(36,[20]),blow(36,[]),'터너와 맹세검');near(blow(36,[13]),blow(36,[])*1.65,'터너와 마법서');
+ near(blow(66,[]),one(66).atk*full(66,1.8),'할스 스킬');near(blow(66,[41]),blow(66,[])*(1+2*.32*1.3),'할스와 건반')}
 // Skill cards: every artist has one, the items exist, and each number is the one the fight uses.
-{const K=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/skills.js',import.meta.url),'utf8')+';Skills',{Atelier:A,Combat:C}),c=C.craft,n=x=>String(x).replace(/^0/,''),pc=x=>Math.round(100*x)+'%',a=x=>'{A'+n(x)+'}',h=x=>'{H'+n(x)+'}';
+{const K=vm.runInNewContext(fs.readFileSync(new URL('../../games/mitochess/skills.js',import.meta.url),'utf8')+';Skills',{Atelier:A,Combat:C,Studio}),c=C.craft,n=x=>String(x).replace(/^0/,''),pc=x=>Math.round(100*x)+'%',a=x=>'{A'+n(x)+'}',h=x=>'{H'+n(x)+'}';
  P.forEach((p,i)=>{if(p.retired)return;const k=K.cards[i];assert(k?.length===5&&k[0]&&k[2]&&k[3],p.name+' 스킬');assert(k[4].length===5&&new Set(k[4]).size===5&&k[4].every(id=>id>=8&&Studio.all[id]?.name),p.name+' 추천 아이템');
+  // The first three recommended items suit the way of fighting; a pure skill is never told to wear attack items.
+  assert(k[4].slice(0,2).every(x=>K.suits(i,x)||[14,16].includes(x))&&k[4].filter(x=>K.suits(i,x)).length>=3,p.name+' 맞는 아이템 '+k[4].map(x=>K.suits(i,x)));if(A.wayOf(i).pure)assert(k[4].every(x=>!Studio.all[x].mods.atk||Studio.all[x].mods.spell),p.name+' 공격력 아이템');
   for(const s of [undefined,1,2,3])assert(!/undefined|NaN|[{}]/.test(K.card(i,s)),p.name)});
  assert.equal(Object.keys(K.cards).filter(id=>!P[id].retired).length,live.length);
  // A random amount is shown as one range for each star.
- assert.equal(K.card(70,1).match(/<b class="byHealth range">(.*?)<\/b>/)[1].replace(/<\/?em>/g,''),'<u>24~72</u>/<s>48~144</s>/<s>56~169</s>','아르프 범위');
+ assert.equal(K.card(70,1).match(/<b class="byHealth range">(.*?)<\/b>/)[1].replace(/<\/?em>/g,''),'<u>24~71</u>/<s>47~142</s>/<s>56~167</s>','아르프 범위');
  // Easy to read: one effect per line, words first and short, the amount last, at most one group of three numbers.
  for(const [id,k] of Object.entries(K.cards))for(const line of k.slice(1,3).join('|').split('|').filter(Boolean)){
   const [what,much,...more]=line.split('=');
   assert(what&&what.length<=30&&!/[{}]|%p|대상|[,.]$/.test(what)&&!more.length&&(much===undefined||much&&much.length<=22)&&(line.match(/\{/g)||[]).length<=(id==='70'?2:1),P[id].name+' 읽기 쉬운 줄: '+line)
  }
- const says={0:[a(c.monet)],1:[a(c.renoir)],3:[a(C.gogh.power),a(c.gogh.star),c.gogh.stars+'명'],4:[pc(c.cezanne.grow),pc(c.cezanne.most)],5:[a(c.gauguin.power),pc(c.gauguin.drink)],7:[a(c.raphael)],10:[a(c.botticelli.heal)],11:[a(c.titian.layer),c.titian.most+'번'],12:[a(c.durer.pierce)],14:[a(c.ingres.line)],17:[pc(c.david.shield)],
+ const says={0:[a(c.monet)],1:[a(c.renoir)],3:[a(C.gogh.power),a(c.gogh.star),c.gogh.stars+'명'],4:[pc(c.cezanne.grow),pc(c.cezanne.most)],5:[a(c.gauguin.power),pc(c.gauguin.drink)],7:[a(c.raphael)],10:[a(c.botticelli.heal)],11:[a(c.titian.layer),c.titian.most+'번'],12:[a(c.durer.pierce)],14:[a(c.ingres.line)],17:['{P'+n(c.david.shield)+'}'],
   22:[pc(C.patron.shield),pc(C.patron.below)],25:[pc(A.tankSkills[25].bonus.mentor)],30:['+'+c.guggenheim.mana],31:[h(c.canova.heal)],32:[a(c.kauffman.heal),c.kauffman.children+'명'],33:['−'+pc(c.friedrich.calm)],34:[a(1.6+c.gericault.rage)],35:['+'+pc(c.delacroix.speed)],36:[a(c.turner)],37:[a(c.millet.now),a(c.millet.later)],38:[a(c.daumier)],39:[h(c.courbet.hit),pc(c.courbet.crack)],
   41:['+'+pc(c.signac.speed),Math.round(c.signac.most/c.signac.speed)+'번'],77:['+'+pc(c.rouault.speed)],44:[a(c.dufy)],45:[a(c.vlaminck.power),a(c.vlaminck.drip)],47:['+'+pc(c.matisse.speed),c.matisse.allies+'명'],48:[a(c.kandinsky.dot),a(c.kandinsky.line),a(c.kandinsky.plane)],50:[pc(c.braque.limit)],51:[a(A.modern.shotPower/100)],52:[a(Math.round(100*c.duchamp.reduce((s,x)=>s+x))/100)],54:[a(c.miro.star)],56:[a(c.magritte.power),'여섯 번'],
   57:[c.dali.stun[0]/1000+'초(3성 '+c.dali.stun[2]/1000+'초)'],58:[c.oldenburg.stun/1000+'초'],59:[a(c.indiana.heal),a(c.indiana.all)],60:[a(c.warhol.again)],61:[a(A.pop.royPower/100),a(c.lichtenstein.around)],62:[a(A.pop.haringPower/100),a(c.haring.around)],63:['−'+pc(C.houdon.weaken)],64:[pc(C.constable.shield)],65:['−'+C.falconet.mana],66:['+'+pc(C.hals.haste)],67:[a(c.vermeer.beside)],
