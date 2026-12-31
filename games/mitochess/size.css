@@ -1756,6 +1756,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 #field .renoirHeal::after{inset:20% -10%;animation-direction:reverse}
 @keyframes renoirLight{from{transform:rotate(-65deg) scale(.7)}to{transform:rotate(120deg) scale(1.12)}}
 
+.sculptor.signac{--portrait:url(sprites/signac-small-v1.webp);--poses:url(sprites/signac-v1.webp);--face-size:208%;--face-center:59% 35%}
 .sculptor.pissarro{--portrait:url(sprites/pissarro-small-v1.webp);--poses:url(sprites/pissarro-v1.webp);--face-size:228%;--face-center:51% 23%}
 #field .pissarroDots{
  position:absolute;pointer-events:none;opacity:0;z-index:5;inset:4%;
