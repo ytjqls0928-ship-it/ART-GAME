@@ -2286,3 +2286,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 }
 .sculptor.picabia{--portrait:url(sprites/picabia-small-v1.webp);--poses:url(sprites/picabia-v1.webp);--face-size:218%;--face-center:52% 39%}
 .dadaGlyph{position:absolute;pointer-events:none;user-select:none;z-index:45;opacity:0;color:#ff51ad;font:900 1em/1 Georgia,serif;-webkit-text-stroke:.13em #260e29;paint-order:stroke fill;text-shadow:0 0 .22em #ff97cd}
+.sculptor.hausmann{--portrait:url(sprites/hausmann-small-v1.webp);--poses:url(sprites/hausmann-v1.webp);--face-size:183%;--face-center:51% 40%}
+.paintCast.hausmann{color:#ffaf36;--edge:#f45113}
+.paintCast.hausmann b::after{box-shadow:0 0 .1em #fff6c1,0 0 .22em #ff7400}
+.paintCast.hausmann.bloom u::after{outline:.025em solid #ffdc88;outline-offset:.09em}
