@@ -1,6 +1,6 @@
 #expand{position:fixed;z-index:9;right:10px;top:10px;width:auto;height:36px;padding:0 12px;font:600 14px system-ui;letter-spacing:0;background:#271831e6;box-shadow:none;border:1px solid #dfb663}
 #museum #leave{top:auto;bottom:3%;right:3%}
-body:has(#board:not([hidden])) #expand{right:14%;top:1%;height:clamp(25px,4.6vh,38px);font-size:clamp(11px,1vw,16px);padding:0 6px}
+body[data-gaming] #expand#expand{right:14%;top:1%;height:clamp(25px,4.6vh,38px);font-size:clamp(11px,1vw,16px);padding:0 6px}
 #stage{width:min(100vw,218dvh);height:min(100dvh,77vw);aspect-ratio:auto}
 #stage *{font-size:clamp(11px,1.24cqw,2.45dvh)}
 #stage small,#stage .unit em{font-size:clamp(10px,1.06cqw,2.1dvh)}
@@ -23,7 +23,7 @@ body:has(#board:not([hidden])) #expand{right:14%;top:1%;height:clamp(25px,4.6vh,
 #stage small,#stage .unit em{font-size:clamp(10px,2.1cqw,16px)}
 #stage #title{font-size:4cqw;top:1%;left:3%}
 #stage #home{top:.5%;right:2%;width:19%;height:4%}
-body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;height:30px}
+body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px}
 #stage #people,#stage #tools{display:flex;align-items:center;justify-content:space-evenly;min-height:0;width:98%;left:1%;padding:.5cqw;gap:1cqw}
 #stage #people{top:5%;height:7%}
 #people h3,#people>small,#tools>small,#tools h3{display:none}
@@ -324,7 +324,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 }
 @media(orientation:landscape) and (max-height:550px){
  #stage #library{left:67.8%;width:10%;font-size:clamp(9px,1.3cqw,13px)}
- body:has(#board:not([hidden])) #expand{right:12%;width:9%;padding:0;font-size:clamp(9px,1.3vw,12px);height:6vh}
+ body[data-gaming] #expand#expand{right:12%;width:9%;padding:0;font-size:clamp(9px,1.3vw,12px);height:6vh}
  #stage #home{top:1%;height:6%;font-size:12px}
  #stage #fight{top:1%;height:6%}
  #picker{padding:0}
@@ -347,7 +347,7 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
  #stage #people span,#stage #people small{font-size:1.18cqw}
 }
 @media(orientation:portrait) and (max-width:500px){
- body:has(#board:not([hidden])) #expand{width:20%;right:22%;font-size:2.8vw;padding:0;height:4%;white-space:nowrap}
+ body[data-gaming] #expand#expand{width:20%;right:22%;font-size:2.8vw;padding:0;height:4%;white-space:nowrap}
 }
 #stage .duelist{display:flex;align-items:center;gap:.3cqw;padding:.2cqw .4cqw;border-radius:.75cqw;background:linear-gradient(120deg,#13273af7,#26142ef2);border:1px solid #eac480;box-shadow:0 3px 12px #170c235c;height:9%;width:13.7%;left:.7%;top:60%}
 #stage .duelist img{height:115%;max-width:42%;object-fit:contain;filter:drop-shadow(0 0 4px #f0b34f66)}
@@ -736,9 +736,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #stage #tools .dreamRow{grid-template-columns:21% 1fr;border-color:#be9eec;color:#ead8ff}
 #stage #tools .dreamRow.lit{background:linear-gradient(116deg,#644583,#211f48);color:#e8d6ff;border-color:#b28ad8}
 #stage #tools .dreamRow b{letter-spacing:-.07em}
-#stage #tools>div:has([data-gear="2"]) .sigil{padding-block:.35cqw;gap:.1cqw}
-#stage #tools>div:has([data-gear="2"]) .sigil small{font-size:clamp(8px,.88cqw,16px)}
-#stage #tools>div:has([data-gear="2"]) .sigil svg{width:min(1.8cqw,4.2dvh)}
 #book .dreamReport{padding:10px 13px;margin:10px 0;border:1px solid #af90dc88;border-radius:9px;background:#7764c729;color:#ddc9ff;font-size:14px}
 #book .dreamReport span{display:block;margin-top:6px;line-height:1.5;color:#f1e8ff}
 #book:has(.techPage,.exhibitPage){width:min(94vw,800px);max-height:94dvh;padding:clamp(16px,3.5vw,32px);border-radius:20px;background:radial-gradient(ellipse at top right,#42396999,transparent 62%),linear-gradient(150deg,#32213c,#181329);border:1px solid #ebcd89;color:#fff4de}
@@ -787,10 +784,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 @media(max-aspect-ratio:13/10){
  #stage #tools .dreamRow{grid-template-columns:1fr}
  #stage #tools .dreamRow b{text-align:center}
- #stage #tools>div:has([data-gear="2"]){max-height:24dvh;overflow:auto}
- #stage #tools>div:has([data-gear="2"]) .sigil{flex-shrink:0;padding:1cqw 0}
- #stage #tools>div:has([data-gear="2"]) .sigil svg{width:3.5cqw}
- #stage #tools>div:has([data-gear="2"]) .sigil small{font-size:1.7cqw}
 }
 @media(max-width:630px) and (orientation:portrait){
  #book .techChoices{grid-template-columns:1fr;gap:8px}
@@ -1012,7 +1005,6 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 }
 @media(max-width:580px){#book .workBody{grid-template-columns:1fr}#book .workshop>header{display:block}}
 #book .workRecipe .need{width:auto;justify-content:center;min-height:31px}
-#book .workRecipe:has(>span) button{flex:1}
 #book .workshop .workSlots button{width:38px}
 #book .workshop .workTile{width:100%}
 #book .workshop .actions button{width:auto}
@@ -1157,8 +1149,8 @@ body:has(#board:not([hidden])) #expand{position:absolute;right:23%;top:.6%;heigh
 #screenHelp li+li{margin-top:6px}
 #screenHelp button{width:auto;font:600 15px system-ui;letter-spacing:0;padding:0 16px;height:42px}
 #dismissScreen{background:#241331;box-shadow:none;border:1px solid #dfb663}
-#book footer:has([data-quit]){flex-wrap:wrap;justify-content:center}
-#book footer:has([data-quit]) button{flex:1 0 max-content;white-space:nowrap;width:auto}
+#book footer.quits{flex-wrap:wrap;justify-content:center}
+#book footer.quits button{flex:1 0 max-content;white-space:nowrap;width:auto}
 
 /* The landscape shell paints the arena across the whole display. */
 body.mobileArena,body.mobileArena #board,body.mobileArena #stage{background:transparent}
@@ -1191,7 +1183,7 @@ body.mobileArena #scene{display:none}
   --bar-height:clamp(34px,11dvh,44px);
   --field-top:calc(var(--bar-top) + var(--bar-height) + 3px)
  }
- #stage :is(#fight,#library,#home),body:has(#board:not([hidden])) #expand{
+ #stage :is(#fight,#library,#home),body[data-gaming] #expand#expand{
   top:var(--bar-top);height:var(--bar-height);padding:0;line-height:1.1;
   font-size:clamp(10px,1.55cqw,16px);white-space:nowrap
  }
@@ -1207,7 +1199,7 @@ body.mobileArena #scene{display:none}
   --list-top:max(18%,calc(var(--field-top) + 10%));
   top:var(--list-top);max-height:calc(71% - var(--list-top))
  }
- body:has(#board:not([hidden])) #expand{
+ body[data-gaming] #expand#expand{
   width:calc(var(--play-width) * .09);right:calc(50vw - var(--play-width) * .386);
   font-size:clamp(9px,var(--play-width) * .0125,14px)
  }
@@ -1215,7 +1207,7 @@ body.mobileArena #scene{display:none}
 
 
 /* The fourth row ends at mid-field. Nothing on the timer intercepts a tap or drop. */
-#stage #field:has(#prepClock:not([hidden])) .row:nth-child(4){border-bottom-color:transparent}
+#stage #field:has(#prepClock.running) .row:nth-child(4){border-bottom-color:transparent}
 #stage #prepClock{
  --accent:#50f5d0;position:absolute;z-index:4;top:50%;left:5.7%;right:1.7%;
  height:clamp(4px,.55cqw,8px);transform:translateY(-50%);pointer-events:none;user-select:none;
@@ -1234,7 +1226,7 @@ body.mobileArena #scene{display:none}
  box-shadow:0 1px 5px #160d2aa3;font:750 clamp(10px,1.2cqw,16px)/1.35 system-ui;
  font-variant-numeric:tabular-nums;padding:0 .65em;white-space:nowrap;pointer-events:none
 }
-#stage:not(.playing) #field.overLimit[data-vacancy]:has(#prepClock:not([hidden]))::after{display:none}
+#stage:not(.playing) #field.overLimit[data-vacancy]:has(#prepClock.running)::after{display:none}
 /* Pieces placed / allowed (2/3): large and faint across my half, clear of the timer. */
 #stage:not(.playing) #field[data-vacancy]:not(.overLimit)::after{top:75%;font-size:min(13cqw,24dvh);letter-spacing:.04em;opacity:.38;white-space:nowrap}
 #stage #field.overLimit[data-vacancy] #prepClock b::before{content:attr(data-slots) '  ·  ';color:#ffe1a0}
@@ -1295,8 +1287,7 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 }
 
 /* Only the painted hexagon accepts input, even when the hammer overhangs it. */
-#stage:not(.playing) #field button[data-slot]:has(.sculptor),
-#stage:not(.playing) #field button[data-slot]:has(.sculptor) *{pointer-events:none}
+#stage:not(.playing) #field button[data-slot]:has(.sculptor){pointer-events:none}
 #stage:not(.playing) #field button[data-slot]:has(.sculptor):enabled::before{pointer-events:auto}
 
 /* Combat only: no nameplate. */
@@ -1929,9 +1920,9 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #field button::before{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23a996e6%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23d9cff7%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.42;transition:opacity .18s}
 :root #stage #field .row:nth-child(-n+4) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%2212.8%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%228.8%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%234f9fc0%22 stroke-width=%225.2%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%239fdbec%22 stroke-width=%221.44%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.26}
 :root #stage #field button::after{opacity:0}
-:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row:nth-child(n+5) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2216%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2211%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%226.5%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%235cc2f7%22 stroke-width=%222.4%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.95}
-:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::before,:root #stage #field .row button.dropHere::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2224.0%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2216.5%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%229.75%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23e2fcff%22 stroke-width=%223.6%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:1}
-:root #stage:not(.playing):is(:has(#unitCarry),:has([data-slot].on)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::after,:root #stage #field .row button.dropHere::after{inset:2px;background:radial-gradient(ellipse,#3fd4ff22 30%,#3fd4ff88);opacity:.75}
+:root #stage:not(.playing):is(:has(#unitCarry),:has(.picked)) #field .row:nth-child(n+5) button::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2216%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%2211%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%231f8fe0%22 stroke-width=%226.5%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%235cc2f7%22 stroke-width=%222.4%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:.95}
+:root #stage:not(.playing):is(:has(#unitCarry),:has(.picked)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::before,:root #stage #field .row button.dropHere::before{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 preserveAspectRatio=%22none%22%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2224.0%22 stroke-opacity=%220.08%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%2216.5%22 stroke-opacity=%220.14%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%2318cfff%22 stroke-width=%229.75%22 stroke-opacity=%220.34%22/%3E%3Cpath vector-effect=%22non-scaling-stroke%22 d=%22M23 1H77L99 50 77 99H23L1 50Z%22 fill=%22none%22 stroke=%22%23e2fcff%22 stroke-width=%223.6%22 stroke-opacity=%220.95%22/%3E%3C/svg%3E");opacity:1}
+:root #stage:not(.playing):is(:has(#unitCarry),:has(.picked)) #field .row button:is(.dropHere,.on,:not(:disabled):hover)::after,:root #stage #field .row button.dropHere::after{inset:2px;background:radial-gradient(ellipse,#3fd4ff22 30%,#3fd4ff88);opacity:.75}
 :root #stage.playing #field button::before,:root #stage.playing #field .row button::before{opacity:0}
 :root #stage #field .row:nth-child(4){border-bottom-color:#cfc4f233}
 :root #stage :is(#ink,#awayInk)::before{background-image:url(sprites/lamp-stone-v1.webp);filter:drop-shadow(0 5px 7px #14122e80)}
@@ -1942,11 +1933,11 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
   radial-gradient(ellipse 30% 13% at 50.1% 43.4%,rgba(255,90,165,var(--g3,0)),transparent),
   radial-gradient(ellipse 30% 13% at 57.1% 27.3%,rgba(58,160,255,var(--g4,0)),transparent),
   radial-gradient(ellipse 30% 13% at 63.7% 12.0%,rgba(255,150,50,var(--g5,0)),transparent)}
-:root #stage :is(#ink,#awayInk):has(span:nth-child(1).full){--g1:.42}
-:root #stage :is(#ink,#awayInk):has(span:nth-child(2).full){--g2:.42}
-:root #stage :is(#ink,#awayInk):has(span:nth-child(3).full){--g3:.42}
-:root #stage :is(#ink,#awayInk):has(span:nth-child(4).full){--g4:.42}
-:root #stage :is(#ink,#awayInk):has(span:nth-child(5).full){--g5:.42}
+:root #stage :is(#ink,#awayInk):has(:nth-child(1).full){--g1:.42}
+:root #stage :is(#ink,#awayInk):has(:nth-child(2).full){--g2:.42}
+:root #stage :is(#ink,#awayInk):has(:nth-child(3).full){--g3:.42}
+:root #stage :is(#ink,#awayInk):has(:nth-child(4).full){--g4:.42}
+:root #stage :is(#ink,#awayInk):has(:nth-child(5).full){--g5:.42}
 /* bgfix */:root #stage #awayInk{translate:.75% 0}:root #stage :is(#ink,#awayInk)::before{filter:brightness(.86) hue-rotate(-14deg) drop-shadow(0 5px 7px #0a1426a0)}
 /* Inset the visible outlines only, keeping the original hit targets. */
 :root #stage #field .row button::before{background-size:calc(100% - 4px) calc(100% - 4px)}

@@ -105,6 +105,10 @@ function figureStrike(from,to){
 const art=id=>figures.has(id)?'<span class="art sculptor '+figures.get(id)+'"></span>':id>=9?'<span class="monogram" data-artist="'+id+'" style="--h:'+id*53+'">'+names[id][0]+'</span>':'<span class="art" style="background-position:'+id%3*50+'% '+Math.floor(id/3)*50+'%"></span>';
 window.portraitOf=art; // The lobby atlas in picker.js shows the same portraits.
 const board=document.createElement('div');board.id='board';board.hidden=true;document.body.append(board);
+// size.css asks about these marks. In :has() name only an id or a class there: :not(), an attribute or a * after it makes a tablet restyle the page at every hit.
+const marks=(node,change)=>{new MutationObserver(change).observe(node,{attributes:true,attributeFilter:['hidden']})};
+// The lobby's sky lies behind the board and cannot be seen: its stars rest during a game.
+marks(board,()=>{$('#scene').hidden=!board.hidden;document.body.toggleAttribute('data-gaming',!board.hidden)});
 board.innerHTML='<div id="stage"><div id="title">MITOCHESS</div><button id="home">로비로</button><div id="ink"></div><div id="awayInk"></div><div id="tools" class="panel"></div><div id="people" class="panel"></div><div id="field"></div><div id="tip" role="status"></div><div id="rival" class="rack"></div><div id="bench" class="rack"></div><button id="sell">판매</button><button id="dadaAction" hidden aria-live="polite"></button><button id="refill">연습 물감 +10</button><div id="dock" class="panel"></div></div>';
 let me,peers=[],view=0,selected=-1,gear=-1,paint,xp,shop,timer,key,channel;
 // Only plain, JSON-compatible game state is sent to the classroom server.
@@ -256,6 +260,7 @@ prepClock.setAttribute('role','timer');
 prepClock.setAttribute('aria-label','남은 준비 시간');
 prepClock.innerHTML='<i></i><b></b>';
 prepClock.hidden=true;
+marks(prepClock,()=>prepClock.classList.toggle('running',!prepClock.hidden));
 let countdown;
 function stopCountdown(){
  clearInterval(countdown?.timer);
@@ -1145,7 +1150,7 @@ function giftPage(q){
 function endRun(result,played){
  stopCountdown();me.ended=true;view=0;sync();
  if(book.open)book.close();
- page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
+ page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer class="quits"><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
 }
 function otherTable(rival){
  // In solo practice, resolve the second pairing without rendering it.
@@ -2905,7 +2910,7 @@ function draw(msg){
   const s=other?stats(u,away,enemy,i,enemy.paint):stats(u,active,host,i,paint);
   return vitals(u,s,other?'':gained(u,s))
  };
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span>'+above(u,i,true)+'</button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?'on':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+(i<28?'':wornLine(u))+'</span>'+above(u,i,other):'')+'</button>';
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span>'+above(u,i,true)+'</button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?view?'on':'on picked':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+(i<28?'':wornLine(u))+'</span>'+above(u,i,other):'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&!channel.starting&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;
