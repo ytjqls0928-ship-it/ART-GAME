@@ -2274,3 +2274,13 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  inset:12% 26% 40%;background:radial-gradient(ellipse at 32% 23%,#ffd5f3,#a94376 28%,#50163b 75%);
  box-shadow:-3cqw -24cqw 0 -14cqw #ce7aa6,24cqw 12cqw 0 -12cqw #913962,-22cqw 16cqw 0 -12cqw #b34f8a
 }
+.sculptor.manray{--portrait:url(sprites/manray-small-v1.webp);--poses:url(sprites/manray-v1.webp);--face-size:235%;--face-center:52% 27%}
+#field .cameraGlint{
+ position:absolute;pointer-events:none;z-index:5;opacity:0;top:13%;
+ width:72%;aspect-ratio:1;translate:-50% -50%;
+ background:radial-gradient(closest-side,#fff 8%,#dcd3ff88 38%,transparent)
+}
+#field .cameraGlint::before{
+ content:'';position:absolute;inset:0;background:white;
+ clip-path:polygon(50% 0,54% 43%,100% 50%,55% 55%,50% 100%,45% 55%,0 50%,45% 45%)
+}
