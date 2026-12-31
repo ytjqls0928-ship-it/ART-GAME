@@ -2862,6 +2862,7 @@ async function buy(i){
   }
  }
 }
+let crowned={}; // The artist that has just earned the third star.
 function receive(id,purchase=null){
  const a=me.units,slot=a.indexOf(null,28);
  if(slot<0&&a.filter(u=>u?.id===id&&u.star===1).length<2)return '';
@@ -2875,6 +2876,7 @@ function receive(id,purchase=null){
  }
  a.length=37;
  if(top)sfx('star'+top);
+ if(top===3)crowned={unit:a.find(u=>u?.id===id&&u.star===3),at:performance.now()};
  if(a.some(u=>u?.id===id&&u.star===3)&&!quest.completed.has(id)){
   quest.completed.add(id);
   quest.queue=quest.queue.filter(k=>k!==id);
@@ -2910,7 +2912,13 @@ function draw(msg){
   const s=other?stats(u,away,enemy,i,enemy.paint):stats(u,active,host,i,paint);
   return vitals(u,s,other?'':gained(u,s))
  };
- const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span>'+above(u,i,true)+'</button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" ':'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?view?'on':'on picked':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+(i<28?'':wornLine(u))+'</span>'+above(u,i,other):'')+'</button>';
+ // Artists of cost 4 and 5 with three stars stand larger, over a ring of light (size.css).
+ const grand=u=>u.star===3&&cost(u.id)>3;
+ const aura=u=>{
+  const age=u===crowned.unit?performance.now()-crowned.at:9999;
+  return '<span class="aura'+(age<1400?' crowned" style="--age:-'+Math.round(age)+'ms':'')+'" aria-hidden="true"><b><i></i></b></span>'
+ };
+ const slot=(u,i,other=false)=>u?.monster?'<button class="enemy'+(u.boss?' boss':'')+'" disabled aria-label="먹물 괴물"><span class="unit">'+monsterArt(u.boss||round===2&&i===9||round===5&&i===10)+'</span>'+above(u,i,true)+'</button>':'<button '+(u?'data-peek="'+u.id+'" data-star="'+u.star+'" '+(grand(u)?'data-grand="'+cost(u.id)+'" ':''):'')+'aria-label="'+(u?names[u.id]+(u.seal?' · 화해의 징표':''):i<28?'배치':'대기석')+'" class="'+(other?'enemy':selected===i?view?'on':'on picked':(i<28||pulling)&&highlight(u)?'canSeal':'')+'" '+(other||view?'aria-disabled="true" data-at="'+i+'"':'data-slot="'+i+'"')+'>'+(u?'<span class="unit">'+art(u.id)+(u.seal?sealBadge():'')+'<em><span>'+names[u.id]+'</span>★'+u.star+'</em>'+(i<28?'':wornLine(u))+'</span>'+(grand(u)?aura(u):'')+above(u,i,other):'')+'</button>';
  const field=$('#field');
  if(!battle&&!view&&!channel.starting&&active.length<me.level)field.dataset.vacancy=active.length+'/'+me.level;
  else delete field.dataset.vacancy;

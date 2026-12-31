@@ -2298,3 +2298,27 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #stage .paintCast.heartfield u span:nth-child(2){--turn:121deg;left:79%;top:75%}
 #stage .paintCast.heartfield u span:nth-child(3){--turn:208deg;left:4%;top:71%}
 #stage .paintCast.heartfield u span:nth-child(4){--turn:306deg;left:0;top:3%}
+/* Artists of cost 4 and 5 with three stars stand larger; three lights in the color of their cost chase each other round them, heads first.
+   Only transform and opacity move, so tablets can leave it to the graphics chip. "효과 간소화" keeps the lights still. */
+:root #stage [data-grand]{--grow:1.42;--glint:#ff9fd6}
+:root #stage [data-grand="5"]{--grow:1.52;--glint:#ffdc7d}
+:root #stage #bench [data-grand]{--grow:1.22}
+#stage .aura{position:absolute;z-index:0;left:-50%;width:200%;aspect-ratio:1/.42;bottom:-30%;pointer-events:none}
+#stage #bench .aura{left:-6%;width:112%;bottom:-4%}
+#stage #bench [data-grand] .unit{z-index:1}
+#stage .aura b{position:absolute;inset:0;margin:auto;height:0;transform:scaleY(.42)}
+#stage .aura i{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;margin-top:-50%;background:url(sprites/grand-v1.webp) 0 0/200% 100%;animation:auraTurn 3.4s linear infinite}
+#stage [data-grand="5"] .aura i{background-position-x:100%}
+#stage .aura::after{content:'';position:absolute;left:22%;right:22%;bottom:38%;height:120%;opacity:0;
+ background:radial-gradient(circle at 8% 88%,var(--glint) .8px,transparent 2.2px),radial-gradient(circle at 91% 74%,var(--glint) 1px,transparent 2.6px),radial-gradient(circle at 20% 52%,#fff .7px,transparent 2px),radial-gradient(circle at 81% 38%,var(--glint) .8px,transparent 2.2px),radial-gradient(circle at 2% 30%,var(--glint) .9px,transparent 2.4px),radial-gradient(circle at 97% 96%,#fff .7px,transparent 2px);
+ animation:auraRise 2.6s ease-out infinite}
+@keyframes auraTurn{to{transform:rotate(1turn)}}
+@keyframes auraRise{0%{transform:translateY(22%);opacity:0}30%{opacity:1}100%{transform:translateY(-42%);opacity:0}}
+/* The moment the third star is earned: the ring closes in and light climbs once. --age keeps its place when the board is drawn again. */
+#stage .aura.crowned b{animation:auraClose .9s var(--age) cubic-bezier(.2,.8,.3,1) backwards}
+#stage .aura.crowned::before{content:'';position:absolute;left:30%;right:30%;bottom:45%;height:290%;transform-origin:50% 100%;opacity:0;
+ background:linear-gradient(to top,var(--glint),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35% 65%,transparent);animation:auraClimb 1.3s var(--age) ease-out backwards}
+@keyframes auraClose{from{transform:scale(2.3,.97);opacity:0}40%{opacity:1}}
+@keyframes auraClimb{0%{transform:scale(1.5,.1);opacity:0}28%{transform:scale(1,1);opacity:.85}100%{transform:scale(.35,1.1);opacity:0}}
+html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before,html.simpleEffects #stage .aura::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#stage .aura :is(b,i),#stage .aura::before,#stage .aura::after{animation:none!important}}

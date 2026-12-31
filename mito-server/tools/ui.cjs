@@ -65,6 +65,14 @@ const extra=async(p,w,errs)=>{
    C.querySelector('.shutCard').click();if(!C.hidden)out.push('× 로 안 닫힘');
    __t.draw();at(24).click();if(C.hidden)out.push('다시 안 열림');return out});
   errs.push(...r);await p.screenshot({path:out+'/vitals_'+w+'.png'});await p.evaluate(()=>{const m=__t.me();document.querySelector('#sell').click();if(m.units[24]||!document.querySelector('#sideCard').hidden)throw Error('판매한 화가의 창이 남음');m.units.fill(null);__t.draw()})}
+ // Three stars at cost 4 and 5: a larger figure with circling lights, on the board and the bench. Every other piece keeps its size.
+ {const r=await p.evaluate(()=>{const out=[],m=__t.me(),A=Atelier,at=i=>document.querySelector('#board [data-slot="'+i+'"]'),size=i=>at(i).querySelector('.art').getBoundingClientRect().width;
+   m.level=9;m.units.fill(null);[[14,8,3],[15,6,2],[16,6,3],[17,24,2],[18,24,3],[30,28,3],[31,28,2]].forEach(([i,id,star])=>m.units[i]={id,star,gear:-1,items:[]});__t.unlock();__t.draw();
+   const big=[...document.querySelectorAll('#board [data-grand]')].map(b=>b.dataset.slot+':'+b.dataset.grand+':'+b.querySelectorAll('.aura').length).join(' ');if(big!=='16:5:1 18:4:1 30:4:1')out.push('큰 3성 '+big);
+   for(const [a,b,k] of [[16,15,1.3],[18,17,1.22],[30,31,1.1]])if(size(a)<size(b)*k)out.push('3성 크기 '+[a,size(a),size(b)].map(Math.round));
+   for(const i of [16,18])if(getComputedStyle(at(i).querySelector('.aura')).pointerEvents!=='none')out.push('도는 빛이 누르기를 막음');
+   return out});
+  errs.push(...r);await p.screenshot({path:out+'/grand_'+w+'.png'})}
  // The lobby's stars rest behind the board and come back with the lobby.
  {const back=await p.evaluate(async()=>{const b=document.querySelector('#board'),sky=document.querySelector('#scene'),turn=()=>new Promise(r=>setTimeout(r));if(!sky.hidden||!document.body.hasAttribute('data-gaming'))return false;b.hidden=true;await turn();const a=!sky.hidden&&!document.body.hasAttribute('data-gaming');b.hidden=false;await turn();return a&&sky.hidden});if(!back)errs.push('게임과 로비의 별')}
  // One practice battle: her skill appears and nothing breaks.
