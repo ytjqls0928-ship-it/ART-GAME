@@ -2256,3 +2256,21 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  background:radial-gradient(circle at 18% 65%,#ff57a8 4%,transparent 5%),radial-gradient(circle at 84% 48%,#ffeb69 4%,transparent 5%),radial-gradient(circle at 72% 75%,#ff58bc 3%,transparent 4%),radial-gradient(circle at 25% 29%,#ffe268 3%,transparent 4%)
 }
 #field .signacHeal::after{content:'';position:absolute;inset:0 34% 68%;background:#fff6af;clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%)}
+.sculptor.arp{--portrait:url(sprites/arp-small-v1.webp);--poses:url(sprites/arp-v1.webp);--face-size:223%;--face-center:47% 38%}
+#field .arpShield,#field .arpSplash{
+ position:absolute;pointer-events:none;opacity:0;z-index:4;
+ border-radius:62% 38% 44% 56% / 58% 57% 43% 42%
+}
+#field .arpShield{
+ inset:-47% -15% 9%;border:2px solid #efa4cd;
+ background:radial-gradient(ellipse at 52% 41%,transparent 40%,#c758a14d 66%,#64214ecc);
+ box-shadow:inset 0 0 10px #d959ab,0 0 6px #992761
+}
+#field .arpShield::before{
+ content:'';position:absolute;inset:7% 18% 74% 49%;border-radius:50%;
+ border-top:3px solid #fff1fc;transform:rotate(14deg)
+}
+#field .arpSplash{
+ inset:12% 26% 40%;background:radial-gradient(ellipse at 32% 23%,#ffd5f3,#a94376 28%,#50163b 75%);
+ box-shadow:-3cqw -24cqw 0 -14cqw #ce7aa6,24cqw 12cqw 0 -12cqw #913962,-22cqw 16cqw 0 -12cqw #b34f8a
+}
