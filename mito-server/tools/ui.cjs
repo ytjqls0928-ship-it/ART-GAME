@@ -18,7 +18,7 @@ const extra=async(p,w,errs)=>{
  if(card.wide||!card.reach)errs.push('부셰 설명 넘침');
  await p.screenshot({path:out+'/boucher_'+w+'.png'});await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  // Tuned artists: the cards show the live numbers.
- for(const [id,t] of [[3,'별 피해'],[63,'−25%'],[64,'체력의 15%'],[65,'−15'],[66,'+40%'],[73,'−10'],[74,'보호막을 없앤 뒤'],[48,'800'],[49,'600'],[28,'체력의 25%'],[46,'최대 +30%'],[24,'공방의 가르침'],[52,'퀴즈'],[77,'색유리의 빛']]){
+ for(const [id,t] of [[3,'별 피해'],[63,'−25%'],[64,'체력의 15%'],[65,'−15'],[66,'+40%'],[73,'−10'],[74,'보호막을 없앤 뒤'],[48,'800'],[49,'600'],[28,'체력의 25%'],[46,'최대 +30%'],[24,'청동 공방의 스승'],[52,'퀴즈'],[77,'색유리의 빛']]){
   const text=await p.evaluate(id=>{document.querySelector('#library').click();const d=[...document.querySelectorAll('dialog[open]')].pop();d.querySelector('[data-info="'+id+'"]').click();const x=d.innerText;d.close();return x},id);
   if(!text.includes(t))errs.push('도감 '+id+' '+t);
  }
