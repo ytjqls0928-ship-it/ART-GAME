@@ -5,6 +5,7 @@
 | 1. 화가 76명의 고유 스킬과 추천 아이템 | 적용함(d8b44a1). 글은 `games/mitochess/skills.js`, 세기는 `combat.js`의 `craft` |
 | 2. 스킬별 공격력과 맞는 아이템 | **승인 대기**(2026-12-31). 아래 "가" |
 | 3. 미의 부활템 10개 | **승인 대기**(2026-12-31). 아래 "나" |
+| 4. 프리즘 영감 "미의 부활 퀴즈" | 사용자가 넣으라고 했다(2026-12-31). 부활템이 있어야 하므로 3과 함께 적용한다. 아래 "다" |
 
 2와 3은 따로 적용할 수 있다. 숫자는 모두 `lab/plan.mjs` 한 곳에 있고, 게임에서 고칠 자리는 `lab/build.mjs`의 `must(파일, 지금, 바꿀 것)`에 하나씩 적혀 있다. 이 폴더는 게임에 영향을 주지 않는다.
 
@@ -15,7 +16,7 @@ node mito-server/skill-plan/lab/build.mjs
 node mito-server/skill-plan/lab/run.mjs league 5
 ```
 
-`run.mjs`에는 `league`(추천 덱 12개), `combos`(강한 조합 10개), `artists`(스킬 몫과 아이템), `revival`(부활템)이 있다. 모두 1분 안에 끝나고 지금 규칙과 제안을 나란히 보여 준다.
+`run.mjs`에는 `league`(추천 덱 12개), `combos`(강한 조합 10개), `artists`(스킬 몫과 아이템), `revival`(부활템), `quiz`(퀴즈 영감과 다른 프리즘 카드)가 있다. 모두 1분 안에 끝나고 지금 규칙과 제안을 나란히 보여 준다.
 
 ## 가. 스킬별 공격력과 맞는 아이템 (승인 대기)
 사용자의 요청(2026-12-31): 스킬에 따라 공격력에 차이를 주고, 공격에 맞는 아이템을 끼우면 스킬이 잘 살아나고, 스킬이 실제로 일하게 한다.
@@ -87,13 +88,13 @@ node mito-server/skill-plan/lab/run.mjs league 5
 | 로제타석 | 1799년에 발견했다. 같은 내용이 세 가지 글자로 적혀 있어 상형 문자를 읽는 열쇠가 되었다. 미술 작품보다는 역사 유물이다 | 같은 말을 한 번 더 | [World History](https://www.worldhistory.org/Rosetta_Stone/) |
 | 밀로의 비너스 | 1820년에 두 팔이 없는 채로 발견되었다 | 팔이 없어 공격하지 않는다 | [History](https://www.history.com/articles/what-happened-to-the-venus-de-milos-arms) |
 | 병마용 | 1974년에 진시황릉 근처에서 발견되었다. 병사마다 얼굴이 다르다 | 흙으로 빚은 병사 | [유네스코](https://whc.unesco.org/en/list/441) |
-| 백제금동대향로 | 1993년 부여 능산리의 진흙 속에서 약 1,500년 만에 나왔다 | 퍼지는 향 | [서울신문](https://m.seoul.co.kr/news/2023/12/12/20231212500190) |
+| 백제금동대향로 | 1993년 부여 능산리 절터의 진흙 속에서 나왔다 | 퍼지는 향 | [서울신문](https://m.seoul.co.kr/news/2023/12/12/20231212500190) |
 | 네페르티티 흉상 | 1912년 이집트 아마르나에 있던 조각가의 작업장에서 나왔다 | 모두의 눈길 | [Smarthistory](https://smarthistory.org/thutmose-model-bust-of-queen-nefertiti) |
 | 천마총 금관 | 1973년 경주에서 발굴했다 | 왕의 부 | [한국민족문화대백과](https://encykorea.aks.ac.kr/Article/E0055858) |
 
 **규칙과 얻는 곳(Claude의 제안)**
 - 조합이나 재조합기로 만들 수 없다. 화가 한 명에게 1개만 끼운다(비너스와 로제타석이 겹치는 것을 막는다). 집게로 뺄 수 있다.
-- 새 영감 "미의 부활": 골드는 셋 중 하나, 프리즘은 셋 중 하나와 완성 아이템 1개. 유물은 좋은 영감에서 주자는 사용자의 의견(2026-12-30)을 따랐다.
+- 프리즘 영감 "미의 부활 퀴즈"(아래 "다"). 유물은 좋은 영감에서 주자는 사용자의 의견(2026-12-30)과 퀴즈로 주자는 지시(2026-12-31)를 따랐다.
 - 4-6과 5-6 특별전(24·30라운드)에서 재료 대신 1개씩.
 
 **적용할 때**
@@ -101,6 +102,40 @@ node mito-server/skill-plan/lab/run.mjs league 5
 - `artists.js`의 `Muse`: 카드 번호는 `등급*24+번호`라 새 카드는 71번 뒤에 붙이고 24는 바꾸지 않는다. 아이템 번호 0~43도 바꾸지 않는다.
 - `combat.js`: 사거리가 싸우는 중에 바뀌므로 `u.range`를 매번 다시 정한다. 흙 병사는 `rosters`가 아니라 `teams`에만 넣어 승패와 회복에서 뺀다. 화면에는 화가 그림을 흙빛으로 보여 주면 새 그림이 필요 없다.
 - `board.js`의 `iconOf`: 아이콘 10개는 GPT 몫이다. 그리기 전에는 글자로 나온다.
+
+## 다. 프리즘 영감 "미의 부활 퀴즈"
+사용자의 지시(2026-12-31): "미술사 퀴즈를 맞추고 예술의 부활템 1개 제공 / 퀴즈를 맞추지 못하면 완성 아이템 4개 중 선택 1 & 물감 5개 / 프리즘 단계로".
+
+| 순서 | 내용 |
+|---|---|
+| 1 | 프리즘 영감이 나올 때 "화구" 칸에 이 카드가 나온다(25초 안에 고르기) |
+| 2 | 고르면 바로 퀴즈 1문제, 15초, 보기 3개 |
+| 3 | 맞히면 부활템 3개를 보여 주고 1개를 고른다(10초) |
+| 4 | 틀리거나 시간이 지나면 완성 아이템 4개 중 1개를 고르고(10초) 물감 5개를 받는다 |
+| 5 | 맞혀도 틀려도 답과 설명 한 줄을 보여 준다. 고르지 않으면 맨 앞의 것을 받는다 |
+
+사용자는 맞혔을 때 "1개 제공"이라고만 했다. **셋 중 하나를 고르게 한 것은 Claude의 제안**이다(내 덱에 쓸 화가가 없는 아이템이 나올 수 있어서). 문제는 `quiz.mjs`에 30개(작품마다 3개)이고 사실은 위의 자료와 아래 자료로 확인했다. 사용자의 검토를 기다린다.
+
+**다른 프리즘 카드와 견준 세기**(덱 하나에만 카드를 주었을 때의 승률, 528판씩, 오차 약 ±3%p, 카드가 없으면 46 / 48%)
+
+| 카드 | 지금 규칙 | "가"와 함께 |
+|---|---|---|
+| 퀴즈 맞힘(부활템 셋 중 하나) | 66% | 64% |
+| 퀴즈 못 맞힘(완성 넷 중 하나, 물감 5는 빼고) | 58% | 58% |
+| 야외 화구함(재료 4개) | 61% | 59% |
+| 강렬한 붓질 / 점묘의 리듬 / 마지막 터치 | 64 / 68 / 65% | 61 / 65 / 63% |
+| 청동 주조 / 임파스토 / 혼합 매체 | 71 / 77 / 78% | 65 / 72 / 73% |
+
+맞히면 프리즘 카드의 가운데쯤이고, 틀리면 가장 약한 편이다. 그래서 보상 숫자는 사용자가 정한 그대로 두면 된다.
+
+**얼마나 자주 나오나**(Claude의 제안): 한 게임에 한 번, 프리즘이 처음 나오는 때에 방의 모두에게 이 카드를 한 장씩 보여 준다. 영감 세 번 가운데 프리즘이 한 번이라도 나올 확률이 약 70%라, 열 판에 일곱 판쯤 보게 된다.
+
+**적용할 때**
+- `artists.js`의 `Muse`: 72번 카드로 붙인다. `deal`의 등급 계산(`등급*24+번호`)은 그대로 두고, 프리즘 차례의 "화구" 칸만 바꾼다. 업데이트 전에 만든 방에서 고른 영감이 틀렸다고 나오지 않게 방에 표시를 두고, 표시가 있는 방에서만 바꾼다(`monthlyDraft`·`validDraft`는 화면과 서버가 함께 쓴다).
+- 시간: 영감 25초 + 퀴즈 15초 + 고르기 10초 = 최대 50초. 랭크에서 한 명 때문에 멈추는 것은 45초까지라, 가장 늦은 학생도 준비 시간이 30초는 남는다(사용자 규칙). `league.js`의 `formationLimit`도 25초 늘린다.
+- 서버는 답이 맞았는지 알 수 없다(뒤샹 퀴즈와 같다). 대신 부활템 개수를 이 카드와 특별전(24·30라운드)에서 받을 수 있는 수로 제한한다.
+- AI 연습 상대도 같은 카드를 고를 수 있으므로 `giftsFor`에서 결과를 정해 준다.
+- 더 확인한 자료: [라오콘 이야기](https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/museo-pio-clementino/Cortile-Ottagono/laocoonte.html), [미켈란젤로와 라오콘](https://www.worldhistory.org/article/1495/laocoon-the-suffering-of-a-trojan-priest--its-afte/), [라스코](https://www.worldhistory.org/Lascaux_Cave/), [카터와 투탕카멘](https://www.worldhistory.org/article/2063/the-discovery-of-tutankhamuns-tomb/), [샹폴리옹](https://www.livescience.com/archaeology/science-history-rosetta-stone-is-deciphered-opening-a-window-into-ancient-egyptian-civilization-sept-27-1822), [비너스](https://www.louvre.fr/en/explore/the-palace/ideal-greek-beauty), [병마용](https://www.history.com/articles/5-things-you-may-not-know-about-the-terra-cotta-army), [백제금동대향로](https://encykorea.aks.ac.kr/Article/E0024394)와 [향 연기 실험](https://koreascience.kr/article/JAKO201932555265763.page?lang=en), [네페르티티](https://www.smb.museum/en/museums-institutions/aegyptisches-museum-und-papyrussammlung/collection-research/bust-of-nefertiti/discovery-and-partage/), [천마도](https://encykorea.aks.ac.kr/Article/E0055853).
 
 ## 예전 2단계 안
 찬란한 아이템 36개와 유물 12개를 넣으려던 안은 위의 10개로 바꾸자고 제안했다. 승인되면 `items.json`, `skills.mjs`, `trial.patch`는 지워도 된다(`skills.mjs`는 1단계의 설계 기록이다).
