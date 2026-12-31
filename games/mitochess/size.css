@@ -2112,14 +2112,30 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 /* Skill texts: the card beside the board and the artist's notebook page. */
 .skillCard h4{display:flex;justify-content:space-between;gap:1em;margin:0;color:#ffe3a1;font-size:1.08em}
 .skillCard h4 span{color:#8fd0ff;font-weight:normal;white-space:nowrap}
-.skillCard p{margin:.22em 0 0}
-.skillCard i{font-style:normal;font-size:.86em;padding:0 .4em;margin-right:.2em;border-radius:.4em;background:#ffffff24;color:#ffe9c4}
-.skillCard .skillWhy{color:#cfc3dd;font-size:.92em}
+.skillCard{word-break:keep-all;overflow-wrap:anywhere}
+.skillCard p{margin:0}
+.skillPart{margin-top:.22em}
+/* The head of a block names the columns of its numbers: one, two and three stars. */
+.skillHead{display:flex;justify-content:space-between;align-items:baseline;gap:.6em}
+.skillHead i{font-style:normal;font-size:.86em;padding:0 .5em;border-radius:.4em;background:#ffffff24;color:#ffe9c4}
+.skillHead small{font-size:.86em;color:#cfc3dd;white-space:nowrap}
+/* One effect per line, the amount at the right edge. A long amount moves below its words. */
+.effect{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .3em;padding:.12em 0;line-height:1.27}
+.effect+.effect{border-top:1px dotted #ffffff2b}
+.effect span{flex:1 1 7.2em;text-wrap:balance}.effect :is(span,strong){letter-spacing:-.04em;word-spacing:-.06em}.effect b{letter-spacing:0}.effect .short{flex-basis:auto}
+.effect strong{flex:none;max-width:100%;margin-left:auto;text-align:right;font-weight:600;color:#fff}
+.effect b{font-weight:600;white-space:nowrap}
+.skillCard :is(u,s,em){text-decoration:none;font-style:normal}
+.skillCard s{opacity:.78;font-size:.94em}
+.skillCard em{margin:0 .07em;opacity:.55}.skillCard .range em{margin:0 .3em}
+.skillCard u{font-weight:800;color:#fff;border-bottom:2px solid currentColor}
+.skillCard .skillWhy{margin-top:.3em;text-wrap:balance;color:#cfc3dd;font-size:.92em}
 .byAttack{color:#ffb07c}.byHealth{color:#7ff0b4}
-.skillCard b{font-weight:600;white-space:nowrap}
-.skillCard u{text-decoration:none;font-weight:800;color:#fff;border-bottom:2px solid currentColor}
-#book .skillCard{padding:.7em .9em;border:1px solid #dbb47688;border-radius:.7em;background:#0000002e}
-#book .skillKey{font-size:.86em;opacity:.85}
+#book .skillCard{max-width:30em;padding:.7em .9em;border:1px solid #dbb47688;border-radius:.7em;background:#0000002e}
+#book .skillCard .effect{padding:.26em 0}#book .skillHead{margin-bottom:.1em}
+#book .skillHead small{font-family:inherit;letter-spacing:0;color:#cfc3dd}
+#book .skillKey{list-style:none;margin:.5em 0;padding:0;display:grid;gap:.18em;font-size:.88em;line-height:1.4;word-break:keep-all}
+#book .skillKey li{display:grid;grid-template-columns:6.2em 1fr;gap:.6em}
 #book .skillItems{list-style:none;margin:0;padding:0;display:grid;gap:.45em}
 #book .skillItems li{display:flex;align-items:center;gap:.6em;font-size:.92em;line-height:1.35}
 #book .skillItems li .workIcon{flex:none;font-size:24px}
@@ -2156,17 +2172,17 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  border:2px solid var(--rim,#edc783);border-radius:.8em;background:linear-gradient(150deg,#33253f,#141123);box-shadow:0 5px 18px #130b2499;color:#f6ecdc;font:clamp(11px,1.08cqw,18px)/1.4 system-ui,sans-serif;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 #stage #sideCard[hidden]{display:none}
 #sideCard *{font-size:inherit} /* undoes the board-wide text size, so the sizes below count from the card's own */
-#sideCard .skillCard h4{font-size:1.08em}#sideCard .skillCard i{font-size:.88em}#sideCard .skillCard .skillWhy{font-size:.94em}
+#sideCard .skillCard h4{font-size:1.08em}#sideCard .skillHead :is(i,small){font-size:.88em}#sideCard .skillHead small{color:#cfc3dd}#sideCard .effect s{font-size:.94em}#sideCard .skillCard .skillWhy{font-size:.94em}
 #sideCard header{position:relative;display:flex;align-items:center;gap:.5em;padding:.4em .45em;color:var(--ink,#fff);background:linear-gradient(100deg,var(--edge),var(--band) 42% 58%,var(--edge));border-bottom:1px solid var(--rim)}
 #sideCard header div{min-width:0;flex:1;line-height:1.25}
 #sideCard header :is(b,span,small){display:block;white-space:nowrap}
-#sideCard header b{font-size:1.16em}#sideCard header small{font-size:.9em;opacity:.9}
+#sideCard header b{font-size:1.16em}#sideCard header small{font-size:.9em;color:inherit;opacity:.85}
 #stage #sideCard header :is(.art,.monogram){position:static;flex:none;display:grid;place-items:center;width:3.4em;height:3.4em;padding:0;margin:0;border-radius:.6em;border:1px solid #ffffff66;background-color:#1c1530;transform:none;animation:none;filter:none;scale:none}
 #stage #sideCard header .monogram{font-size:1em;color:#fff}
 #stage #sideCard .shutCard{position:absolute;right:.2em;top:.2em;width:1.6em;height:1.6em;margin:0;padding:0;border:0;border-radius:50%;background:#0006;color:#fff;font:700 1.05em/1 system-ui;box-shadow:none}
 #stage #sideCard .shutCard::before{content:'';position:absolute;inset:-.5em}
-#sideCard .cardBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:.35em .6em 1em;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - 1.3em),#0000)}
-#sideCard .cardBody>*{margin:0;padding:.38em 0}
+#sideCard .cardBody{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:.35em .5em 1em;scrollbar-width:none;mask:linear-gradient(#000 calc(100% - 1.3em),#0000)}
+#sideCard .cardBody>*{margin:0;padding:.32em 0}
 #sideCard .cardBody>*+*{border-top:1px solid #eac07e40}
 #sideCard .peekStats{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 .6em;padding-top:0;color:#ddd3e6;white-space:nowrap;letter-spacing:-.04em;font-size:.94em}
 #sideCard .peekStats b{color:#fff;font-variant-numeric:tabular-nums}#sideCard .peekStats :is(em,i){font-style:normal}#sideCard .peekStats em{color:#7ff0b4;font-size:.86em}
@@ -2193,6 +2209,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
  #sideCard header div{flex:none}
  #stage #sideCard .shutCard{right:auto;left:.2em}
  #sideCard .cardBody{grid-area:1/2/3/3}
+ #sideCard .peekStats{grid-template-columns:repeat(4,auto)}
  #sideCard .wornCells{grid-area:2/1;gap:0;padding:.35em .4em}
  #sideCard .wornCells b{display:none}
 }

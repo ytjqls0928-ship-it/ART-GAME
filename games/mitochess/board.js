@@ -437,7 +437,7 @@ function cards(ids,formation,showRoles=false,showMovement=false){
 }
 function signatureInfo(i){
  const [range,,speed]=Combat.roles[roles[i]],p=painters[i];
- return Skills.card(i)+'<p class="skillKey">숫자는 1성/2성/3성이에요. <b class="byAttack">주황</b>은 공격력, <b class="byHealth">초록</b>은 최대 체력이 오르면 함께 커져요. 💧는 시작 마나/기술에 필요한 마나예요.</p>'+
+ return Skills.card(i)+Skills.key(i)+
   '<p>1성 체력 '+p.baseHp+' · 공격력 '+p.baseAtk+' · 사거리 '+range+'칸 · 초당 '+speed+'회</p>'+
   '<h4>추천 아이템</h4><ul class="skillItems">'+Skills.items(i).map(k=>'<li>'+iconOf(k)+'<span><b>'+Studio.all[k].name+'</b>'+Studio.all[k].effect+'</span></li>').join('')+'</ul>'
 }
