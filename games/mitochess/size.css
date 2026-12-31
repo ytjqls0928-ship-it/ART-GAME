@@ -2290,3 +2290,20 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 .paintCast.hausmann{color:#ffaf36;--edge:#f45113}
 .paintCast.hausmann b::after{box-shadow:0 0 .1em #fff6c1,0 0 .22em #ff7400}
 .paintCast.hausmann.bloom u::after{outline:.025em solid #ffdc88;outline-offset:.09em}
+.sculptor.heartfield{--portrait:url(sprites/heartfield-small-v1.webp);--poses:url(sprites/heartfield-v1.webp);--face-size:219%;--face-center:51% 48%}
+.paintCast.heartfield{color:#ffe8ba;--edge:#a98259;--flight:160ms}
+.paintCast.heartfield b::after{
+ right:0;width:.46em;height:.24em;margin-top:-.12em;border-radius:0;box-shadow:none;
+ background:linear-gradient(165deg,#fff 47%,#8c7d70 49%,#eadbc3 56%);
+ clip-path:polygon(0 0,100% 48%,9% 100%,25% 55%)
+}
+#stage .paintCast.heartfield u span{
+ position:absolute;left:40%;top:40%;width:21%;height:27%;border:1px solid ivory;
+ background:repeating-linear-gradient(#eadfca 0 2px,#746d64 2px 3px);
+ rotate:var(--turn)
+}
+#stage .paintCast.heartfield u span:nth-child(odd){background:radial-gradient(circle at 50% 35%,#ccc 22%,transparent 24%),linear-gradient(140deg,#222,#aaa 60%,#272324 61%)}
+#stage .paintCast.heartfield u span:nth-child(1){--turn:32deg;left:76%;top:4%}
+#stage .paintCast.heartfield u span:nth-child(2){--turn:121deg;left:79%;top:75%}
+#stage .paintCast.heartfield u span:nth-child(3){--turn:208deg;left:4%;top:71%}
+#stage .paintCast.heartfield u span:nth-child(4){--turn:306deg;left:0;top:3%}
