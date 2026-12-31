@@ -1756,7 +1756,6 @@ html.simpleEffects #stage #field button .unit .art.sculptor{background-image:var
 #field .renoirHeal::after{inset:20% -10%;animation-direction:reverse}
 @keyframes renoirLight{from{transform:rotate(-65deg) scale(.7)}to{transform:rotate(120deg) scale(1.12)}}
 
-.sculptor.signac{--portrait:url(sprites/signac-small-v1.webp);--poses:url(sprites/signac-v1.webp);--face-size:208%;--face-center:59% 35%}
 .sculptor.pissarro{--portrait:url(sprites/pissarro-small-v1.webp);--poses:url(sprites/pissarro-v1.webp);--face-size:228%;--face-center:51% 23%}
 #field .pissarroDots{
  position:absolute;pointer-events:none;opacity:0;z-index:5;inset:4%;
@@ -2242,3 +2241,18 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 }
 #stage :is(#people small,.duelist :is(b,small),.inspect) i{font:inherit}
 @media(min-aspect-ratio:1301/1000) and (max-height:560px){:root #stage #people.crowd button{margin:.05cqw 0;padding:0 .1cqw}:root #stage #people.crowd span{line-height:1.12}}
+.sculptor.signac{--portrait:url(sprites/signac-small-v2.webp);--poses:url(sprites/signac-v2.webp);--face-size:209%;--face-center:62% 45%}
+.sculptor.seurat{--portrait:url(sprites/seurat-small-v1.webp);--poses:url(sprites/seurat-v1.webp);--face-size:235%;--face-center:40% 46%}
+.paintCast.seurat{color:#a2f033;--edge:#753ddd;--flight:160ms}
+.paintCast.signac{color:#ff68ae;--edge:#ffc839}
+.paintCast:is(.signac,.seurat) b{background:none}
+.paintCast:is(.signac,.seurat) b::after{
+ background:currentColor;width:.14em;height:.12em;top:90%;
+ box-shadow:-.1em .12em var(--edge),-.2em -.07em 0 -.02em #ffee71,-.33em .08em 0 -.03em currentColor,-.42em -.1em 0 -.035em var(--edge)
+}
+.paintCast.signac.bloom u::before{display:none}
+#field .signacHeal{
+ position:absolute;pointer-events:none;opacity:0;inset:0;z-index:4;
+ background:radial-gradient(circle at 18% 65%,#ff57a8 4%,transparent 5%),radial-gradient(circle at 84% 48%,#ffeb69 4%,transparent 5%),radial-gradient(circle at 72% 75%,#ff58bc 3%,transparent 4%),radial-gradient(circle at 25% 29%,#ffe268 3%,transparent 4%)
+}
+#field .signacHeal::after{content:'';position:absolute;inset:0 34% 68%;background:#fff6af;clip-path:polygon(32% 0,68% 0,68% 32%,100% 32%,100% 68%,68% 68%,68% 100%,32% 100%,32% 68%,0 68%,0 32%,32% 32%)}
