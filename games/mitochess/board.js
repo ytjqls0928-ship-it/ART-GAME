@@ -1300,7 +1300,7 @@ async function begin(ranked){
    queue.close()
   }
   if(!ranked)info=await classroom('start',{ranked:false});
-  clearInterval(timer);hall.hidden=true;board.hidden=false;key=info.key;peers=[];view=xp=0;paint=4;clear();
+  clearInterval(timer);hall.hidden=true;board.hidden=false;window.SkillFx?.load();key=info.key;peers=[];view=xp=0;paint=4;clear();
   $('#title').textContent=ranked?(info.ghostAI?'유령 AI 랭크':'랭크게임'):'AI 연습게임';
   startRun(ranked,info.first,info.season,info.draftSeed);sync();
   // Prepare the arrival ring early, so the first fight does not stutter.
@@ -1924,6 +1924,19 @@ function clash(rival,verdict,raid){
  });
  const state=battle={falls:0,steps:0,rush:false,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
+ // Whom the personal skill being cast has reached so far, for its light and sound (skillfx.js).
+ let reached={hits:new Map(),healed:new Set()};
+ const showSkill=(from,to)=>{
+  const seen=reached;reached={hits:new Map(),healed:new Set()};
+  if(state.rush||!window.SkillFx)return;
+  const living=state.fighters.filter(u=>u.hp>0&&u!==from),gap=(a,b)=>Combat.distance(a.pos,b.pos),row=to.pos-to.pos%7,ends=[layout[row],layout[row+6]].map(c=>parseFloat(c.left)).sort((a,b)=>a-b);
+  SkillFx.cast(from,to,Object.assign(seen,{
+   covered:[from,...living].filter(u=>u.side===from.side&&100*u.shield/u.max>(u.bar?.at[1]||0)+1),
+   held:living.find(u=>u.side!==from.side&&u.stunned&&!u.lastStun),
+   near:living.filter(u=>u.side!==from.side&&gap(u,from)<2),friends:living.filter(u=>u.side===from.side),
+   close:u=>gap(u,from)<2,far:u=>gap(u,to)>1,row:[ends[0],ends[1]+parseFloat(layout[row].width)]
+  }),field,!simpleEffects.checked&&!reducedMotion.matches,from.side===mine)
+ };
  const tick=Combat.create(teams,{
  phantom(u,source){
   const el=u.el=document.createElement('button');
@@ -1948,6 +1961,7 @@ function clash(rival,verdict,raid){
   setTimeout(()=>ring.remove(),from.markDream?2000:520)
  },
  damage(from,to,amount){
+  if(from.casting)reached.hits.set(to,(reached.hits.get(to)||0)+1);
   if(!raid&&Atelier.tallyDamage(state.damage,{id:from.id,side:from.side^mine},amount)&&book.open)refreshMeters()
  },
  grid(from,target,targets){
@@ -1968,8 +1982,9 @@ function clash(rival,verdict,raid){
   u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
   place(u.el,dest)
  },
- heal(from,amount){if(from.side===mine&&from.heal)state.heal+=amount},
+ heal(from,amount,to){if(from.casting&&to)reached.healed.add(to);if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
+ if(from.casting)showSkill(from,to);
  if(state.rush)return; // Blows nobody saw need no sparks.
  if(figures.has(from.id))figureStrike(from,to);
  if(from.id===sculptor)return;

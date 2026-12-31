@@ -75,12 +75,23 @@ const extra=async(p,w,errs)=>{
   errs.push(...r);await p.screenshot({path:out+'/grand_'+w+'.png'})}
  // The lobby's stars rest behind the board and come back with the lobby.
  {const back=await p.evaluate(async()=>{const b=document.querySelector('#board'),sky=document.querySelector('#scene'),turn=()=>new Promise(r=>setTimeout(r));if(!sky.hidden||!document.body.hasAttribute('data-gaming'))return false;b.hidden=true;await turn();const a=!sky.hidden&&!document.body.hasAttribute('data-gaming');b.hidden=false;await turn();return a&&sky.hidden});if(!back)errs.push('게임과 로비의 별')}
- // One practice battle: her skill appears and nothing breaks.
+ // One practice battle: her skill appears and nothing breaks. The board tells skillfx.js about each cast.
+ await p.evaluate(()=>{const c=SkillFx.cast;window.__casts=[];SkillFx.cast=(a,b,s,f,light,mine)=>{__casts.push([a.id,light,s.hits.size+s.healed.size+s.covered.length,mine]);return c(a,b,s,f,light,mine)}});
  await p.evaluate(()=>{const m=__t.me();m.level=5;m.units.fill(null);[[13,8],[21,24],[22,23],[23,25]].forEach(([id,j])=>m.units[j]={id,star:1,gear:-1,items:[]});__t.draw()});
  const cast=p.waitForSelector('.boucherHeal',{state:'attached',timeout:14000}).then(()=>true,()=>false);
  await p.evaluate(()=>__t.end(0));
  const seen=await cast;if(!seen)errs.push('부셰 기술이 나오지 않음');
  await p.screenshot({path:out+'/boucher_battle_'+w+'.png'});
+ // Every artist's light can be drawn at every star, on one canvas; "효과 간소화" switches it off.
+ {const r=await p.evaluate(async()=>{const out=[],f=__t.fight(),rest=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<40&&!SkillFx.state().ready;i++)await rest(100);if(!f)return ['전투가 끝남'];
+   const a=f.fighters.find(u=>u.hp>0&&u.side===0),b=f.fighters.find(u=>u.hp>0&&u.side===1),field=document.querySelector('#field'),friends=f.fighters.filter(u=>u.hp>0&&u.side===0&&u!==a);if(!a||!b)return ['겨루는 말이 없음'];
+   for(const id of Object.keys(SkillFx.recipes).map(Number))for(const star of [1,2,3])for(const range of [1,4]){const from={...a,id,star,range,casts:2};
+    for(const to of [b,from])SkillFx.cast(from,to,{hits:new Map([[b,2]]),healed:new Set(friends),covered:[from],held:b,near:[b],friends,close:()=>true,far:()=>false,row:[5,95]},field,true,true);
+    if(!SkillFx.state().alive)out.push('빛이 없음 '+id+' '+star)}
+   await rest(400);if(document.querySelectorAll('.skillFx').length!==1)out.push('빛 그림판 '+document.querySelectorAll('.skillFx').length);
+   const real=__casts.filter(c=>!c[3]||friends.some(u=>u.id===c[0])||c[0]===a.id);if(!real.length||real.some(c=>!c[1]||!c[2]))out.push('스킬 알림 '+JSON.stringify(real));
+   const s=document.querySelector('#simpleEffects'),n=__casts.length;s.checked=true;s.onchange?.();for(let i=0;i<60&&__casts.length===n&&__t.fight();i++)await rest(100);if(__casts.slice(n).some(c=>c[1]))out.push('간소화에서도 빛');s.checked=false;s.onchange?.();return out});
+  errs.push(...r);console.log(w,'스킬 빛',await p.evaluate(()=>JSON.stringify([SkillFx.state(),__casts.length])))}
  console.log(w,'부셰 설명·전투',seen,errs);
 };
 // Dragging pieces by mouse and by finger: every visible part grabs, text is never selected, no piece is lost.
@@ -184,7 +195,7 @@ const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
  if(u.startsWith('/api/')){const a=u.split('/').pop();r.setHeader('content-type','application/json');
   return r.end(JSON.stringify(a==='login'?{nick:'테스트'}:a==='ranks'?{month:'2026-12',rows:[],accountLevel:1,xp:0}:a==='start'?{key:'testkey1234567',first:0,season:'2026-12'}:{peers:[]}))}
- const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint,end:ms=>{if(!countdown)startPreparation();countdown.end=Date.now()+ms},busy:()=>!!battle};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
+ const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint,end:ms=>{if(!countdown)startPreparation();countdown.end=Date.now()+ms},busy:()=>!!battle,fight:()=>battle};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
  const base='http://127.0.0.1:'+srv.address().port,b=await chromium.launch();let bad=0;
  await Promise.all([[1280,800],[1024,768],[844,390],[390,844]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(15000);const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss()});
   try{await p.goto(base+'/games/mitochess/?embedded=1');

@@ -191,4 +191,11 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
  for(const f of ['size.css','board.css','hall.css','picker.css']){const css=read(f).replace(/\/\*.*?\*\//gs,'');let i=-1;
   while((i=css.indexOf(':has(',i+1))>=0){let j=i+4,d=0;do{d+=(css[j]==='(')-(css[j]===')');j++}while(d);
    assert(!/:not\(|\*|(^|[\s>+~,(])\[/.test(css.slice(i+5,j-1))&&!/^[^{,]*\*/.test(css.slice(j)),f+' 느린 규칙 '+css.slice(Math.max(0,i-40),j+10))}}}
+// Light and sound of the skills: a recipe for every artist, made of shapes and sounds that exist. The full picture starts at three stars, at cost 4 and 5 already at two.
+{const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),w={},code=read('skillfx.js');vm.runInNewContext(code,{window:w,Atelier:A,addEventListener(){}});
+ const F=w.SkillFx,clips=vm.runInNewContext('('+read('sound.js').match(/const skillClips=(\{.*?\});/s)[1]+')'),hue=/^#[0-9a-f]{6}$/i;
+ live.forEach(p=>{const id=P.indexOf(p),r=F.recipes[id];assert(r&&hue.test(r[0])&&hue.test(r[1])&&clips[r[2]]&&r[3]>.4&&r[3]<2&&typeof r[4]==='function',p.name+' 스킬 효과');
+  assert.deepEqual([1,2,3].map(star=>F.full({id,star})),[false,p.c>3,true],p.name+' 그림이 나오는 별');assert.deepEqual([1,2,3].map(star=>F.finest({id,star})),[false,false,p.c>3],p.name+' 가장 큰 효과')});
+ for(const [,n] of code.matchAll(/\b(?:put|sign|shot)\('(\w+)'/g))assert(n in F.cells,'스킬 그림 '+n);
+ let end=0;for(const [at,length] of Object.values(clips).sort((a,b)=>a[0]-b[0])){assert(at>=end&&length>0,'스킬 소리 자리');end=at+length}}
 console.log('OK');
