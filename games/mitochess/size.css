@@ -2324,3 +2324,17 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 @keyframes auraClimb{0%{transform:scale(1.5,.1);opacity:0}28%{transform:scale(1,1);opacity:.85}100%{transform:scale(.35,1.1);opacity:0}}
 html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before,html.simpleEffects #stage .aura::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#stage .aura :is(b,i),#stage .aura::before,#stage .aura::after{animation:none!important}}
+.sculptor.ernst{--portrait:url(sprites/ernst-small-v1.webp);--poses:url(sprites/ernst-v1.webp);--face-size:240%;--face-center:52% 23%}
+#field .ernstShield,#field .ernstSplash{
+ position:absolute;opacity:0;pointer-events:none;z-index:4;border-radius:46% 54% 60% 40% / 55% 42% 58% 45%
+}
+#field .ernstShield{
+ inset:-43% -9% 10%;border:2px solid #b6ee84;
+ background:radial-gradient(ellipse,transparent 42%,#77c24244 61%,#25552bbb);
+ box-shadow:inset 0 0 9px #96da58,0 0 5px #486b28
+}
+#field .ernstSplash,#field .ernstShield::after{
+ inset:11% 30% 50%;background:radial-gradient(ellipse at 33% 20%,#efffb8,#79ac35 23%,#29491a 77%);
+ box-shadow:-21cqw -13cqw 0 -13cqw #8bb941,21cqw 9cqw 0 -12cqw #507b28,13cqw -19cqw 0 -15cqw #95be49
+}
+#field .ernstShield::after{content:'';position:absolute;inset:72% 37% 9%;border-radius:50% 40% 55% 32%}
