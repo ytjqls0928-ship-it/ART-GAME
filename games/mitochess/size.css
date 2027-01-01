@@ -2380,3 +2380,10 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 .paintCast.mondrian i::after,.paintCast.mondrian u::after{border-radius:0;box-shadow:none}
 .paintCast.mondrian u::before{background:#fff;clip-path:polygon(0 46%,46% 46%,46% 0,54% 0,54% 46%,100% 46%,100% 54%,54% 54%,54% 100%,46% 100%,46% 54%,0 54%)}
 .paintCast.mondrian i,.paintCast.mondrian u,.paintCast.mondrian b::after{rotate:var(--upright)}
+.sculptor.duchamp{--portrait:url(sprites/duchamp-small-v2.webp);--poses:url(sprites/duchamp-v2.webp);--face-size:203%;--face-center:32% 36%}
+.paintCast.duchamp{color:#ff76b5;--edge:#9e1558;--flight:160ms}
+.paintCast.duchamp b::after{
+ right:-.14em;width:.65em;height:.18em;margin-top:-.09em;border-radius:0;
+ background:linear-gradient(#ff85c8,#e43182 48%,#810c47 55%,#e23287);
+ clip-path:polygon(0 0,20% 0,28% 38%,73% 38%,68% 0,100% 50%,68% 100%,73% 62%,28% 62%,20% 100%,0 100%,8% 50%)
+}
