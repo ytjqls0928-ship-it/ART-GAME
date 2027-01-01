@@ -2395,3 +2395,13 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 .sculptor.magritte{--portrait:url(sprites/magritte-small-v1.webp);--poses:url(sprites/magritte-v1.webp);--face-size:218%;--face-center:44% 46%}
 .sculptor.dali{--portrait:url(sprites/dali-small-v1.webp);--poses:url(sprites/dali-v1.webp);--face-size:210%;--face-center:54% 32%}
 :root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.masson,.miro,.chagall,.magritte,.dali){width:calc(var(--size)*1.7)}
+
+/* Pop art: keep the body centered while leaving room for impact artwork. */
+.sculptor.oldenburg{--portrait:url(sprites/oldenburg-small-v1.webp);--poses:url(sprites/oldenburg-v1.webp);--face-size:189%;--face-center:54% 16%}
+.sculptor.indiana{--portrait:url(sprites/indiana-small-v1.webp);--poses:url(sprites/indiana-v1.webp);--face-size:175%;--face-center:61% 10%}
+.sculptor.hamilton{--portrait:url(sprites/hamilton-small-v1.webp);--poses:url(sprites/hamilton-v1.webp);--face-size:202%;--face-center:56% 13%}
+.sculptor.warhol{--portrait:url(sprites/warhol-small-v1.webp);--poses:url(sprites/warhol-v1.webp);--face-size:195%;--face-center:51% 41%}
+.sculptor.lichtenstein{--portrait:url(sprites/lichtenstein-small-v1.webp);--poses:url(sprites/lichtenstein-v1.webp);--face-size:200%;--face-center:57% 17%}
+.sculptor.haring{--portrait:url(sprites/haring-small-v1.webp);--poses:url(sprites/haring-v1.webp);--face-size:186%;--face-center:51% 9%}
+:root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.oldenburg,.indiana,.hamilton,.haring){width:calc(var(--size)*1.4)}
+:root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.warhol,.lichtenstein){width:calc(var(--size)*1.85)}
