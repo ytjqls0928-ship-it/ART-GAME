@@ -2368,3 +2368,15 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
  font:bold .29em/1 sans-serif;text-align:center;color:#fffbe0;
  background:#632982;box-shadow:0 0 .22em #ec8bea,inset 0 0 0 .055em #ffbeed
 }
+.sculptor.mondrian{--portrait:url(sprites/mondrian-small-v1.webp);--poses:url(sprites/mondrian-v1.webp);--face-size:240%;--face-center:50% 13%}
+.paintCast.mondrian{--flight:160ms;color:#fff;--edge:#ffdc00}
+.paintCast.mondrian b{height:.06em;margin-top:-.03em;border-radius:0;background:linear-gradient(90deg,transparent,#fff)}
+.paintCast.mondrian b::after{
+ right:-.1em;width:.32em;height:.32em;margin-top:-.16em;border-radius:0;
+ background:linear-gradient(90deg,transparent 42%,black 42% 49%,transparent 49%),linear-gradient(transparent 57%,black 57% 64%,transparent 64%),conic-gradient(at 45% 60%,#f00 25%,#fff 25% 50%,#04f 50% 75%,#ffdc00 75%);
+ box-shadow:0 0 0 .018em #111
+}
+.paintCast.mondrian i,.paintCast.mondrian u{background:none}
+.paintCast.mondrian i::after,.paintCast.mondrian u::after{border-radius:0;box-shadow:none}
+.paintCast.mondrian u::before{background:#fff;clip-path:polygon(0 46%,46% 46%,46% 0,54% 0,54% 46%,100% 46%,100% 54%,54% 54%,54% 100%,46% 100%,46% 54%,0 54%)}
+.paintCast.mondrian i,.paintCast.mondrian u,.paintCast.mondrian b::after{rotate:var(--upright)}
