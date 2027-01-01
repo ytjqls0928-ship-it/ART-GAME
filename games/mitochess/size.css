@@ -2348,3 +2348,9 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 #field .fauveHit{position:absolute;pointer-events:none;opacity:0;z-index:4;inset:-8% 15% 38%;background:radial-gradient(white,#ffdb32 20%,#ff6724 50%,#dc1736);clip-path:polygon(0 22%,38% 34%,49% 0,61% 34%,98% 10%,71% 53%,100% 70%,62% 65%,50% 100%,35% 68%,0 85%,23% 52%)}
 #field .fauveHit.rouault{background:conic-gradient(#ffc619,#42e8d5,#ffe24d,#3688fc,#ffc619)}
 #field .fauveHit.vlaminck{background:linear-gradient(125deg,#ffc800,#ff4021,#b41124);border-radius:80% 15%;clip-path:none;scale:1 .46}
+.sculptor.braque{--portrait:url(sprites/braque-small-v1.webp);--poses:url(sprites/braque-v1.webp);--face-size:222%;--face-center:49% 26%}
+#field .braqueHit{
+ position:absolute;pointer-events:none;opacity:0;z-index:4;inset:-8% 15% 38%;
+ background:conic-gradient(#ffca83,#fff6df 18%,#229985 19%,#91ead9 47%,#db9646 48%,#ffe1b8 75%,#32b7a6 76%,#096558);
+ clip-path:polygon(0 8%,42% 27%,60% 0,62% 36%,100% 17%,77% 63%,54% 54%,72% 98%,37% 71%,5% 88%,28% 46%)
+}
