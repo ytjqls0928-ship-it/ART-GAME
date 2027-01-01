@@ -7,26 +7,32 @@
 <meta name="apple-mobile-web-app-title" content="미토체스">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-body{margin:0;background:#191224;overflow:hidden;overscroll-behavior:none}
-iframe{
- --left:env(safe-area-inset-left);
- --right:env(safe-area-inset-right);
+body{
+ --top:env(safe-area-inset-top);--bottom:env(safe-area-inset-bottom);
+ --left:env(safe-area-inset-left);--right:env(safe-area-inset-right);
  --w:calc(100vw - var(--left) - var(--right));
- --h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
- position:fixed;top:env(safe-area-inset-top);left:var(--left);
- border:0;width:var(--w);height:var(--h)
+ --h:calc(100dvh - var(--top) - var(--bottom));
+ margin:0;background:#191224;overflow:hidden;overscroll-behavior:none
 }
-/* Draw behind the cutout and home indicator, but keep controls inset. */
+iframe{position:fixed;top:var(--top);left:var(--left);border:0;width:var(--w);height:var(--h)}
+/* Play right down to the home indicator. The strips that stay free carry on the arena picture, mirrored, so no side looks empty. One pixel reaches under the game to hide the seam. */
+.rim{display:none;position:fixed;pointer-events:none;background:url(sprites/arena-paint-v1.webp) 0 0/var(--w) var(--h) no-repeat}
 @media(orientation:landscape){
- body.arena{background:#25465d;height:100dvh}
- body.arena iframe{
+ body.arena{
   --left:calc(env(safe-area-inset-left) * .8);
-  --right:calc(env(safe-area-inset-right) * .8)
+  --right:calc(env(safe-area-inset-right) * .8);
+  --bottom:calc(env(safe-area-inset-bottom) * .3);
+  background:#25465d;height:100dvh
  }
- body.arena[data-cutout="left"] iframe{--right:calc(env(safe-area-inset-right) * .38)}
- body.arena[data-cutout="right"] iframe{--left:calc(env(safe-area-inset-left) * .38)}
+ body.arena[data-cutout="left"]{--right:calc(env(safe-area-inset-right) * .38)}
+ body.arena[data-cutout="right"]{--left:calc(env(safe-area-inset-left) * .38)}
+ .arena .rim{display:block}
+ .rim.west,.rim.east{top:var(--top);height:var(--h);transform:scaleX(-1)}
+ .rim.west{left:0;width:calc(var(--left) + 1px)}
+ .rim.east{right:0;width:calc(var(--right) + 1px);background-position:100% 0}
+ .rim.foot{left:0;bottom:0;width:100%;height:calc(var(--bottom) + 1px);background-position:var(--left) 100%;background-repeat:repeat-x;transform:scaleY(-1)}
 }
 @media(orientation:portrait){
  .wide{width:var(--h);height:var(--w);transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 }
-</style><iframe title="미토체스" src="index.html?embedded=1" allowfullscreen></iframe></html>
+</style><i class="rim west"></i><i class="rim east"></i><i class="rim foot"></i><iframe title="미토체스" src="index.html?embedded=1" allowfullscreen></iframe></html>
