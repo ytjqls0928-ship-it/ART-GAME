@@ -2361,3 +2361,10 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
  background:conic-gradient(#75e8e6 0 23%,#387a98 23% 44%,#ffb846 44% 74%,#a31d46 74%);
  clip-path:polygon(0 0,100% 45%,21% 100%,33% 52%)
 }
+.sculptor.kandinsky{--portrait:url(sprites/kandinsky-small-v1.webp);--poses:url(sprites/kandinsky-v1.webp);--face-size:222%;--face-center:42% 12%}
+.paintCast.kandinsky{color:#ec8bea;--edge:#734ddc}
+.paintCast.kandinsky b::after{
+ content:"♪";right:-.42em;width:1em;height:1em;margin-top:-.5em;
+ font:bold .29em/1 sans-serif;text-align:center;color:#fffbe0;
+ background:#632982;box-shadow:0 0 .22em #ec8bea,inset 0 0 0 .055em #ffbeed
+}
