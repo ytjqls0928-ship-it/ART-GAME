@@ -2354,3 +2354,10 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
  background:conic-gradient(#ffca83,#fff6df 18%,#229985 19%,#91ead9 47%,#db9646 48%,#ffe1b8 75%,#32b7a6 76%,#096558);
  clip-path:polygon(0 8%,42% 27%,60% 0,62% 36%,100% 17%,77% 63%,54% 54%,72% 98%,37% 71%,5% 88%,28% 46%)
 }
+.sculptor.picasso{--portrait:url(sprites/picasso-small-v1.webp);--poses:url(sprites/picasso-v1.webp);--face-size:222%;--face-center:50% 27%}
+.paintCast.picasso{color:#76edff;--edge:#356bc1;--flight:160ms}
+.paintCast.picasso b::after{
+ right:-.1em;width:.38em;height:.33em;margin-top:-.165em;border-radius:0;
+ background:conic-gradient(#75e8e6 0 23%,#387a98 23% 44%,#ffb846 44% 74%,#a31d46 74%);
+ clip-path:polygon(0 0,100% 45%,21% 100%,33% 52%)
+}
