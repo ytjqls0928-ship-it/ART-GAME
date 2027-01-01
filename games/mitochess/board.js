@@ -672,15 +672,20 @@ function tagPage(t,sample=null){
 }
 // The quiz uses the five offer columns. The shop, reservations and free rerolls stay intact.
 const fieldNow=()=>battle?.formation??me.units.slice(0,28);
+// Once answered, the quiz stays a moment longer: a green line round a right choice, or a red line round the right answer after a wrong one.
+const markTime={right:900,wrong:1500};
+let marked=null,shopBack=-1e9;
 function dadaQuiz(){
- const state=quest.dada;
- if(view||me.ended||!Dada.prepare(state,round,fieldNow())||state.folded)return '';
- const prompt=Dada.questions[state.question][2];
- return '<section id="dadaQuiz" aria-label="뒤샹의 미술 퀴즈">'+
+ const state=quest.dada,seen=marked?.state===state&&marked.round===round&&state.answered&&state.question!=null&&performance.now()<marked.until?marked:null;
+ if(view||me.ended||!seen&&(!Dada.prepare(state,round,fieldNow())||state.folded))return '';
+ const [,,prompt,truth]=Dada.questions[state.question];
+ const mark=(text,i)=>!seen?'':text===truth?seen.correct?'right':'truth':i===seen.pick?'miss':'rest';
+ const choice=(text,i)=>{const m=mark(text,i);return '<button data-answer="'+i+'" data-round="'+round+'"'+(m?' data-mark="'+m+'"':'')+'><i>'+({right:'✓',truth:'✓',miss:'✕'}[m]||i+1)+'</i>'+text+'</button>'};
+ return '<section id="dadaQuiz"'+(seen?' class="'+(seen.correct?'solved':'missed')+'"':'')+' aria-label="뒤샹의 미술 퀴즈">'+
   '<div class="dadaStamp" aria-hidden="true"><span>D<span>A</span><span>D</span>A</span></div>'+
-  '<div class="dadaBody"><header><b>뒤샹의 퀴즈</b><span>작품 '+state.collection.length+'점</span><button data-show-shop>상점 보기　›</button></header>'+
+  '<div class="dadaBody"><header role="status"><b>'+(!seen?'뒤샹의 퀴즈':seen.correct?'정답이에요!':'아쉬워요')+'</b><span>'+(!seen?'작품 '+state.collection.length+'점':seen.correct?'작품 +1':'정답은 '+truth)+'</span><button data-show-shop>상점 보기　›</button></header>'+
   '<h4 id="dadaPrompt">'+prompt+'</h4><div role="group" aria-labelledby="dadaPrompt">'+
-  state.choices.map((text,i)=>'<button data-answer="'+i+'" data-round="'+round+'"><i>'+(i+1)+'</i>'+text+'</button>').join('')+'</div></div></section>'
+  state.choices.map(choice).join('')+'</div></div></section>'
 }
 function updateDadaAction(){
  const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length,fewest=Math.min(...Dada.trades.keys());
@@ -726,13 +731,19 @@ function exchangeWorks(size){
 }
 function giveAnswer(button){
  if(+button.dataset.round!==round||me.ended||!button.isConnected)return;
- const result=Dada.answer(quest.dada,round,fieldNow(),+button.dataset.answer);
+ const state=quest.dada,pick=+button.dataset.answer,result=Dada.answer(state,round,fieldNow(),pick);
  if(!result)return;
- const {correct,artist,work,answer}=result;
+ const {correct,artist,work,answer}=result,wait=correct?markTime.right:markTime.wrong;
  logEvent(correct?'뒤샹 · '+artist+' 〈'+work+'〉 소장':'뒤샹 · 오답 · 정답은 '+answer);
+ const mine=marked={state,round,pick,correct,until:performance.now()+wait};
  clear();draw();
- // Absorb the second tap of a double click before it can purchase the card underneath.
- guardShop()
+ setTimeout(()=>{
+  if(marked!==mine)return;
+  marked=null;
+  if(board.hidden||view||me.ended)return;
+  // The cards come back under the finger, so a late tap on the quiz must not buy one.
+  draw();guardShop();shopBack=performance.now()
+ },wait)
 }
 let guardUntil=0;
 function guardShop(){guardUntil=performance.now()+330}
@@ -3056,17 +3067,17 @@ board.addEventListener('click',e=>{
   return draw(!s.ready?'세잔·고갱·고흐 중 두 명이 있어야 징표가 활성화돼요':s.marked.size===me.seals?'징표를 받은 화가를 누르면 회수해요':'빛나는 아군을 누르면 징표를 주거나 회수해요')
  }
  if(d.answer!=null)return giveAnswer(b);
- if(d.showShop!=null){quest.dada.folded=true;clear();draw();guardShop();return}
+ if(d.showShop!=null){marked=null;quest.dada.folded=true;clear();draw();guardShop();return}
  if(b.id==='dadaAction'){
   if(b.dataset.resume==='yes'){quest.dada.folded=false;clear();draw();return}
   return collectionPage()
  }
  if(d.buy!=null){
-  if(e.detail>1&&performance.now()<guardUntil)return;
+  if(e.detail>1&&performance.now()<guardUntil||performance.now()<shopBack+250)return;
   return buy(+d.buy)
  }
  switch(b.id){
- case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz'))quest.dada.folded=true;shop=roll();sfx('roll');break;
+ case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz')){marked=null;quest.dada.folded=true}shop=roll();sfx('roll');break;
  case 'xp':if(me.level===10)return say('최고 레벨입니다');if(spendable()<4)return say('물감이 부족해요');paint-=4;gain(4);sfx('xp');break;
  case 'sell':{
   const sold=me.units[selected];

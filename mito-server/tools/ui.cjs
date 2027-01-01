@@ -29,6 +29,18 @@ const extra=async(p,w,errs)=>{
   if(n===8)await p.screenshot({path:out+'/fauve_'+w+'.png'});
   await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].pop().close());
  }
+ // Duchamp's quiz marks its answer for a moment: green round a right choice, red round the right answer after a wrong one.
+ {const at=await p.evaluate(()=>Atelier.names.indexOf('뒤샹')),kept=await p.evaluate(()=>{const m=__t.me();return {units:m.units.slice(),level:m.level,round:__t.round()}});
+  for(const [kind,color] of [['right','rgb(75, 226, 138)'],['truth','rgb(255, 90, 82)']]){
+   const i=await p.evaluate(([id,good])=>{const m=__t.me();m.level=9;m.units.fill(null);m.units[10]=Atelier.unit(id);__t.round(good?10:11);__t.draw();const s=__t.q().dada,t=Dada.questions[s.question][3];return s.choices.findIndex(c=>(c===t)===good)},[at,kind==='right']);
+   await p.click('[data-answer="'+i+'"]');
+   const r=await p.evaluate(kind=>{const b=[...document.querySelectorAll('[data-answer]')],s=__t.q().dada,t=Dada.questions[s.question][3],lit=b.filter(x=>/right|truth/.test(x.dataset.mark));return {marks:b.map(x=>x.dataset.mark).join(),n:lit.length,truth:!!lit[0]?.textContent.includes(t),line:lit[0]&&getComputedStyle(lit[0]).borderTopColor,wide:b.some(x=>x.scrollWidth>x.clientWidth+1)}},kind);
+   if(r.n!==1||!r.truth||!r.marks.includes(kind)||r.line!==color||r.wide)errs.push('뒤샹 정답 표시 '+JSON.stringify(r));
+   await p.screenshot({path:out+'/quiz_'+kind+'_'+w+'.png'});
+   const t0=Date.now();await p.waitForFunction(()=>!document.querySelector('#dadaQuiz')&&document.querySelectorAll('#dock .offer').length>2,null,{timeout:6000}).catch(()=>errs.push('퀴즈 뒤 상점'));
+   if(Date.now()-t0>3500)errs.push('정답 표시가 길다 '+(Date.now()-t0))
+  }
+  await p.evaluate(k=>{const m=__t.me();m.units.splice(0,m.units.length,...k.units);m.level=k.level;__t.round(k.round);__t.draw()},kept)}
  // The redesign: the Dada deck, the unlock rule for Van Gogh, two founders for one seal, and the new sub synergy.
  {const r=await p.evaluate(()=>{const d=()=>[...document.querySelectorAll('dialog[open]')].pop(),out=[],see=(what,...words)=>{const t=d().innerText;for(const x of words)if(!t.includes(x))out.push(what+' '+x);if(/undefined|NaN|null/.test(t))out.push(what+' 빈 값');if(d().scrollWidth>d().clientWidth+1)out.push(what+' 넘침')};
    const A=Atelier;for(const [name,ids] of A.builds){document.querySelector('#library').click();const at=[...d().querySelectorAll('button')].find(b=>b.innerText.includes(name)&&(b.dataset.build!=null||b.dataset.style));if(!at){out.push('덱 없음 '+name);d().close();continue}at.click();[...d().querySelectorAll('[data-size]')].pop()?.click();see('덱 '+name,...ids.map(i=>A.names[i]));d().close()}
