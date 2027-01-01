@@ -683,7 +683,7 @@ function dadaQuiz(){
   state.choices.map((text,i)=>'<button data-answer="'+i+'" data-round="'+round+'"><i>'+(i+1)+'</i>'+text+'</button>').join('')+'</div></div></section>'
 }
 function updateDadaAction(){
- const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length;
+ const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length,fewest=Math.min(...Dada.trades.keys());
  const active=Dada.active(fieldNow());
  const visible=!view&&!me.ended&&selected<0&&(active||n||s.records.length);
  btn.hidden=!visible;$('#sell').hidden=visible;
@@ -691,10 +691,10 @@ function updateDadaAction(){
  const resume=active&&s.round===round&&s.folded&&!s.answered;
  const record=s.records[0];
  const result=record?.round===round?(record.correct?'정답 · 작품 +1':'정답은 '+Dada.questions[record.question][3]):'';
- btn.classList.toggle('tradeReady',n>=3);
+ btn.classList.toggle('tradeReady',n>=fewest);
  btn.dataset.resume=resume?'yes':'no';
- btn.innerHTML='<strong>'+(resume?'퀴즈 열기':'작품 '+n+'점 · '+(n>=3?'교환':'보관함'))+'</strong>'+
-  '<small>'+(resume?'소장 작품 '+n+'점':result||'3점 → 5　·　5점 → 10')+'</small>'
+ btn.innerHTML='<strong>'+(resume?'퀴즈 열기':'작품 '+n+'점 · '+(n>=fewest?'교환':'보관함'))+'</strong>'+
+  '<small>'+(resume?'소장 작품 '+n+'점':result||[...Dada.trades].map(t=>t.join('점 → ')).join('　·　'))+'</small>'
 }
 function collectionPage(notice=''){
  const s=quest.dada,n=s.collection.length;
