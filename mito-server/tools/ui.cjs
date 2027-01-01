@@ -47,6 +47,11 @@ const extra=async(p,w,errs)=>{
   await p.waitForTimeout(400);await p.screenshot({path:out+'/leave_'+w+'.png'});
   const fit=await p.evaluate(()=>{const r=document.querySelector('#leaveAsk').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.querySelector('#leaveAsk').innerText.includes('게임에서 정말 나가시겠습니까?')});if(!fit)errs.push('로비로 창');
   await p.click('#stayHere');s=await seen();if(s.ask||s.gone)errs.push('계속하기 '+JSON.stringify(s));}
+ // Oldenburg is no larger than the other tanks.
+ {const kept=await p.evaluate(()=>{const m=__t.me();return {units:m.units.slice(),level:m.level,round:__t.round()}});
+  const size=await p.evaluate(()=>{const A=Atelier,m=__t.me(),ids=['올덴버그','루오'].map(n=>A.names.indexOf(n));m.units.fill(null);ids.forEach((id,i)=>{m.units[8+i]=A.unit(id);m.units[30+i]=A.unit(id)});__t.draw();const h=s=>document.querySelector(s+' .sculptor').offsetHeight;return [h('[data-slot="8"]')/h('[data-slot="9"]'),h('[data-slot="30"]')/h('[data-slot="31"]')]});
+  if(size.some(r=>r<.78||r>.9))errs.push('올덴버그 크기 '+size);
+  await p.evaluate(k=>{const m=__t.me();m.units.splice(0,m.units.length,...k.units);m.level=k.level;__t.round(k.round);__t.draw()},kept)}
  // The redesign: the Dada deck, the unlock rule for Van Gogh, two founders for one seal, and the new sub synergy.
  {const r=await p.evaluate(()=>{const d=()=>[...document.querySelectorAll('dialog[open]')].pop(),out=[],see=(what,...words)=>{const t=d().innerText;for(const x of words)if(!t.includes(x))out.push(what+' '+x);if(/undefined|NaN|null/.test(t))out.push(what+' 빈 값');if(d().scrollWidth>d().clientWidth+1)out.push(what+' 넘침')};
    const A=Atelier;for(const [name,ids] of A.builds){document.querySelector('#library').click();const at=[...d().querySelectorAll('button')].find(b=>b.innerText.includes(name)&&(b.dataset.build!=null||b.dataset.style));if(!at){out.push('덱 없음 '+name);d().close();continue}at.click();[...d().querySelectorAll('[data-size]')].pop()?.click();see('덱 '+name,...ids.map(i=>A.names[i]));d().close()}

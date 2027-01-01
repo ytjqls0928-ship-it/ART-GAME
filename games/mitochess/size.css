@@ -1901,9 +1901,9 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #field .row:nth-child(6){--cap:163cqh}
 :root #stage #field .row:nth-child(7){--cap:154cqh}
 :root #stage #field .row:nth-child(8){--cap:146cqh}
-:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-6%}
-:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(73cqw + 62cqh,173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-2%}
-:root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1));width:var(--size);height:auto;bottom:-6cqh}
+:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),173cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:var(--size);bottom:-6%}
+:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(73cqw + 62cqh,173cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:var(--size);bottom:-2%}
+:root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:auto;bottom:-6cqh}
 :root #stage #bench [data-star] .unit :is(.art,.monogram){scale:none}
 :root #stage #field button .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(var(--cap,146cqh)*.54,84cqw)*var(--grow,1));width:var(--size);height:var(--size)}
 :root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(74cqh,84cqw)*var(--grow,1));width:var(--size);height:var(--size);max-width:none}
@@ -2149,7 +2149,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #book .skillItems li .workIcon{flex:none;font-size:24px}
 #book .skillItems b{display:block}
 /* Health, mana and items above each piece on the board; the bench has none. One health cell is 100 points, one mana cell 10. */
-:root #stage #field .vitals{--figure:min(var(--cap,146cqh),173cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*.96 - 6%);width:86cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
+:root #stage #field .vitals{--figure:min(var(--cap,146cqh),173cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*var(--trim,1)*.96 - 6%);width:86cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
 :root #stage.playing #field .vitals{--figure:min(73cqw + 62cqh,173cqw)}
 :root #stage #field .vitals.low{bottom:calc(var(--figure)*var(--grow,1)*.54 + 20%)}
 :root #stage #field .vitals.beast{bottom:112%}
@@ -2413,6 +2413,8 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 .sculptor.dali{--portrait:url(sprites/dali-small-v1.webp);--poses:url(sprites/dali-v1.webp);--face-size:210%;--face-center:54% 32%}
 :root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.masson,.miro,.chagall,.magritte,.dali){width:calc(var(--size)*1.7)}
 
+/* His drawing fills more of its frame than any other, so he stood out: one step smaller, on the board and the bench. The bars follow. */
+#stage button:has(.oldenburg){--trim:.84}
 /* Pop art: keep the body centered while leaving room for impact artwork. */
 .sculptor.oldenburg{--portrait:url(sprites/oldenburg-small-v1.webp);--poses:url(sprites/oldenburg-v1.webp);--face-size:189%;--face-center:54% 16%}
 .sculptor.indiana{--portrait:url(sprites/indiana-small-v1.webp);--poses:url(sprites/indiana-v1.webp);--face-size:175%;--face-center:61% 10%}
