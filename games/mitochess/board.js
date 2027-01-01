@@ -1,7 +1,7 @@
 (()=>{
 const {synergyGrade,mainRate,mainBonus,modern,impressionRules,painters,names,roles,cost,effects,milestones,schools,rococo,thresholds,members,count,measure,value,list,unit,strike,balanced,stats,builds,plans,pact,canSeal,awardSeals,toggleSeal,planGroup}=Atelier;
 const sculptor=names.indexOf('미켈란젤로');
-const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('페르메이르'),'vermeer'],[names.indexOf('할스'),'hals'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('카사트'),'cassatt'],[names.indexOf('고야'),'goya'],[names.indexOf('컨스터블'),'constable'],[names.indexOf('팔코네'),'falconet'],[names.indexOf('우동'),'houdon'],[names.indexOf('에이킨스'),'eakins'],[names.indexOf('마네'),'manet'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시냐크'),'signac'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas'],[names.indexOf('쇠라'),'seurat'],[names.indexOf('아르프'),'arp'],[names.indexOf('만 레이'),'manray'],[names.indexOf('피카비아'),'picabia'],[names.indexOf('하우스만'),'hausmann'],[names.indexOf('하트필드'),'heartfield']]);
+const figures=new Map([[sculptor,'michelangelo'],[names.indexOf('라파엘로'),'raphael'],[names.indexOf('티치아노'),'titian'],[names.indexOf('다빈치'),'davinci'],[names.indexOf('뒤러'),'durer'],[names.indexOf('도나텔로'),'donatello'],[names.indexOf('보티첼리'),'botticelli'],[names.indexOf('브루넬레스키'),'brunelleschi'],[names.indexOf('베로키오'),'verrocchio'],[names.indexOf('카라바조'),'caravaggio'],[names.indexOf('베르니니'),'bernini'],[names.indexOf('벨라스케스'),'velazquez'],[names.indexOf('렘브란트'),'rembrandt'],[names.indexOf('페르메이르'),'vermeer'],[names.indexOf('할스'),'hals'],[names.indexOf('루벤스'),'rubens'],[names.indexOf('와토'),'watteau'],[names.indexOf('부셰'),'boucher'],[names.indexOf('프라고나르'),'fragonard'],[names.indexOf('카노바'),'canova'],[names.indexOf('다비드'),'david'],[names.indexOf('앵그르'),'ingres'],[names.indexOf('카우프만'),'kauffman'],[names.indexOf('프리드리히'),'friedrich'],[names.indexOf('제리코'),'gericault'],[names.indexOf('들라크루아'),'delacroix'],[names.indexOf('터너'),'turner'],[names.indexOf('밀레'),'millet'],[names.indexOf('도미에'),'daumier'],[names.indexOf('쿠르베'),'courbet'],[names.indexOf('모네'),'monet'],[names.indexOf('모리조'),'morisot'],[names.indexOf('르누아르'),'renoir'],[names.indexOf('카사트'),'cassatt'],[names.indexOf('고야'),'goya'],[names.indexOf('컨스터블'),'constable'],[names.indexOf('팔코네'),'falconet'],[names.indexOf('우동'),'houdon'],[names.indexOf('에이킨스'),'eakins'],[names.indexOf('마네'),'manet'],[names.indexOf('피사로'),'pissarro'],[names.indexOf('시냐크'),'signac'],[names.indexOf('시슬레'),'sisley'],[names.indexOf('드가'),'degas'],[names.indexOf('쇠라'),'seurat'],[names.indexOf('아르프'),'arp'],[names.indexOf('만 레이'),'manray'],[names.indexOf('피카비아'),'picabia'],[names.indexOf('하우스만'),'hausmann'],[names.indexOf('하트필드'),'heartfield'],[names.indexOf('에른스트'),'ernst'],[names.indexOf('뒤피'),'dufy'],[names.indexOf('루오'),'rouault'],[names.indexOf('블라맹크'),'vlaminck'],[names.indexOf('드랭'),'derain'],[names.indexOf('마티스'),'matisse'],[names.indexOf('브라크'),'braque'],[names.indexOf('피카소'),'picasso'],[names.indexOf('칸딘스키'),'kandinsky'],[names.indexOf('몬드리안'),'mondrian'],[names.indexOf('뒤샹'),'duchamp'],[names.indexOf('마송'),'masson'],[names.indexOf('미로'),'miro'],[names.indexOf('샤갈'),'chagall'],[names.indexOf('마그리트'),'magritte'],[names.indexOf('달리'),'dali'],[names.indexOf('올덴버그'),'oldenburg'],[names.indexOf('인디애나'),'indiana'],[names.indexOf('해밀턴'),'hamilton'],[names.indexOf('워홀'),'warhol'],[names.indexOf('리히텐슈타인'),'lichtenstein'],[names.indexOf('키스 해링'),'haring'],[names.indexOf('페기 구겐하임'),'peggy']]);
 // Sound is optional: the game runs the same when it is off or fails to load.
 const sfx=(name,options)=>window.Sound?.play(name,options);
 const simpleEffects=$('#simpleEffects');
@@ -48,9 +48,10 @@ function renaissanceEffect(from,to,kind){
 }
 function rangedEffect(kind,a,b,r,casting=false){
  const stage=$('#stage'), sx=stage.offsetWidth/r.width, sy=stage.offsetHeight/r.height;
- const shot=kind==='titian', bow=kind==='heartfield'||kind==='seurat'||kind==='degas'||kind==='morisot'||kind==='velazquez'||kind==='ingres';
+ const shot=kind==='titian', bow=kind==='duchamp'||kind==='mondrian'||kind==='picasso'||kind==='heartfield'||kind==='seurat'||kind==='degas'||kind==='morisot'||kind==='velazquez'||kind==='ingres';
  let x=(a.left+a.width*.5-r.left)*sx, y=(a.top+a.height*(shot ? .02 : ['degas','morisot','fragonard','turner','manet'].includes(kind) ? .15 : ['renoir','sisley','monet','daumier','millet','boucher','kauffman','friedrich'].includes(kind) ? .25 : kind==='watteau' ? .18 : bow ? .31 : ['caravaggio','rembrandt','signac'].includes(kind) ? .29 : .78)-r.top)*sy;
- if(kind==='heartfield')y=(a.top+a.height*.23-r.top)*sy;
+ if(kind==='dufy'||kind==='matisse'||kind==='kandinsky')y=(a.top+a.height*(kind==='dufy' ? .33 : .08)-r.top)*sy;
+ if(kind==='duchamp'||kind==='mondrian'||kind==='heartfield'||kind==='picasso')y=(a.top+a.height*.23-r.top)*sy;
  if(kind==="hausmann"){
   x+=(b.left<a.left?-1:1)*a.width*.29*sx;
   y=(a.top+a.height*.31-r.top)*sy;
@@ -63,6 +64,7 @@ function rangedEffect(kind,a,b,r,casting=false){
  path.className='paintCast '+kind;
  if(casting)path.classList.add('bloom');
  path.style.cssText='left:'+x+'px;top:'+y+'px;width:'+distance+'px;font-size:'+size+'px;transform:rotate('+angle+'rad);--start:'+start+'px';
+ if(kind==='mondrian')path.style.setProperty('--upright',(-angle)+'rad');
  path.innerHTML='<i></i><b></b><u></u>';
  stage.append(path);
  const flight=shot?85:bow?160:kind==='daumier'?360:220;
@@ -83,7 +85,25 @@ function rangedEffect(kind,a,b,r,casting=false){
 }
 function figureStrike(from,to){
  const figure=from.el.querySelector('.sculptor');
- if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley','degas','cassatt','vermeer','hals','goya','constable','falconet','houdon','eakins','manet','signac','seurat','arp','manray','picabia','hausmann','heartfield'].includes(figures.get(from.id))&&reducedMotion.matches))return;
+ if(figure?.classList.contains('peggy')){
+  if(simpleEffects.checked||reducedMotion.matches)return;
+  const motes=from.casting?['heart','mana']:['spark'];
+  for(const type of motes){
+   const mote=document.createElement('span');
+   mote.className='patronLight '+type;
+   figure.append(mote);
+   const rise=type==='heart'?-1.55:type==='mana'?-.25:-.8;
+   const flight=mote.animate([
+    {opacity:0,transform:'scale(.25)'},
+    {opacity:1,transform:'scale(1)',offset:.3},
+    {opacity:1,transform:'translate(135%,'+rise*75+'%)',offset:.75},
+    {opacity:0,transform:'translate(185%,'+rise*100+'%) scale(.7)'}
+   ],from.casting?520:350);
+   flight.onfinish=flight.oncancel=()=>mote.remove();
+  }
+  return;
+ }
+ if(!figure||simpleEffects.checked||(['rubens','watteau','boucher','fragonard','canova','david','ingres','kauffman','friedrich','gericault','delacroix','turner','millet','daumier','courbet','monet','morisot','renoir','pissarro','sisley','degas','cassatt','vermeer','hals','goya','constable','falconet','houdon','eakins','manet','signac','seurat','arp','manray','picabia','hausmann','heartfield','ernst','dufy','rouault','vlaminck','derain','matisse','braque','picasso','kandinsky','mondrian','duchamp','masson','miro','chagall','magritte','dali','oldenburg','indiana','hamilton','warhol','lichtenstein','haring'].includes(figures.get(from.id))&&reducedMotion.matches))return;
  const a=from.el.getBoundingClientRect(),b=to.el.getBoundingClientRect();
  if(from!==to)figure.style.scale=b.left<a.left?'-1 1':'1 1';
  // Single packed image. Hold each pose until the next one, without sliding.
@@ -654,18 +674,23 @@ function tagPage(t,sample=null){
 }
 // The quiz uses the five offer columns. The shop, reservations and free rerolls stay intact.
 const fieldNow=()=>battle?.formation??me.units.slice(0,28);
+// Once answered, the quiz stays a moment longer: a green line round a right choice, or a red line round the right answer after a wrong one.
+const markTime={right:900,wrong:1500};
+let marked=null,shopBack=-1e9;
 function dadaQuiz(){
- const state=quest.dada;
- if(view||me.ended||!Dada.prepare(state,round,fieldNow())||state.folded)return '';
- const prompt=Dada.questions[state.question][2];
- return '<section id="dadaQuiz" aria-label="뒤샹의 미술 퀴즈">'+
+ const state=quest.dada,seen=marked?.state===state&&marked.round===round&&state.answered&&state.question!=null&&performance.now()<marked.until?marked:null;
+ if(view||me.ended||!seen&&(!Dada.prepare(state,round,fieldNow())||state.folded))return '';
+ const [,,prompt,truth]=Dada.questions[state.question];
+ const mark=(text,i)=>!seen?'':text===truth?seen.correct?'right':'truth':i===seen.pick?'miss':'rest';
+ const choice=(text,i)=>{const m=mark(text,i);return '<button data-answer="'+i+'" data-round="'+round+'"'+(m?' data-mark="'+m+'"':'')+'><i>'+({right:'✓',truth:'✓',miss:'✕'}[m]||i+1)+'</i>'+text+'</button>'};
+ return '<section id="dadaQuiz"'+(seen?' class="'+(seen.correct?'solved':'missed')+'"':'')+' aria-label="뒤샹의 미술 퀴즈">'+
   '<div class="dadaStamp" aria-hidden="true"><span>D<span>A</span><span>D</span>A</span></div>'+
-  '<div class="dadaBody"><header><b>뒤샹의 퀴즈</b><span>작품 '+state.collection.length+'점</span><button data-show-shop>상점 보기　›</button></header>'+
+  '<div class="dadaBody"><header role="status"><b>'+(!seen?'뒤샹의 퀴즈':seen.correct?'정답이에요!':'아쉬워요')+'</b><span>'+(!seen?'작품 '+state.collection.length+'점':seen.correct?'작품 +1':'정답은 '+truth)+'</span><button data-show-shop>상점 보기　›</button></header>'+
   '<h4 id="dadaPrompt">'+prompt+'</h4><div role="group" aria-labelledby="dadaPrompt">'+
-  state.choices.map((text,i)=>'<button data-answer="'+i+'" data-round="'+round+'"><i>'+(i+1)+'</i>'+text+'</button>').join('')+'</div></div></section>'
+  state.choices.map(choice).join('')+'</div></div></section>'
 }
 function updateDadaAction(){
- const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length;
+ const s=quest.dada,btn=$('#dadaAction'),n=s.collection.length,fewest=Math.min(...Dada.trades.keys());
  const active=Dada.active(fieldNow());
  const visible=!view&&!me.ended&&selected<0&&(active||n||s.records.length);
  btn.hidden=!visible;$('#sell').hidden=visible;
@@ -673,10 +698,10 @@ function updateDadaAction(){
  const resume=active&&s.round===round&&s.folded&&!s.answered;
  const record=s.records[0];
  const result=record?.round===round?(record.correct?'정답 · 작품 +1':'정답은 '+Dada.questions[record.question][3]):'';
- btn.classList.toggle('tradeReady',n>=3);
+ btn.classList.toggle('tradeReady',n>=fewest);
  btn.dataset.resume=resume?'yes':'no';
- btn.innerHTML='<strong>'+(resume?'퀴즈 열기':'작품 '+n+'점 · '+(n>=3?'교환':'보관함'))+'</strong>'+
-  '<small>'+(resume?'소장 작품 '+n+'점':result||'3점 → 5　·　5점 → 10')+'</small>'
+ btn.innerHTML='<strong>'+(resume?'퀴즈 열기':'작품 '+n+'점 · '+(n>=fewest?'교환':'보관함'))+'</strong>'+
+  '<small>'+(resume?'소장 작품 '+n+'점':result||[...Dada.trades].map(t=>t.join('점 → ')).join('　·　'))+'</small>'
 }
 function collectionPage(notice=''){
  const s=quest.dada,n=s.collection.length;
@@ -708,13 +733,19 @@ function exchangeWorks(size){
 }
 function giveAnswer(button){
  if(+button.dataset.round!==round||me.ended||!button.isConnected)return;
- const result=Dada.answer(quest.dada,round,fieldNow(),+button.dataset.answer);
+ const state=quest.dada,pick=+button.dataset.answer,result=Dada.answer(state,round,fieldNow(),pick);
  if(!result)return;
- const {correct,artist,work,answer}=result;
+ const {correct,artist,work,answer}=result,wait=correct?markTime.right:markTime.wrong;
  logEvent(correct?'뒤샹 · '+artist+' 〈'+work+'〉 소장':'뒤샹 · 오답 · 정답은 '+answer);
+ const mine=marked={state,round,pick,correct,until:performance.now()+wait};
  clear();draw();
- // Absorb the second tap of a double click before it can purchase the card underneath.
- guardShop()
+ setTimeout(()=>{
+  if(marked!==mine)return;
+  marked=null;
+  if(board.hidden||view||me.ended)return;
+  // The cards come back under the finger, so a late tap on the quiz must not buy one.
+  draw();guardShop();shopBack=performance.now()
+ },wait)
 }
 let guardUntil=0;
 function guardShop(){guardUntil=performance.now()+330}
@@ -1150,7 +1181,7 @@ function giftPage(q){
  $('#who').textContent=q.name+' · '+selected.length+'/3'
 }
 function endRun(result,played){
- stopCountdown();me.ended=true;view=0;sync();
+ stopCountdown();me.ended=true;view=0;sync();leaveAsk.close();
  if(book.open)book.close();
  page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer class="quits"><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
 }
@@ -1275,7 +1306,7 @@ $('#switchAI').onclick=()=>stopQueue('practice');
 $('#cancelQueue').onclick=()=>stopQueue('cancel');
 queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
 function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
- stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;lockFormation(false);key=null;expired(message)
+ leaveAsk.close();stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;lockFormation(false);key=null;expired(message)
 }
 async function begin(ranked){
  if(starting)return;
@@ -1317,9 +1348,23 @@ async function begin(ranked){
 }
 $('#practice').onclick=()=>begin(false);
 $('#ranked').onclick=()=>begin(true);
-$('#home').onclick=()=>{
- if(channel.ranked&&!me.ended&&!confirm('이번 도전을 끝내고 로비로 갈까요? 시작한 전투의 기록은 남아요.'))return;
+// Leaving a game takes a second tap in the middle of the screen. The clock and the fights go on behind the question.
+const leaveAsk=$('#leaveAsk');
+let askedAt=-1e9;
+function leaveGame(){
+ leaveAsk.close();
  stopCountdown();stopDrag();finish();clearInterval(timer);board.hidden=true;hall.hidden=false;sync(true);loadRanks()
+}
+$('#home').onclick=()=>{
+ if(me.ended)return leaveGame();
+ stopDrag();
+ $('#leaveNote').textContent=channel.ranked?'나가면 이번 도전이 끝나요. 이미 시작한 전투의 기록은 남아요.':'나가면 이 연습게임은 끝나고 이어서 할 수 없어요.';
+ leaveAsk.showModal();askedAt=performance.now()
+};
+leaveAsk.onclick=e=>{
+ if(performance.now()-askedAt<350)return; // The second tap of a double tap on the button.
+ if(e.target.id==='goLobby')leaveGame();
+ else if(e.target.id==='stayHere'||e.target===leaveAsk)leaveAsk.close()
 };
 window.addEventListener('pagehide',()=>{if(!board.hidden)sync(true)});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -2050,10 +2095,26 @@ function clash(rival,verdict,raid){
   }
   return;
  }
- if(kind==='arp'){
+ if(kind==='duchamp'||kind==='mondrian'||kind==='picasso'||kind==='kandinsky'){
+  if(!from.casting&&from!==to&&!simpleEffects.checked&&!reducedMotion.matches)rangedEffect(kind,a,b,r);
+  return;
+ }
+ if(['dufy','rouault','vlaminck','derain','matisse','braque'].includes(kind)){
+  if(from.casting||simpleEffects.checked||reducedMotion.matches||from===to)return;
+  if(kind==='dufy'||kind==='matisse')rangedEffect(kind,a,b,r);
+  else{
+   const mark=document.createElement('span');
+   mark.className=kind==='braque'?'braqueHit':'fauveHit '+kind;
+   to.el.append(mark);
+   const burst=mark.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,offset:.3},{opacity:0,transform:'rotate(25deg) scale(1.25)'}],{delay:140,duration:220});
+   burst.onfinish=burst.oncancel=()=>mark.remove();
+  }
+  return;
+ }
+ if(kind==='arp'||kind==='ernst'){
   if(simpleEffects.checked||reducedMotion.matches)return;
   const paint=document.createElement('span');
-  paint.className=from.casting?'arpShield':'arpSplash';
+  paint.className=kind+(from.casting?'Shield':'Splash');
   (from.casting?from:to).el.append(paint);
   const wash=paint.animate(from.casting?[
    {opacity:0,transform:'translateY(30%) scale(.3)'},
@@ -2200,7 +2261,6 @@ function clash(rival,verdict,raid){
   return;
  }
  const dot=document.createElement('span');dot.className='spark';dot.style.cssText='left:'+(a.left+a.width/2-r.left)+'px;top:'+(a.top+a.height/2-r.top)+'px;color:'+(side?'#ff658a':'#46fff0');
- if(from.id===modern.kandinsky){dot.classList.add('note');dot.textContent='♪'}
  $('#stage').append(dot);
  dot.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+(b.left+b.width/2-a.left-a.width/2)+'px),calc(-50% + '+(b.top-a.top)+'px))'}],260).onfinish=()=>dot.remove();
  to.el.animate([{filter:'brightness(2.5)'},{filter:'brightness(1)'}],220)
@@ -3024,17 +3084,17 @@ board.addEventListener('click',e=>{
   return draw(!s.ready?'세잔·고갱·고흐 중 두 명이 있어야 징표가 활성화돼요':s.marked.size===me.seals?'징표를 받은 화가를 누르면 회수해요':'빛나는 아군을 누르면 징표를 주거나 회수해요')
  }
  if(d.answer!=null)return giveAnswer(b);
- if(d.showShop!=null){quest.dada.folded=true;clear();draw();guardShop();return}
+ if(d.showShop!=null){marked=null;quest.dada.folded=true;clear();draw();guardShop();return}
  if(b.id==='dadaAction'){
   if(b.dataset.resume==='yes'){quest.dada.folded=false;clear();draw();return}
   return collectionPage()
  }
  if(d.buy!=null){
-  if(e.detail>1&&performance.now()<guardUntil)return;
+  if(e.detail>1&&performance.now()<guardUntil||performance.now()<shopBack+250)return;
   return buy(+d.buy)
  }
  switch(b.id){
- case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz'))quest.dada.folded=true;shop=roll();sfx('roll');break;
+ case 'roll':if(quest.free)quest.free--;else if(spendable()>=2)paint-=2;else return say('물감이 부족해요');if(me.level<=4)quest.rolls++;if($('#dadaQuiz')){marked=null;quest.dada.folded=true}shop=roll();sfx('roll');break;
  case 'xp':if(me.level===10)return say('최고 레벨입니다');if(spendable()<4)return say('물감이 부족해요');paint-=4;gain(4);sfx('xp');break;
  case 'sell':{
   const sold=me.units[selected];

@@ -209,6 +209,11 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
   while((i=css.indexOf(':has(',i+1))>=0){let j=i+4,d=0;do{d+=(css[j]==='(')-(css[j]===')');j++}while(d);
    assert(!/:not\(|\*|(^|[\s>+~,(])\[/.test(css.slice(i+5,j-1))&&!/^[^{,]*\*/.test(css.slice(j)),f+' 느린 규칙 '+css.slice(Math.max(0,i-40),j+10))}}}
 // Light and sound of the skills: a recipe for every artist, made of shapes and sounds that exist. The full picture starts at three stars, at cost 4 and 5 already at two.
+// Duchamp's works: five are worth 3 paint and eight 8, and every text says so.
+{const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),deal=t=>[...t.matchAll(/(\d+)점(?:은| 교환=)\s?물감 (\d+)개/g)].map(m=>[+m[1],+m[2]]);
+ const D=vm.runInNewContext(read('duchamp.js')+';Dada',{Atelier:A}),rows=[...D.trades].map(r=>[...r]);assert.deepEqual(rows,[[5,3],[8,8]]);
+ for(const t of [A.effects.레디메이드.join(' '),read('skills.js'),read('index.html')])assert.deepEqual(deal(t),rows,'뒤샹 교환 설명');
+ const s=D.start();s.collection.push(0,1,2,3);assert.equal(D.exchange(s,5),0);assert.equal(D.exchange(s,3),0);s.collection.push(4,5,6,7);assert.equal(D.exchange(s,8),8);assert.equal(s.collection.length,0)}
 {const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),w={},code=read('skillfx.js');vm.runInNewContext(code,{window:w,Atelier:A,addEventListener(){}});
  const F=w.SkillFx,clips=vm.runInNewContext('('+read('sound.js').match(/const skillClips=(\{.*?\});/s)[1]+')'),hue=/^#[0-9a-f]{6}$/i;
  live.forEach(p=>{const id=P.indexOf(p),r=F.recipes[id];assert(r&&hue.test(r[0])&&hue.test(r[1])&&clips[r[2]]&&r[3]>.4&&r[3]<2&&typeof r[4]==='function',p.name+' 스킬 효과');

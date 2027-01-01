@@ -1,7 +1,7 @@
 // One prompt per player per round. Only this player's deployed cards may activate it.
 // Each answer awards a named work. The review history survives a trade.
 const Dada=(()=>{
- const id=Atelier.names.indexOf('뒤샹'),trades=new Map([[3,5],[5,10]]);
+ const id=Atelier.names.indexOf('뒤샹'),trades=new Map([[5,3],[8,8]]);
  const traits=['반예술','레디메이드'];
  // [artist, work, prompt, answer, distractor, distractor]
  const questions=[

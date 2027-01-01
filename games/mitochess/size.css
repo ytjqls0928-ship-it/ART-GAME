@@ -642,6 +642,15 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
 #stage .dadaBody [data-answer]{display:flex;align-items:center;justify-content:flex-start;gap:.57em;font-size:clamp(11px,min(1.9cqw,15cqh),25px);color:#fff4db;line-height:1.1;min-width:0;word-break:keep-all;padding:0 1cqw;border-radius:.45em;background:linear-gradient(135deg,#38435f,#262c46);border-color:#8499a8}
 #stage .dadaBody [data-answer]:is(:hover,:focus-visible){background:linear-gradient(145deg,#27615f,#162c42);color:#fff9d7}
 #stage .dadaBody [data-answer] i{display:grid;place-items:center;flex:none;height:1.45em;width:1.45em;border-radius:.32em;background:#171a31;color:#ffda87;font:700 .9em/1 system-ui}
+/* The answer, marked for a moment before the shop returns. */
+#stage .dadaBody [data-mark]{pointer-events:none}
+#stage .dadaBody [data-mark="right"]{--line:#4be28a}
+#stage .dadaBody [data-mark="truth"]{--line:#ff5a52}
+#stage .dadaBody :is([data-mark="right"],[data-mark="truth"]){border-color:var(--line);box-shadow:inset 0 0 0 max(2px,.24cqw) var(--line),0 0 1.1cqw var(--line);color:#fff}
+#stage .dadaBody :is([data-mark="right"],[data-mark="truth"]) i{display:grid;background:var(--line);color:#1b1430}
+#stage .dadaBody :is([data-mark="miss"],[data-mark="rest"]){opacity:.45}
+#stage #dadaQuiz.solved header :is(b,span){color:#7ff0aa}
+#stage #dadaQuiz.missed header :is(b,span){color:#ffa199}
 #stage #dadaAction{left:1.5%;top:71.75%;height:7.6%;width:14%;background:linear-gradient(135deg,#20464e,#241e39);border-color:#71d5c7;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.11em}
 #stage #dadaAction strong{color:#fff0c7;line-height:1.1;font-size:min(1.15cqw,2.48dvh)}
 #stage #dadaAction small{color:#a2f3e2;font:600 min(.95cqw,1.98dvh)/1.15 system-ui;letter-spacing:-.03em}
@@ -1147,6 +1156,14 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
 #screenHelp :is(ol,p){text-align:left;font:15px/1.5 system-ui;margin:14px 0}
 #screenHelp ol{padding-left:1.5em}
 #screenHelp li+li{margin-top:6px}
+/* "로비로" asks once more in the middle of the screen. No blur: a fight may still be running behind it. */
+#leaveAsk{background:linear-gradient(145deg,#38203a,#191224);color:#fff1d9;border:1px solid #dfb663;border-radius:18px;padding:22px 20px 20px;width:min(92vw,400px);text-align:center;word-break:keep-all;text-wrap:balance;user-select:none;-webkit-user-select:none}
+#leaveAsk::backdrop{background:#100917b3;backdrop-filter:none}
+#leaveAsk h2{font:700 20px/1.35 system-ui;letter-spacing:-.01em;margin:0;color:#ffdf90}
+#leaveAsk p{font:15px/1.5 system-ui;margin:10px 0 18px;color:#e8dcee}
+#leaveAsk footer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#leaveAsk button{margin:0;width:auto;min-height:48px;padding:0 8px;font:700 16px system-ui;letter-spacing:0;border-radius:12px;touch-action:manipulation}
+#goLobby{background:#241331;color:#ffc7b9;border:1px solid #a7705f;box-shadow:none}
 #screenHelp button{width:auto;font:600 15px system-ui;letter-spacing:0;padding:0 16px;height:42px}
 #dismissScreen{background:#241331;box-shadow:none;border:1px solid #dfb663}
 #book footer.quits{flex-wrap:wrap;justify-content:center}
@@ -1884,9 +1901,9 @@ html.simpleEffects #stage #field [data-star] .unit .art.sculptor{filter:none}
 :root #stage #field .row:nth-child(6){--cap:163cqh}
 :root #stage #field .row:nth-child(7){--cap:154cqh}
 :root #stage #field .row:nth-child(8){--cap:146cqh}
-:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-6%}
-:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(73cqw + 62cqh,173cqw)*var(--grow,1));width:var(--size);height:var(--size);bottom:-2%}
-:root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1));width:var(--size);height:auto;bottom:-6cqh}
+:root #stage #field button .unit .art.sculptor{--size:calc(min(var(--cap,146cqh),173cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:var(--size);bottom:-6%}
+:root #stage.playing #field button.fighter .unit .art.sculptor{--size:calc(min(73cqw + 62cqh,173cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:var(--size);bottom:-2%}
+:root #stage #bench .unit .art.sculptor{--size:calc(min(143cqh,150cqw)*var(--grow,1)*var(--trim,1));width:var(--size);height:auto;bottom:-6cqh}
 :root #stage #bench [data-star] .unit :is(.art,.monogram){scale:none}
 :root #stage #field button .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(var(--cap,146cqh)*.54,84cqw)*var(--grow,1));width:var(--size);height:var(--size)}
 :root #stage #bench .unit :is(.monogram,.art:not(.sculptor)){--size:calc(min(74cqh,84cqw)*var(--grow,1));width:var(--size);height:var(--size);max-width:none}
@@ -2133,7 +2150,7 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 #book .skillItems li .workIcon{flex:none;font-size:24px}
 #book .skillItems b{display:block}
 /* Health, mana and items above each piece on the board; the bench has none. One health cell is 100 points, one mana cell 10. */
-:root #stage #field .vitals{--figure:min(var(--cap,146cqh),173cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*.96 - 6%);width:86cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
+:root #stage #field .vitals{--figure:min(var(--cap,146cqh),173cqw);position:absolute;z-index:7;left:50%;top:-400cqh;bottom:calc(var(--figure)*var(--grow,1)*var(--trim,1)*.96 - 6%);width:86cqw;transform:translateX(-50%);display:flex;flex-direction:column;gap:1px;pointer-events:none}
 :root #stage.playing #field .vitals{--figure:min(73cqw + 62cqh,173cqw)}
 :root #stage #field .vitals.low{bottom:calc(var(--figure)*var(--grow,1)*.54 + 20%)}
 :root #stage #field .vitals.beast{bottom:112%}
@@ -2327,3 +2344,92 @@ body.mobileArena #stage{background:#25465d url(sprites/arena-paint-v1.webp) cent
 @keyframes auraClimb{0%{transform:scale(1.5,.1);opacity:0}28%{transform:scale(1,1);opacity:.85}100%{transform:scale(.35,1.1);opacity:0}}
 html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before,html.simpleEffects #stage .aura::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#stage .aura :is(b,i),#stage .aura::before,#stage .aura::after{animation:none!important}}
+.sculptor.ernst{--portrait:url(sprites/ernst-small-v1.webp);--poses:url(sprites/ernst-v1.webp);--face-size:240%;--face-center:52% 23%}
+#field .ernstShield,#field .ernstSplash{
+ position:absolute;opacity:0;pointer-events:none;z-index:4;border-radius:46% 54% 60% 40% / 55% 42% 58% 45%
+}
+#field .ernstShield{
+ inset:-43% -9% 10%;border:2px solid #b6ee84;
+ background:radial-gradient(ellipse,transparent 42%,#77c24244 61%,#25552bbb);
+ box-shadow:inset 0 0 9px #96da58,0 0 5px #486b28
+}
+#field .ernstSplash,#field .ernstShield::after{
+ inset:11% 30% 50%;background:radial-gradient(ellipse at 33% 20%,#efffb8,#79ac35 23%,#29491a 77%);
+ box-shadow:-21cqw -13cqw 0 -13cqw #8bb941,21cqw 9cqw 0 -12cqw #507b28,13cqw -19cqw 0 -15cqw #95be49
+}
+#field .ernstShield::after{content:'';position:absolute;inset:72% 37% 9%;border-radius:50% 40% 55% 32%}
+.sculptor.dufy{--portrait:url(sprites/dufy-small-v1.webp);--poses:url(sprites/dufy-v1.webp);--face-size:205%;--face-center:64% 45%}
+.sculptor.rouault{--portrait:url(sprites/rouault-small-v1.webp);--poses:url(sprites/rouault-v1.webp);--face-size:205%;--face-center:55% 33%}
+.sculptor.vlaminck{--portrait:url(sprites/vlaminck-small-v1.webp);--poses:url(sprites/vlaminck-v1.webp);--face-size:210%;--face-center:43% 46%}
+.sculptor.derain{--portrait:url(sprites/derain-small-v1.webp);--poses:url(sprites/derain-v1.webp);--face-size:205%;--face-center:55% 35%}
+.sculptor.matisse{--portrait:url(sprites/matisse-small-v1.webp);--poses:url(sprites/matisse-v1.webp);--face-size:210%;--face-center:48% 31%}
+.paintCast.dufy{color:#62f1ee;--edge:#0282db}
+.paintCast.matisse{color:#ffdd25;--edge:#fa4818}
+#field .fauveHit{position:absolute;pointer-events:none;opacity:0;z-index:4;inset:-8% 15% 38%;background:radial-gradient(white,#ffdb32 20%,#ff6724 50%,#dc1736);clip-path:polygon(0 22%,38% 34%,49% 0,61% 34%,98% 10%,71% 53%,100% 70%,62% 65%,50% 100%,35% 68%,0 85%,23% 52%)}
+#field .fauveHit.rouault{background:conic-gradient(#ffc619,#42e8d5,#ffe24d,#3688fc,#ffc619)}
+#field .fauveHit.vlaminck{background:linear-gradient(125deg,#ffc800,#ff4021,#b41124);border-radius:80% 15%;clip-path:none;scale:1 .46}
+.sculptor.braque{--portrait:url(sprites/braque-small-v1.webp);--poses:url(sprites/braque-v1.webp);--face-size:222%;--face-center:49% 26%}
+#field .braqueHit{
+ position:absolute;pointer-events:none;opacity:0;z-index:4;inset:-8% 15% 38%;
+ background:conic-gradient(#ffca83,#fff6df 18%,#229985 19%,#91ead9 47%,#db9646 48%,#ffe1b8 75%,#32b7a6 76%,#096558);
+ clip-path:polygon(0 8%,42% 27%,60% 0,62% 36%,100% 17%,77% 63%,54% 54%,72% 98%,37% 71%,5% 88%,28% 46%)
+}
+.sculptor.picasso{--portrait:url(sprites/picasso-small-v1.webp);--poses:url(sprites/picasso-v1.webp);--face-size:222%;--face-center:50% 27%}
+.paintCast.picasso{color:#76edff;--edge:#356bc1;--flight:160ms}
+.paintCast.picasso b::after{
+ right:-.1em;width:.38em;height:.33em;margin-top:-.165em;border-radius:0;
+ background:conic-gradient(#75e8e6 0 23%,#387a98 23% 44%,#ffb846 44% 74%,#a31d46 74%);
+ clip-path:polygon(0 0,100% 45%,21% 100%,33% 52%)
+}
+.sculptor.kandinsky{--portrait:url(sprites/kandinsky-small-v1.webp);--poses:url(sprites/kandinsky-v1.webp);--face-size:222%;--face-center:42% 12%}
+.paintCast.kandinsky{color:#ec8bea;--edge:#734ddc}
+.paintCast.kandinsky b::after{
+ content:"♪";right:-.42em;width:1em;height:1em;margin-top:-.5em;
+ font:bold .29em/1 sans-serif;text-align:center;color:#fffbe0;
+ background:#632982;box-shadow:0 0 .22em #ec8bea,inset 0 0 0 .055em #ffbeed
+}
+.sculptor.mondrian{--portrait:url(sprites/mondrian-small-v1.webp);--poses:url(sprites/mondrian-v1.webp);--face-size:240%;--face-center:50% 13%}
+.paintCast.mondrian{--flight:160ms;color:#fff;--edge:#ffdc00}
+.paintCast.mondrian b{height:.06em;margin-top:-.03em;border-radius:0;background:linear-gradient(90deg,transparent,#fff)}
+.paintCast.mondrian b::after{
+ right:-.1em;width:.32em;height:.32em;margin-top:-.16em;border-radius:0;
+ background:linear-gradient(90deg,transparent 42%,black 42% 49%,transparent 49%),linear-gradient(transparent 57%,black 57% 64%,transparent 64%),conic-gradient(at 45% 60%,#f00 25%,#fff 25% 50%,#04f 50% 75%,#ffdc00 75%);
+ box-shadow:0 0 0 .018em #111
+}
+.paintCast.mondrian i,.paintCast.mondrian u{background:none}
+.paintCast.mondrian i::after,.paintCast.mondrian u::after{border-radius:0;box-shadow:none}
+.paintCast.mondrian u::before{background:#fff;clip-path:polygon(0 46%,46% 46%,46% 0,54% 0,54% 46%,100% 46%,100% 54%,54% 54%,54% 100%,46% 100%,46% 54%,0 54%)}
+.paintCast.mondrian i,.paintCast.mondrian u,.paintCast.mondrian b::after{rotate:var(--upright)}
+.sculptor.duchamp{--portrait:url(sprites/duchamp-small-v2.webp);--poses:url(sprites/duchamp-v2.webp);--face-size:203%;--face-center:32% 36%}
+.paintCast.duchamp{color:#ff76b5;--edge:#9e1558;--flight:160ms}
+.paintCast.duchamp b::after{
+ right:-.14em;width:.65em;height:.18em;margin-top:-.09em;border-radius:0;
+ background:linear-gradient(#ff85c8,#e43182 48%,#810c47 55%,#e23287);
+ clip-path:polygon(0 0,20% 0,28% 38%,73% 38%,68% 0,100% 50%,68% 100%,73% 62%,28% 62%,20% 100%,0 100%,8% 50%)
+}
+
+/* Extra horizontal room for dream effects without enlarging the touch target. */
+.sculptor.masson{--portrait:url(sprites/masson-small-v1.webp);--poses:url(sprites/masson-v1.webp);--face-size:230%;--face-center:55% 36%}
+.sculptor.miro{--portrait:url(sprites/miro-small-v1.webp);--poses:url(sprites/miro-v1.webp);--face-size:220%;--face-center:50% 26%}
+.sculptor.chagall{--portrait:url(sprites/chagall-small-v1.webp);--poses:url(sprites/chagall-v1.webp);--face-size:216%;--face-center:61% 23%}
+.sculptor.magritte{--portrait:url(sprites/magritte-small-v1.webp);--poses:url(sprites/magritte-v1.webp);--face-size:218%;--face-center:44% 46%}
+.sculptor.dali{--portrait:url(sprites/dali-small-v1.webp);--poses:url(sprites/dali-v1.webp);--face-size:210%;--face-center:54% 32%}
+:root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.masson,.miro,.chagall,.magritte,.dali){width:calc(var(--size)*1.7)}
+
+/* His drawing fills more of its frame than any other, so he stood out: one step smaller, on the board and the bench. The bars follow. */
+#stage button:has(.oldenburg){--trim:.84}
+/* Pop art: keep the body centered while leaving room for impact artwork. */
+.sculptor.oldenburg{--portrait:url(sprites/oldenburg-small-v1.webp);--poses:url(sprites/oldenburg-v1.webp);--face-size:189%;--face-center:54% 16%}
+.sculptor.indiana{--portrait:url(sprites/indiana-small-v1.webp);--poses:url(sprites/indiana-v1.webp);--face-size:175%;--face-center:61% 10%}
+.sculptor.hamilton{--portrait:url(sprites/hamilton-small-v1.webp);--poses:url(sprites/hamilton-v1.webp);--face-size:202%;--face-center:56% 13%}
+.sculptor.warhol{--portrait:url(sprites/warhol-small-v1.webp);--poses:url(sprites/warhol-v1.webp);--face-size:195%;--face-center:51% 41%}
+.sculptor.lichtenstein{--portrait:url(sprites/lichtenstein-small-v1.webp);--poses:url(sprites/lichtenstein-v1.webp);--face-size:200%;--face-center:57% 17%}
+.sculptor.haring{--portrait:url(sprites/haring-small-v1.webp);--poses:url(sprites/haring-v1.webp);--face-size:186%;--face-center:51% 9%}
+:root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.oldenburg,.indiana,.hamilton,.haring){width:calc(var(--size)*1.4)}
+:root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.warhol,.lichtenstein){width:calc(var(--size)*1.85)}
+
+.sculptor.peggy{--portrait:url(sprites/peggy-v1.webp);--poses:var(--portrait);--face-size:218%;--face-center:58% 7%}
+:root #stage #field button .unit .art.sculptor.peggy{background-size:contain;animation:none;overflow:visible}
+.peggy .patronLight{position:absolute;pointer-events:none;left:55%;top:39%;width:16%;aspect-ratio:1;filter:drop-shadow(0 0 3px #ffdf78);background:radial-gradient(circle at 38% 35%,white,#67ffd7 32%,#00a387 80%);clip-path:polygon(50% 95%,5% 48%,0 25%,10% 8%,30% 5%,50% 21%,70% 5%,90% 8%,100% 25%,95% 48%)}
+.peggy .patronLight.mana{background:radial-gradient(circle at 40% 60%,white,#4cceff 28%,#3250dc 65%);clip-path:polygon(50% 0,87% 56%,88% 75%,75% 92%,50% 100%,25% 92%,12% 75%,13% 56%)}
+.peggy .patronLight.spark{background:#ffed9b;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
