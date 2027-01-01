@@ -2405,3 +2405,9 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 .sculptor.haring{--portrait:url(sprites/haring-small-v1.webp);--poses:url(sprites/haring-v1.webp);--face-size:186%;--face-center:51% 9%}
 :root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.oldenburg,.indiana,.hamilton,.haring){width:calc(var(--size)*1.4)}
 :root:not(.simpleEffects) #stage #field button .unit .art.sculptor:is(.warhol,.lichtenstein){width:calc(var(--size)*1.85)}
+
+.sculptor.peggy{--portrait:url(sprites/peggy-v1.webp);--poses:var(--portrait);--face-size:218%;--face-center:58% 7%}
+:root #stage #field button .unit .art.sculptor.peggy{background-size:contain;animation:none;overflow:visible}
+.peggy .patronLight{position:absolute;pointer-events:none;left:55%;top:39%;width:16%;aspect-ratio:1;filter:drop-shadow(0 0 3px #ffdf78);background:radial-gradient(circle at 38% 35%,white,#67ffd7 32%,#00a387 80%);clip-path:polygon(50% 95%,5% 48%,0 25%,10% 8%,30% 5%,50% 21%,70% 5%,90% 8%,100% 25%,95% 48%)}
+.peggy .patronLight.mana{background:radial-gradient(circle at 40% 60%,white,#4cceff 28%,#3250dc 65%);clip-path:polygon(50% 0,87% 56%,88% 75%,75% 92%,50% 100%,25% 92%,12% 75%,13% 56%)}
+.peggy .patronLight.spark{background:#ffed9b;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
