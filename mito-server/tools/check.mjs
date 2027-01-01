@@ -1,6 +1,6 @@
 // Rule regression check. Run after `node mito-server/prepare.mjs`; the last line must be OK.
 import assert from 'node:assert';
-import {Atelier as A,Combat as C,Match as M,Studio,Dream,poolTools} from '../engine.gen.js';
+import {Atelier as A,Combat as C,Match as M,Studio,Muse,Dream,poolTools} from '../engine.gen.js';
 const P=A.painters,N=A.names,S=A.schools,sub=p=>p.tags.filter(t=>!S.has(t)),L=N.indexOf('로트레크'),gone=[L,N.indexOf('브라크·초기')];
 assert.equal(P.length,78);assert.deepEqual(gone,[40,43]);assert.deepEqual(P.flatMap((p,i)=>p.retired?[i]:[]),gone);console.log('화가',P.length,'실사용',P.filter(p=>!p.retired).length);
 const live=P.filter(p=>!p.retired);assert(live.every(p=>sub(p).length<=2));
@@ -75,8 +75,9 @@ const lone=(id,star)=>{const u={id,star,gear:-1};return A.stats(u,[u],{units:[u]
 assert.deepEqual([1,2,3].map(s=>Math.round(lone(42,s).max)),[135,270,743]);
 // Inspiration time is added on top of the server's formation limit; both files must agree.
 const {formationLimit,roomSizes,joinRoom,makeRoom,play,prepare}=await import('../league.js'),screen=fs.readFileSync(new URL('../../games/mitochess/board.js',import.meta.url),'utf8');
-const draftSeconds=+screen.match(/timing=\{[^}]*draft:(\d+)/)[1];
-for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?draftSeconds*1000:0)+([6,12,18,24,30].includes(r)?M.raidTime:0),'배치 제한 '+r);
+// An inspiration takes its own time, and the prism quiz behind it two more steps.
+const [draftSeconds,quizSeconds,prizeSeconds]=['draft','quiz','prize'].map(k=>+screen.match(new RegExp('timing=\\{[^}]*'+k+':(\\d+)'))[1]),museSeconds=draftSeconds+quizSeconds+prizeSeconds;
+for(let r=1;r<=30;r++)assert.equal(formationLimit(r),90000+([7,14,20].includes(r)?museSeconds*1000:0)+([6,12,18,24,30].includes(r)?M.raidTime:0),'배치 제한 '+r);
 // Monster break-ins: prizes grow every stage, and a pack that escapes costs exactly one tool (or the paint at 1-5).
 {const tally=r=>['base','work','kit','paint'].map(k=>M.spoils(r).filter(x=>x===k).length);
  assert.deepEqual([5,11,17,23,29].map(tally),[[1,0,0,3],[1,0,1,4],[2,0,1,5],[0,1,1,6],[1,1,2,8]]);
@@ -251,6 +252,36 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
    const o=say(r,null,{round:r,enter:true}).exhibition.offers.map(o=>o.gear);assert(r<24?o.every(g=>g<8):o.every(g=>S.revived.includes(g))&&new Set(o).size===4,'서버 특별전 '+r+' '+o)}
   g.round=24;g.state.round=24;g.collected=[6,12,18];assert.throws(()=>say(24,wear(44)));g.collected.push(24);assert(say(24,wear(44)).ok);
   assert.throws(()=>say(24,wear(44,45)));g.collected.push(30);assert.throws(()=>say(24,wear(44,45)));
+ }finally{Date.now=real}}
+// The prism quiz: a card beside the 72, once a game, on everybody's table at the first prism turn. Rooms older than the quiz keep their cards.
+{const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),Q=vm.runInNewContext(read('quiz.js')+';Quiz').questions,T=Muse.trial,others=read('surreal.js')+read('duchamp.js');
+ assert.equal(Q.length,44);assert.equal(new Set(Q.map(q=>q[1])).size,44);
+ for(const q of Q){assert(q.length===6&&q.every(t=>typeof t==='string'&&t.trim()===t&&t),'문제 모양 '+q[1]);assert.equal(new Set(q.slice(2,5)).size,3,'보기가 겹침 '+q[1]);
+  assert(q.slice(1,5).join('').length<=85&&q[5].length<=50,'15초 안에 읽기에는 길다 '+q[1]);assert(!others.includes(q[1]),'다른 퀴즈에 있는 문제 '+q[1])}
+ // Every movement says where its facts were checked.
+ const rows=Object.fromEntries([...fs.readFileSync(new URL('../skill-plan/quiz-sources.md',import.meta.url),'utf8').matchAll(/^\| (.+?) \| ([\d, ]+) \| (.+) \|$/gm)].map(m=>[m[1],[m[2],m[3].split('](https://').length-1]]));
+ for(const t of new Set(Q.map(q=>q[0])))assert(rows[t]?.[1]&&rows[t][0]===Q.flatMap((q,i)=>q[0]===t?[i+1]:[]).join(', '),'근거 '+t);assert.equal(Object.keys(rows).length,new Set(Q.map(q=>q[0])).size);
+ assert(T===72&&Muse.cards.length===73&&Muse.cards.every((c,i)=>c.id===i&&(i===T||c.id===c.t*24+c.base&&c.base<24)));
+ assert(Muse.cards[T].t===2&&Muse.cards[T].kind===1);assert.deepEqual(Muse.bonuses([T]),Muse.bonuses([]));assert(/3개 중 1개.*4개 중 1개와 물감 5개/.test(Muse.cards[T].text)&&/const consolation=5;/.test(screen));
+ let games=0;
+ for(let i=0;i<1500;i++){const seat='seat'+i,plain=M.monthlyDraft('a'+i,seat),plan=M.monthlyDraft(M.quizSeed+i,seat),at=plan.findIndex(t=>Muse.cards[t[0][0][0]].t===2);
+  assert(!plain.flat(3).includes(T),'업데이트 전 방');games+=at>=0;
+  plan.forEach((t,k)=>{const mine=t[0],slot=mine.findIndex(p=>p[0]===T);assert.equal(slot>=0,k===at);assert(slot!==0&&mine.length===3&&!t.slice(1).flat(2).includes(T),'퀴즈 자리');
+   assert(mine.every((p,j)=>p.length===(j===slot?3:2)&&p.every(id=>Muse.cards[id].t===Muse.cards[p[0]].t&&Muse.cards[id].kind===Muse.cards[p[0]].kind)));
+   const hand=Muse.hand(mine);if(slot>0){assert(hand[slot].id===T&&Muse.change(hand,slot,T)&&hand[slot].id===mine[slot][1]&&!Muse.change(hand,slot,hand[slot].id),'교체하면 밑의 카드')}})
+  // Under the quiz nothing moves, and the shop-like draws of the practice table hold for its own seat only.
+  const both=Muse.withQuiz(plain),sort=t=>t[0].map(p=>p.filter(id=>id!==T).join()).sort().join('/');assert.deepEqual(both.map(sort),plain.map(sort));
+  const four=Muse.withQuiz(Muse.deal(['p','q','r','s'+i]),i%4);four.forEach(t=>t.forEach((h,j)=>assert(j===i%4||!h.flat().includes(T))))}
+ assert(games/1500>.64&&games/1500<.76,'퀴즈가 나오는 게임 '+games/1500);
+ // The slowest student still has thirty seconds to prepare.
+ assert(museSeconds*1000-prepare.hold<=prepare.time-30000,'퀴즈 뒤의 준비 시간');
+ const real=Date.now;let now=1e12,x,g,turn=[];Date.now=()=>now;
+ try{for(let i=0;i<200&&!turn.flat().includes(T);i++){x=makeRoom([1,2,3,4].map(uid=>({uid,nick:'s'})),'2099-01');g=x.games[0];turn=M.monthlyDraft(x.draftSeed,g.state.seat)[0][0]}
+  assert(x.draftSeed.startsWith(M.quizSeed)&&turn.flat().includes(T),'새 방의 퀴즈');const other=turn.find(p=>p[0]!==T)[0];
+  for(const q of x.games){q.seen=now;q.round=8;q.last=7;q.state.round=8;q.state.collected=6}g.collected=[6];g.state.level=5;
+  const say=(gifts,...worn)=>{g.state.gifts=[];const st=structuredClone(g.state);st.gifts=gifts;st.units[11]=A.unit(5);worn.forEach((items,i)=>{st.units[10+i].items=items});return play(x,g,'sync',{key:g.key,state:{...st,paint:4,round:8}},()=>{})};
+  const valid=id=>M.validDraft({...g.state,gifts:[id]},x.draftSeed);assert(turn.flat().every(valid)&&!Muse.cards.some(c=>!turn.flat().includes(c.id)&&valid(c.id)),'서버가 받는 영감');
+  assert(say([T],[44]).ok);assert.throws(()=>say([T],[44],[45]),'퀴즈는 부활템 하나');assert.throws(()=>say([other],[44]),'퀴즈 없이 부활템');assert(say([T],[8,12],[20]).ok);
  }finally{Date.now=real}}
 // Light and sound of the skills: a recipe for every artist, made of shapes and sounds that exist. The full picture starts at three stars, at cost 4 and 5 already at two.
 {const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),w={},code=read('skillfx.js');vm.runInNewContext(code,{window:w,Atelier:A,addEventListener(){}});

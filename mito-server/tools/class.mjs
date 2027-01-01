@@ -7,7 +7,7 @@
 // Run here after `node mito-server/prepare.mjs`:
 //   node mito-server/tools/class.mjs <students> <late students> <students who quit in round 5> <port>
 // Output: rooms, last rounds, rivals met, response times, errors. A run takes 3 to 6 minutes. Use one server per run.
-import {Atelier as A,Match} from '../engine.gen.js';
+import {Atelier as A,Match,Muse} from '../engine.gen.js';
 const N=+process.argv[2]||27,LATE=+process.argv[3]||0,QUIT=+process.argv[4]||0,PORT=process.argv[5],B='http://127.0.0.1:'+PORT+'/api/mitochess/',t0=Date.now(),lat=[];let reqs=0;const errs={};
 const call=async(path,body,ck)=>{const s=performance.now();const r=await fetch(B+path,{method:'POST',headers:{'content-type':'application/json','X-Mito-Class':'1',...(ck?{cookie:ck}:{})},body:JSON.stringify(body)});const j=await r.json();lat.push([path,performance.now()-s]);reqs++;if(r.status!==200){errs[path+' '+r.status+' '+j.error]=(errs[path+' '+r.status+' '+j.error]||0)+1}return {s:r.status,j,ck:(r.headers.get('set-cookie')||'').split(';')[0]}};
 const rows=Array.from({length:N},(_,i)=>[String(1000+i),'가상학생'+'가나다라마바사아자차카타파하'[i%14]+(i>13?'이':'')]);
@@ -31,7 +31,10 @@ async function play(s){await wait(s.i>=N-LATE?37000+Math.random()*15000:Math.ran
      const f=me.units.slice(0,28).filter(Boolean).length;const free=[...Array(28).keys()].map(i=>(i*11+3)%28).find(i=>!me.units[i]);const bench=me.units.indexOf(null,28);if(f<me.level)me.units[free]=q;else if(bench>=0)me.units[bench]=q;};add();rep=(await sync(round)).j}
   if(round%6===0){let g=await sync(round,{round,enter:true});for(let n=0;n<160;n++){const x=g.j.exhibition;if(!x)break;if(x.receipt){s.ex=(s.ex||0)+1;stats.ex++;me.collected=round;const b=me.units.indexOf(null,28);if(x.receipt.count&&b>=0)me.units[b]={...A.unit(x.receipt.id),star:1};(s.cards??=[]).push(round+':'+x.offers.map(o=>o.id).join(','));break}
     let c=null;if(x.phase==='question')c={round,answer:Math.floor(Math.random()*3)};if(x.phase==='turn'){c={round,slot:x.offers.findIndex(o=>!o.taken)}}await wait(400);g=await sync(round,c)}}
-  me.gifts=[];[7,14,20].filter(r=>r<=round).forEach((r,i)=>me.gifts.push(Match.monthlyDraft(info.draftSeed,seat)[i][0].flat().find(x=>!me.gifts.includes(x))));
+  // Every other student takes the prism quiz. Its masterpiece and those of the two late exhibitions are worn at once.
+  me.gifts=[7,14,20].filter(r=>r<=round).map((r,i)=>{const hand=Match.monthlyDraft(info.draftSeed,seat)[i][0],quiz=hand.find(p=>p[0]===Muse.trial);return (s.i%2&&quiz||hand.find(p=>p!==quiz))[0]});
+  {const quiz=me.gifts.includes(Muse.trial),worn=[...(quiz?[44+s.i%10]:[]),...(me.collected>=24?[44+(s.i+3)%10]:[]),...(me.collected>=30?[44+(s.i+7)%10]:[])];s.quiz=quiz;s.relics=worn.length;
+   me.units.filter(Boolean).forEach((u,k)=>{u.items=k<worn.length?[worn[k]]:[]})}
   const peers=(await sync(round)).j.peers||[];
   if(s.i<QUIT&&round===5){if(s.i%2)await call('student/sync',{key:info.key,state:null},s.ck);s.gone=1;s.round=5;return}
   let v;for(;;){v=(await call('student/fight',{key:info.key,state:{...me,paint,round}},s.ck)).j;if(!v.waiting)break;await wait(500)}
@@ -46,4 +49,4 @@ let peak=0;await Promise.race([Promise.all(S.map(play)),wait(480000)]);
 for(const g of Object.values(rooms)){const f=g.map(s=>{const m={};s.foes.slice(0,g.length-1).forEach(x=>m[x]=(m[x]||0)+1);return Object.keys(m).length+'/'+Math.min(g.length-1,s.foes.length)});console.log('방',g.length+'명(늦게 '+g.filter(s=>s.i>=N-LATE).length+', 나감 '+g.filter(s=>s.gone).length+') 유령AI',g[0].ai,'시작',(g[0].t/1000).toFixed(0)+'s','끝난 라운드',g.map(s=>s.round+(s.closed?'c'+s.closed:'')).join(','),'한 바퀴 다른 상대',[...new Set(f)].join(' '),'특별전 조별 카드 R6',new Set(g.flatMap(s=>(s.cards||[]).filter(c=>c.startsWith('6:')))).size)}
 const q=(a,p)=>a.length?a.sort((x,y)=>x-y)[Math.floor(a.length*p)].toFixed(0):'-';
 for(const k of ['sync','fight','start'])console.log(k,'n',lat.filter(l=>l[0].endsWith(k)).length,'중앙',q(lat.filter(l=>l[0].endsWith(k)).map(l=>l[1]),.5),'99%',q(lat.filter(l=>l[0].endsWith(k)).map(l=>l[1]),.99),'최대',q(lat.filter(l=>l[0].endsWith(k)).map(l=>l[1]),.99999),'ms');
-console.log('배정',S.filter(s=>s.size).length,'/',N,'예고와 다른 상대',stats.mis,'/',stats.fights,'특별전 수령',stats.ex,'오류',errs,'소요',((Date.now()-t0)/1000).toFixed(0)+'s');process.exit(0)
+console.log('퀴즈를 고른 학생',S.filter(s=>s.quiz).length,'부활템을 끼운 학생',S.filter(s=>s.relics).length);console.log('배정',S.filter(s=>s.size).length,'/',N,'예고와 다른 상대',stats.mis,'/',stats.fights,'특별전 수령',stats.ex,'오류',errs,'소요',((Date.now()-t0)/1000).toFixed(0)+'s');process.exit(0)

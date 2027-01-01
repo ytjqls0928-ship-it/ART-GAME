@@ -91,16 +91,19 @@ const Match=(()=>{
   throw Error('simulation timeout')
  }
  // Share grades across the room while keeping individual draws stable.
+ // A room made since the prism quiz says so in its seed; an older one keeps the cards it was dealt.
+ const quizSeed='quiz-';
  function monthlyDraft(roomSeed,seat,legacy=false){
   const common=Muse.deal([roomSeed],legacy);
   const individual=Muse.deal([seat],legacy);
-  return common.map((table,turn)=>{
+  const plan=common.map((table,turn)=>{
    const cards=individual[turn][0].map((pair,j)=>{
     const tier=Math.floor(table[0][j][0]/24);
     return pair.map(id=>tier*24+id%24)
    });
    return [cards,...table.slice(1)]
-  })
+  });
+  return String(roomSeed).startsWith(quizSeed)?Muse.withQuiz(plan):plan
  }
  function validDraft(p,roomSeed=p.season,legacy=false){
   const plan=monthlyDraft(roomSeed,p.seat,legacy);
@@ -130,5 +133,5 @@ const Match=(()=>{
   }
   return {seed,time:result.time,won:!result.winner,life,botDamage,ended:life===0||r===30||botDamage.every(d=>d===100)}
  }
- return {order,pairing,validDraft,rng,monthlyDraft,giftsFor,monster,raids,raidDue,raidTime,raidIntro,raidTicks,gameTime,screenTime,stageTime,fightTime,raid,spoils,salvage,loss,duel,score}
+ return {order,pairing,validDraft,rng,quizSeed,monthlyDraft,giftsFor,monster,raids,raidDue,raidTime,raidIntro,raidTicks,gameTime,screenTime,stageTime,fightTime,raid,spoils,salvage,loss,duel,score}
 })();

@@ -211,8 +211,8 @@ function seatPlan(){
  const token=seats.join('/');
  if(quest.seats!==token){
   quest.seats=token;
-  quest.deal=channel.ranked?Match.monthlyDraft(channel.draftSeed??channel.season,mine,!channel.draftSeed):Muse.deal(seats);
-  quest.seat=channel.ranked?0:seats.indexOf(mine)
+  quest.seat=channel.ranked?0:seats.indexOf(mine);
+  quest.deal=channel.ranked?Match.monthlyDraft(channel.draftSeed??channel.season,mine,!channel.draftSeed):Muse.withQuiz(Muse.deal(seats),quest.seat)
  }
  return quest.deal
 }
@@ -267,11 +267,12 @@ const illustrations=[
  'M4 38l13-20 14 20H4M21 24l9-14 14 22H28M31 38h12M9 12h7',
  'M15 8H7v32h8M33 8h8v32h-8M30 24a6 6 0 1 1-12 0 6 6 0 1 1 12 0',
  'M4 11h18v26H4zM26 11h18v26H26zM8 31l8-9 3 4M29 28l5-6 7 9',
- 'M12 12h1m10 0h1m10 0h1M7 20h1m10 0h1m10 0h1m10 0h1M12 28h1m10 0h1m10 0h1M17 36h1m10 0h1'
+ 'M12 12h1m10 0h1m10 0h1M7 20h1m10 0h1m10 0h1m10 0h1M12 28h1m10 0h1m10 0h1M17 36h1m10 0h1',
+ 'M8 7h32v34H8zM13 12h22v24H13zM20 20a4 4 0 1 1 5.6 3.7c-1.2.6-1.6 1.3-1.6 2.8M24 30.5v.1'
 ];
 const museIcon=c=>'<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+(c.base===23?4:2.3)+'"><path d="'+illustrations[c.base]+'"/></svg>';
 // All play timings are in seconds. The quiz and server disconnect limits are separate.
-const timing={combine:1.5,draft:25,prepare:35};
+const timing={combine:1.5,draft:25,quiz:15,prize:10,prepare:35};
 for(const el of document.querySelectorAll('[data-seconds]'))el.textContent=timing[el.dataset.seconds]+'초';
 
 const prepClock=document.createElement('div');
@@ -315,14 +316,19 @@ function tickCountdown(){
  else if(room&&clock.end!==room.end){clock.duration=Math.max(1000,room.end-now);clock.end=room.end}
  const ms=Math.max(0,clock.end-now),seconds=Math.ceil(ms/1000);
  const text=room?.busy?'다른 참가자 '+room.busy+'명 진행 중':seconds+'초';
- if(clock.phase==='draft'){
+ if(clock.phase!=='prepare'){
   const badge=book.querySelector('[data-draft-clock]');
   if(badge){
-   if(badge.textContent!==text)badge.textContent=text;
+   if(badge.textContent!==text){
+    badge.textContent=text;
+    const bar=book.querySelector('progress');
+    if(bar)bar.value=ms/clock.duration
+   }
    badge.classList.toggle('urgent',seconds<=5)
   }
   // Read the current slot so a rerolled card can never come back.
   if(!ms&&quest.hand)draftAction({turn:gifts.length,place:0,gift:quest.hand[0].id});
+  else if(!ms&&quest.trial)trialTimeUp();
   return
  }
  if(channel.starting)return;
@@ -345,6 +351,7 @@ function tickCountdown(){
 function showDraft(){
  const stage=gifts.length;
  if(choices[stage]!==round||me.ended)return;
+ if(quest.trial)return showTrial();
  if(!quest.hand){
   const table=seatPlan();
   quest.hand=Muse.hand(table[stage][quest.seat]);
@@ -380,20 +387,103 @@ function draftAction(d){
  const id=+d.gift;
  if(slots[+d.place]?.id!==id)return;
  quest.hand=null;
+ if(id===Muse.trial)return startTrial();
  gifts.push(id);
  const c=Muse.cards[id],notice=giveSupplies(c,c.effect);
  guardShop();book.close();startPreparation();draw(notice);sync()
 }
+// The prism quiz: one question, its marks, then a prize. The card counts as taken only with the prize in the bag,
+// so the room's clock waits for it like for any other choice. Whoever does nothing gets the first finished piece.
+const consolation=5;
+function shuffled(list){
+ const a=list.slice();
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function startTrial(){
+ const t=quest.trial={question:Math.floor(Math.random()*Quiz.questions.length),order:shuffled([0,1,2]),phase:'ask',since:performance.now()};
+ startCountdown('quiz');t.end=countdown.end;
+ showTrial()
+}
+function answerTrial(pick){
+ const t=quest.trial;
+ if(t?.phase!=='ask')return;
+ const right=t.order[pick]===0;
+ Object.assign(t,{phase:'mark',pick,right,late:pick<0,prizes:right?shuffled(Studio.revived).slice(0,3):shuffled(Studio.finished).slice(0,4)});
+ if(t.late)return openPrizes(t);
+ showTrial();
+ setTimeout(()=>openPrizes(t),right?markTime.right:markTime.wrong)
+}
+function openPrizes(t){
+ if(quest.trial!==t||t.phase!=='mark'||me.ended||board.hidden)return;
+ t.phase='prize';t.since=performance.now();
+ startCountdown('prize');
+ // However late the answer came, question and choice together keep their time.
+ countdown.end=Math.min(countdown.end,t.end+timing.prize*1000);
+ showTrial()
+}
+function takePrize(i){
+ const t=quest.trial,id=t?.prizes?.[i];
+ if(t?.phase!=='prize'||id==null||me.ended)return;
+ quest.trial=null;quest.solved={...t,prize:id};
+ quest.gear[id]++;if(!t.right)paint+=consolation;
+ gifts.push(Muse.trial);
+ const note=Muse.cards[Muse.trial].name+' · '+Studio.all[id].name+(t.right?'':' · 물감 +'+consolation);
+ logEvent(note);if(t.right)sfx('unlock');
+ guardShop();book.close();startPreparation();draw(note);sync()
+}
+function trialTimeUp(){
+ const t=quest.trial;
+ if(t.phase==='ask')answerTrial(-1);
+ else if(t.phase==='mark')openPrizes(t);
+ else takePrize(0)
+}
+// A tap meant for the window before must not choose anything in the next one.
+function trialAction(d){
+ if(performance.now()<quest.trial?.since+350)return;
+ if(d.answerTrial!=null)answerTrial(+d.answerTrial);
+ else takePrize(+d.prize)
+}
+function showTrial(){
+ const t=quest.trial,[,prompt,...rest]=Quiz.questions[t.question];
+ const head=title=>'<small>프리즘 영감　/　'+Muse.cards[Muse.trial].name+'</small><div class="quizHead"><h2>'+title+'</h2><b data-draft-clock role="timer"></b></div>';
+ if(t.phase!=='prize'){
+  const mark=(option,i)=>option===0?(t.right?'right':'truth'):i===t.pick?'miss':'rest';
+  book.innerHTML='<article class="trialPage quizPanel">'+head('미술사 퀴즈')+'<progress max="1" value="1" aria-label="남은 시간"></progress><h3>'+prompt+'</h3><div class="quizAnswers">'+t.order.map((option,i)=>
+   '<button data-answer-trial="'+i+'"'+(t.phase==='mark'?' data-mark="'+mark(option,i)+'"':'')+'><b>'+(i+1)+'</b><span>'+rest[option]+'</span></button>').join('')+'</div>'+
+   '<p class="footnote">맞히면 미의 부활템 1개를 골라요. 틀려도 완성 장비 1개와 물감 '+consolation+'개를 받아요.</p></article>'
+ }else{
+  const title=t.right?'맞았어요! 되살릴 작품을 고르세요':(t.late?'시간이 끝났어요.':'아쉬워요.')+' 완성 장비를 고르세요';
+  const mine=me.units.filter(Boolean).sort((a,b)=>b.star-a.star||cost(b.id)-cost(a.id));
+  const cards=t.prizes.map((id,i)=>{
+   const item=Studio.all[id],fans=[...new Set(mine.filter(u=>Skills.suits(u.id,id)).map(u=>names[u.id]))].slice(0,2).join(' · ');
+   return '<button data-prize="'+i+'">'+iconOf(id)+'<b>'+item.name+'</b>'+(item.gist?'<em>'+item.gist+'</em>':'')+
+    '<span>'+item.effect.split(/(?<=\.) /).map(line=>'<i>'+line+'</i>').join('')+'</span>'+
+    (fans?'<small>잘 맞는 내 화가 <u>'+fans+'</u></small>':'')+'<strong>'+(t.right?'되살리기':'받기')+'</strong></button>'
+  }).join('');
+  book.innerHTML='<article class="trialPage">'+head(title)+
+   '<p class="trialAnswer'+(t.right?'':' missed')+'" role="status"><b>정답 · '+rest[0]+'</b><span>'+rest[3]+'</span></p>'+
+   '<div class="prizeGrid'+(t.right?'':' four')+'">'+cards+'</div>'+
+   '<p class="footnote">'+(t.right?'':'물감 '+consolation+'개도 함께 받아요. ')+'시간이 끝나면 첫 번째 것을 받아요.</p></article>'
+ }
+ if(!book.open)book.showModal();
+ tickCountdown();book.scrollTop=0
+}
 function museRecord(id,own){
- const c=Muse.cards[id],e=c.effect;
+ const c=Muse.cards[id],e=c.effect,t=own&&e.quiz&&quest.solved;
  const meter=e.uses&&own?' · '+(quest.progress[id]||0)+'/'+e.uses:'';
- return '<span class="tier'+c.t+' museName">'+c.grade+' · '+c.name+meter+'</span><br>'+c.text
+ return '<span class="tier'+c.t+' museName">'+c.grade+' · '+c.name+meter+'</span><br>'+(t?trialRecord(t):c.text)
+}
+// The question stays readable for the rest of the game.
+function trialRecord(t){
+ const [,prompt,answer,,,why]=Quiz.questions[t.question];
+ return (t.right?'맞혔어요':'놓쳤어요')+' · '+Studio.all[t.prize].name+'<br>'+prompt+'<br><b>정답 · '+answer+'</b><br>'+why
 }
 function museGuide(t=0){
  if(!Muse.grades[t])return;
  const sections=Muse.types.map((type,k)=>'<h4>'+type+'</h4>'+Muse.cards.filter(c=>c.t===t&&c.kind===k).map(c=>
   '<div class="museEntry">'+museIcon(c)+'<div><b>'+c.name+'</b><br>'+c.text+'<small>'+c.learn+'</small></div></div>').join('')).join('');
- page('<article class="museGuide tier'+t+'"><small>MITOCHESS　 /　 영감 24종</small><h2>예술적 영감 도감</h2>'+
+ page('<article class="museGuide tier'+t+'"><small>MITOCHESS　 /　 영감 '+Muse.cards.filter(c=>c.t===t).length+'종</small><h2>예술적 영감 도감</h2>'+
   '<p>2-1, 3-2, 4-2마다 실버·골드·프리즘 중 한 등급을 무작위로 뽑아요. 같은 방은 모두 같은 등급을 받고 교체해도 등급이 유지돼요. 경험치 보상은 이미 최고 레벨이면 같은 수의 물감으로 받아요.</p>'+
   '<div class="museTabs">'+Muse.grades.map((s,i)=>'<button class="tier'+i+'" data-grade="'+i+'" aria-pressed="'+(i===t)+'">'+s+'</button>').join('')+'</div>'+
   sections+'<footer><button data-close>닫기</button></footer></article>')
@@ -929,7 +1019,7 @@ function updateExhibit(show){
 }
 function promptRewards(force=false){
  if(board.hidden||me.ended||battle||view||book.open)return false;
- if(quest.hand&&choices[gifts.length]===round){showDraft();return true}
+ if((quest.hand||quest.trial)&&choices[gifts.length]===round){showDraft();return true}
  if(!me.technique&&Dream.status(me.units).ready&&(force||!quest.prompted)){
   stylePrompt();return true
  }
@@ -956,6 +1046,7 @@ book.onclick=e=>{
  const d=b.dataset;
  if(d.studio!=null||d.craft!=null||d.equip!=null||d.remove!=null)return workAction(d);
  if(d.speed!=null){guardShop();return submitQuiz(+d.speed)}
+ if(d.answerTrial!=null||d.prize!=null)return trialAction(d);
  if(d.tech!=null)return chooseStyle(d.tech);
  if(d.pick!=null){if(e.detail>1&&performance.now()<guardUntil)return;return takeExhibit(+d.pick)}
  if(d.collection!=null)return collectionPage();
@@ -1263,7 +1354,7 @@ function nextRound(result,state){
  else startPreparation();
  return shift?shift+'　·　'+summary:summary
 }
-book.oncancel=e=>{if(book.querySelector('.gift,[data-restart]')||isShowOpen()&&!book.querySelector('#shut'))e.preventDefault()};
+book.oncancel=e=>{if(book.querySelector('.gift,.trialPage,[data-restart]')||isShowOpen()&&!book.querySelector('#shut'))e.preventDefault()};
 function markBalance(field,home,away){
  const title='신고전주의 균형 · 피해 감소 +6%p';
  field.querySelectorAll('.row button').forEach((el,n)=>{
@@ -1686,7 +1777,7 @@ function workshop(id=-1,notice=''){
  };
 // What a revived masterpiece does, sentence by sentence; then what it is, who it suits and where it comes from.
  const about=relic&&'<div class="relicView"><strong>'+item.gist+'</strong><ul>'+item.effect.split(/(?<=\.) /).map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
-  '<p class="relicStory">🎨 '+item.story+'</p><dl><dt>잘 맞는 역할</dt><dd>'+item.suits+'</dd><dt>얻는 곳</dt><dd>4-6 · 5-6 특별전</dd></dl></div>';
+  '<p class="relicStory">🎨 '+item.story+'</p><dl><dt>잘 맞는 역할</dt><dd>'+item.suits+'</dd><dt>얻는 곳</dt><dd>4-6 · 5-6 특별전, 미의 부활 퀴즈</dd></dl></div>';
  const recipe=parts?parts.map((v,j)=>'<button data-studio="'+v+'" class="need '+(bag[v]>(j&&v===parts[0]?1:0)?'enough':'')+'">'+iconOf(v)+Studio.all[v].name+'</button>').join('<span>＋</span>'):
   Studio.finished.filter(linked).map(i=>'<button data-studio="'+i+'" class="need '+(ready.includes(i)?'enough':'')+'" title="'+Studio.all[i].name+'">＋'+iconOf(Studio.all[i].parts.find(v=>v!==id)??id)+' → '+iconOf(i)+'</button>').join('');
  const action=artist?names[artist.id]+' 장착':'장착할 화가 선택';

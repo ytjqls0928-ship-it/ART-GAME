@@ -747,10 +747,10 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
 #stage #tools .dreamRow b{letter-spacing:-.07em}
 #book .dreamReport{padding:10px 13px;margin:10px 0;border:1px solid #af90dc88;border-radius:9px;background:#7764c729;color:#ddc9ff;font-size:14px}
 #book .dreamReport span{display:block;margin-top:6px;line-height:1.5;color:#f1e8ff}
-#book:has(.techPage,.exhibitPage){width:min(94vw,800px);max-height:94dvh;padding:clamp(16px,3.5vw,32px);border-radius:20px;background:radial-gradient(ellipse at top right,#42396999,transparent 62%),linear-gradient(150deg,#32213c,#181329);border:1px solid #ebcd89;color:#fff4de}
-#book :is(.techPage,.exhibitPage)>small{font:700 13px system-ui;letter-spacing:.06em;color:#e9c580}
-#book :is(.techPage,.exhibitPage)>h2{font:750 clamp(22px,3vw,29px) system-ui;margin:6px 0}
-#book :is(.techPage,.exhibitPage)>p{color:#ebdef8;font-size:14px;margin:4px 0 16px}
+#book:has(.techPage,.exhibitPage,.trialPage){width:min(94vw,800px);max-height:94dvh;padding:clamp(16px,3.5vw,32px);border-radius:20px;background:radial-gradient(ellipse at top right,#42396999,transparent 62%),linear-gradient(150deg,#32213c,#181329);border:1px solid #ebcd89;color:#fff4de}
+#book :is(.techPage,.exhibitPage,.trialPage)>small{font:700 13px system-ui;letter-spacing:.06em;color:#e9c580}
+#book :is(.techPage,.exhibitPage,.trialPage)>h2{font:750 clamp(22px,3vw,29px) system-ui;margin:6px 0}
+#book :is(.techPage,.exhibitPage,.trialPage)>p{color:#ebdef8;font-size:14px;margin:4px 0 16px}
 #book .techChoices,#book .exhibitGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #book .techChoice{--tone:#a79bff;--tint:#473a6b;display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;height:auto;text-align:left;padding:17px;border:1px solid var(--tone);background:linear-gradient(152deg,var(--tint),#221a36 68%);border-radius:13px;margin:0;color:var(--tone);word-break:keep-all}
 #book .techChoice.copy{--tone:#7ae1d9;--tint:#21535c}
@@ -807,9 +807,9 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
  #book .exhibitGrid button{padding:10px;gap:4px}
 }
 @media(max-height:550px) and (orientation:landscape){
- #book:has(.techPage,.exhibitPage){padding:10px 16px}
- #book :is(.techPage,.exhibitPage)>h2{font-size:18px;margin:0}
- #book :is(.techPage,.exhibitPage)>p{font-size:12px;margin:3px 0 7px}
+ #book:has(.techPage,.exhibitPage,.trialPage){padding:10px 16px}
+ #book :is(.techPage,.exhibitPage,.trialPage)>h2{font-size:18px;margin:0}
+ #book :is(.techPage,.exhibitPage,.trialPage)>p{font-size:12px;margin:3px 0 7px}
  #book .techChoice svg{display:none}
  #book button.techChoice{padding:9px 10px;gap:4px}
  #book button.techChoice b{font-size:16px}
@@ -841,7 +841,7 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
  #book [data-clock]{font-size:13px}
 }
 @media(max-height:350px) and (orientation:landscape){
- #book:has(.techPage,.exhibitPage){padding:7px 12px;max-height:98dvh}
+ #book:has(.techPage,.exhibitPage,.trialPage){padding:7px 12px;max-height:98dvh}
  #book .techChoices,#book .exhibitGrid{gap:6px}
  #book button.techChoice{padding:7px 8px;gap:2px}
  #book button.techChoice span{font-size:11px}
@@ -849,7 +849,7 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
  #book .exhibitGrid button{padding:3px;gap:3px}
  #book .exhibitGrid b{font-size:13px}
  #book .exhibitGrid small{font-size:11px}
- #book :is(.techPage,.exhibitPage)>p{font-size:11px;margin:3px 0}
+ #book :is(.techPage,.exhibitPage,.trialPage)>p{font-size:11px;margin:3px 0}
 }
 /* Shared night-sky palette with a distinct motif for each monogram. */
 :is(#stage,#book,#atlas) .monogram[data-artist="53"]{background:radial-gradient(ellipse at 6% 92%,transparent 28%,#ffc392 29% 30%,transparent 32%),radial-gradient(ellipse at 92% 0,transparent 42%,#e88b74 43% 44%,transparent 46%),linear-gradient(35deg,#381f4a,#884459)}
@@ -2464,3 +2464,62 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
 #stage #field .fighter.idol .unit,html.simpleEffects #stage #field .fighter.idol .unit{filter:grayscale(1) sepia(1) saturate(4.5) hue-rotate(-3deg) brightness(1.15)}
 :root #stage.playing #field .fighter.idol.stunned::before{content:none}
 #stage .coiled{position:absolute;left:8%;right:8%;bottom:6%;aspect-ratio:2.3;border:2px solid #8fe3bf;border-radius:50%;box-shadow:0 0 5px #8fe3bfaa,inset 0 0 6px #8fe3bf88;pointer-events:none}
+/* The prism quiz (미의 부활 퀴즈): question, green or red marks, then the prizes. */
+#book .trialPage [data-draft-clock]{font-variant-numeric:tabular-nums;white-space:nowrap}
+#book .trialPage [data-draft-clock].urgent{background:#5b2230;color:#ffb3a8}
+#book .trialPage .quizAnswers button{font:650 16px/1.4 system-ui}
+#book .trialPage [data-mark]{pointer-events:none}
+#book .trialPage [data-mark="right"]{--line:#4be28a}
+#book .trialPage [data-mark="truth"]{--line:#ff5a52}
+#book .trialPage :is([data-mark="right"],[data-mark="truth"]){border-color:var(--line);box-shadow:inset 0 0 0 2px var(--line),0 0 14px var(--line);color:#fff}
+#book .trialPage :is([data-mark="right"],[data-mark="truth"]) b{background:var(--line);color:#1b1430}
+#book .trialPage :is([data-mark="miss"],[data-mark="rest"]){opacity:.45}
+#book .trialPage .trialAnswer{display:grid;gap:3px;margin:8px 0 14px;padding:9px 13px;border-radius:11px;border:1px solid #4be28a99;background:#16382f99;font:500 15px/1.5 system-ui;color:#f6ecdf;word-break:keep-all}
+#book .trialPage .trialAnswer b{font-size:16px;color:#9ff5c0}
+#book .trialPage .trialAnswer.missed{border-color:#ff8a7e99;background:#45202b99}
+#book .trialPage .trialAnswer.missed b{color:#ffc2b6}
+#book .prizeGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#book .prizeGrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+#book .prizeGrid button{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;margin:0;padding:15px 12px 11px;border:1.5px solid #d9b46a;border-radius:14px;background:linear-gradient(170deg,#46335c,#231a33);color:#fff2de;text-align:center;letter-spacing:-.01em;word-break:keep-all}
+#book .prizeGrid .workIcon{flex:none;font-size:3.3em}
+#book .prizeGrid b{font:750 16px/1.3 system-ui;color:#ffe3a1}
+#book .prizeGrid em{font:700 15px/1.3 system-ui;color:#8ff0df}
+#book .prizeGrid span{display:grid;gap:5px;width:100%;text-align:left;font:500 13px/1.45 system-ui}
+#book .prizeGrid span i{position:relative;padding-left:.85em;font-style:normal}
+#book .prizeGrid span i::before{content:"";position:absolute;left:0;top:.56em;width:.32em;height:.32em;border-radius:50%;background:#ffd875}
+#book .prizeGrid small{width:100%;margin-top:auto;padding-top:7px;border-top:1px solid #ffffff21;font:600 12px/1.45 system-ui;letter-spacing:0;color:#cdbbe0}
+#book .prizeGrid u{display:block;font-size:13.5px;text-decoration:none;color:#fff2de}
+#book .prizeGrid strong{width:100%;padding:8px;border-radius:9px;background:#f2c765;color:#2a1a05;font:750 14px system-ui}
+#book .prizeGrid span+strong{margin-top:auto}
+@media(max-width:600px){
+ #book:has(.trialPage){padding:12px 14px}
+ #book .trialPage .trialAnswer{margin:4px 0 9px;padding:7px 11px;font-size:13.5px;line-height:1.42}
+ #book .trialPage .trialAnswer b{font-size:14px}
+ #book .trialPage .prizeGrid+.footnote{margin-top:8px;font-size:12px;letter-spacing:-.02em}
+ #book .prizeGrid,#book .prizeGrid.four{grid-template-columns:1fr;gap:6px}
+ #book .prizeGrid button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1px 10px;padding:8px 11px;text-align:left}
+ #book .prizeGrid .workIcon{grid-area:1/1/3/2;font-size:2.3em}
+ #book .prizeGrid b{grid-area:1/2;align-self:end;font-size:15px}
+ #book .prizeGrid b+span{margin-top:0}
+ #book .prizeGrid em{grid-area:2/2;font-size:13px}
+ #book .prizeGrid strong{grid-area:1/3/3/4;align-self:center;width:auto;padding:8px 12px;font-size:13px}
+ #book .prizeGrid span{grid-area:3/1/4/4;gap:2px;margin-top:4px;font-size:12.5px;line-height:1.4}
+ #book .prizeGrid small{grid-area:4/1/5/4;margin:3px 0 0;padding-top:4px;font-size:11.5px}
+ #book .prizeGrid u{display:inline;font-size:12px;margin-left:5px}
+}
+@media(max-height:450px){
+ #book .trialPage .quizAnswers button{font-size:14px}
+ #book .trialPage .trialAnswer{margin:3px 0 6px;padding:4px 9px;font-size:12px;line-height:1.35}
+ #book .trialPage .trialAnswer b{font-size:13px}
+ #book .prizeGrid{gap:7px}
+ #book .prizeGrid button{padding:7px;gap:3px}
+ #book .prizeGrid .workIcon{font-size:2em}
+ #book .prizeGrid b{font-size:13px}
+ #book .prizeGrid em{font-size:12px}
+ #book .prizeGrid span{gap:2px;font-size:11.5px;line-height:1.35}
+ #book .prizeGrid small{padding-top:3px;font-size:11px;line-height:1.3}
+ #book .prizeGrid u{display:inline;font-size:11.5px;margin-left:4px}
+ #book .prizeGrid strong{padding:4px;font-size:12.5px}
+ #book .trialPage .prizeGrid+.footnote{margin-top:5px;font-size:12px}
+}
+@media(max-height:400px){#book .trialPage>small{display:none}}

@@ -7,13 +7,14 @@ export const token = () => crypto.randomUUID().replaceAll('-', '');
 const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const int = (n, max, min = 0) => Number.isInteger(n) && n >= min && n <= max;
 const card = (id) => int(id, painters.length - 1);
-// Rounds that open with an inspiration (`choices` in board.js) and its time there (`timing.draft`).
+// Rounds that open with an inspiration (`choices` in board.js) and its time there: `timing.draft`, and for the prism quiz
+// `timing.quiz` and `timing.prize` on top.
 const inspirationRounds = [7, 14, 20];
 const pool = poolTools(painters, unit, inspirationRounds, () => 1);
 // Wait for a missing formation after the first one arrives. Choosing an inspiration gets its own time on top.
 // So does the monster break-in that ends the round before; it takes the same time for everyone.
 export const formationLimit = (round) =>
-  90000 + (inspirationRounds.includes(round) ? 25000 : 0) + (Match.raidDue(round - 1) ? Match.raidTime : 0);
+  90000 + (inspirationRounds.includes(round) ? 50000 : 0) + (Match.raidDue(round - 1) ? Match.raidTime : 0);
 // One clock for the whole room. After the longest duel everyone walks home together, prepares for the same `time`
 // and starts the next fight together. Shortly after that, a formation that never arrived is taken from what
 // the player last had on the board. One slow choice holds the clock for `hold` at most.
@@ -106,8 +107,9 @@ function validate(input, g, reward) {
     return { id: u.id, star: u.star, gear: -1, items, seal: !!u.seal };
   });
   requireOk(marked.size <= seals);
-  // Revived masterpieces come from the two late exhibitions only, one from each.
-  requireOk(pieces.reduce((n, u) => n + (u ? u.items.filter(special).length : 0), 0) <= g.collected.filter((n) => n >= Studio.revivalRound).length);
+  // Revived masterpieces come from the two late exhibitions and the prism quiz, one from each.
+  requireOk(pieces.reduce((n, u) => n + (u ? u.items.filter(special).length : 0), 0) <=
+    g.collected.filter((n) => n >= Studio.revivalRound).length + gifts.includes(Muse.trial));
   return {
     seat: g.key.slice(0, 10),
     name: g.nick,
@@ -165,7 +167,7 @@ export function makeRoom(players, month) {
   const ranked = players.length >= 3;
   if (players.length === 3) players = [...players, {uid:null,nick:'👻 유령 AI'}];
   const games = players.map(newGame);
-  const room = { created: Date.now(), games, season: month, draftSeed: token(), ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
+  const room = { created: Date.now(), games, season: month, draftSeed: Match.quizSeed + token(), ranked, deadlines: {}, shows: {}, questions: Dream.quizOrder() };
   if (ranked && games[3].uid === null) {
     const ai = games[3];
     ai.ai = true;

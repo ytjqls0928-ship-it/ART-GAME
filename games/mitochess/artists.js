@@ -767,6 +767,12 @@ const Muse=(()=>{
   const [text,effect]=make(amounts[t]);
   return {id:base+count*t,base,t,grade,kind,type:types[kind],name,learn,text,effect}
  }));
+ // A prism card beside the 24 themes: one question about art history, then a choice of prizes (questions in quiz.js, windows in board.js).
+ // It comes after the 72 above, because a card's number there is its grade * 24 + its theme.
+ const trial=cards.length;
+ cards.push({id:trial,base:count,t:2,grade:grades[2],kind:1,type:types[1],name:'미의 부활 퀴즈',
+  learn:'작품이 만들어진 까닭을 알면 미술의 역사가 이어져 보여요.',
+  text:'미술사 문제를 하나 풀어요. 맞히면 미의 부활템 3개 중 1개, 틀리면 완성 장비 4개 중 1개와 물감 5개를 받아요.',effect:{quiz:true}});
  function bonuses(owner,slot){
   const b={atk:0,hp:0,speed:0,mana:0};
   if(!owner.gifts?.length)return b;
@@ -834,6 +840,16 @@ const Muse=(()=>{
    }))
   })
  }
+ // Once a game, at its first prism turn, the quiz lies on top of this seat's 화구 pair. One swap shows the card under it.
+ // Never in the first place: whoever lets the time run out gets that card, and a room should not wait for an empty chair.
+ function withQuiz(table,seat=0){
+  const at=table.findIndex(hands=>cards[hands[seat][0][0]].t===2);
+  return table.map((hands,turn)=>turn!==at?hands:hands.map((pairs,i)=>{
+   if(i!==seat)return pairs;
+   const [a,b,c]=pairs.map(pair=>cards[pair[0]].kind===1?[trial,...pair]:pair);
+   return a[0]===trial?[b,a,c]:[a,b,c]
+  }))
+ }
  function hand(pairs){
   return pairs.map(([id,next])=>({id,next}))
  }
@@ -843,5 +859,5 @@ const Muse=(()=>{
   slot.id=slot.next;slot.next=null;
   return true
  }
- return {grades,types,cards,bonuses,trigger,reward,deal,hand,change}
+ return {grades,types,cards,trial,bonuses,trigger,reward,deal,withQuiz,hand,change}
 })();

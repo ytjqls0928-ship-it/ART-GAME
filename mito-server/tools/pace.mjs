@@ -4,7 +4,7 @@
 // Fights take as long as they do on screen; tablets lag, phones answer slowly, choices take human time.
 import path from 'node:path';import {pathToFileURL} from 'node:url';
 const games=+process.argv[2]||4,N=+process.argv[3]||7,seed=+process.argv[4]||1,dir=path.resolve(process.argv[5]||path.join(import.meta.dirname,'..'));
-const {Atelier:A,Match:M}=await import(pathToFileURL(dir+'/engine.gen.js')),{makeRoom,play,prepare}=await import(pathToFileURL(dir+'/league.js'));
+const {Atelier:A,Match:M,Muse}=await import(pathToFileURL(dir+'/engine.gen.js')),{makeRoom,play,prepare}=await import(pathToFileURL(dir+'/league.js'));
 const rnd=M.rng(seed),R=n=>Math.floor(rnd()*n),span=(a,b)=>a+rnd()*(b-a);
 // An imaginary clock: the earliest sleeper wakes next.
 let now=1e12,queue=[];Date.now=()=>Math.floor(now);
@@ -15,7 +15,7 @@ const shared=!!M.fightTime,raw={},length=(a,b,s)=>{let n=0;const t=M.duel(a,b,M.
 const {Combat}=await import(pathToFileURL(dir+'/engine.gen.js'));
 raw.time=(a,b,s)=>{const random=M.rng(s),teams=[a,b].map((p,side)=>{const g=p.units.slice(0,28).filter(Boolean);return p.units.slice(0,28).flatMap((u,j)=>u?[{side,id:u.id,pos:side?27-j:28+j,role:u.monster?'괴물':A.roles[u.id],...A.stats(u,g,p,j)}]:[])});
  const tick=Combat.create(teams,{move(){},effect(){},heal(){},attack:(...x)=>A.strike(...x,random)},random);for(let i=1;;i++)if(tick())return i*50};
-const out={wait:[],prep:[],round:[],auto:0,rounds:0,late:0,closed:0,short:0,mine:0},kinds={보통:[],영감:[],특별전:[]};
+const out={wait:[],prep:[],round:[],auto:0,rounds:0,late:0,closed:0,short:0,mine:0,quiz:0},kinds={보통:[],영감:[],특별전:[]};
 // Waiting by place, every time it happens: [seconds].
 const place={'다른 결투가 끝나기를':[],'난입 뒤 다음 라운드를':[],'특별전에서 내 차례를':[],'남의 선택이 끝나기를(배치 가능)':[],'1-3에서 모두 모이기를(배치 가능)':[],'준비가 끝난 뒤 상대를':[]};
 async function student(room,g,i){
@@ -31,7 +31,10 @@ async function student(room,g,i){
  for(;;){
   const plan=M.monthlyDraft(room.draftSeed,g.state.seat);let kind=round%6===0?'특별전':[7,14,20].includes(round)?'영감':'보통';
   const opened=now;
-  if(kind==='영감'){await rest(span(4000,25000));const t=[7,14,20].indexOf(round);me.gifts.push(plan[t][0].flat().find(x=>!me.gifts.includes(x)))}
+  // Most take the prism quiz when they see it: a question, its marks and a choice of prizes. QUIZ=1 makes one student use all
+  // the time there is while the others hurry, the worst case for that student's preparation.
+  if(kind==='영감'){const one=!!process.env.QUIZ,slow=one&&i===0,hand=plan[[7,14,20].indexOf(round)][0],quiz=hand.find(p=>p[0]===Muse?.trial);await rest(one?slow?25000:500:span(4000,25000));
+   if(quiz&&(one?slow:rnd()<.7)){out.quiz++;await rest(slow?25000:span(4000,15000)+span(2000,10000));me.gifts.push(quiz[0])}else me.gifts.push(hand.find(p=>p!==quiz)[0])}
   if(kind==='특별전'){let v=await sync({round,enter:true}),idle=0,k0=null;for(;;){const x=v.exhibition;if(!x||x.receipt){me.collected=round;if(x?.receipt?.count){const b=me.units.indexOf(null,28);if(b>=0)me.units[b]=A.unit(x.receipt.id)}place['특별전에서 내 차례를'].push(idle);break}
     let c=null;if(x.phase==='question'){await rest(span(2000,9000));c={round,answer:R(3)}}else if(x.phase==='turn'){if(k0===null)k0=rnd()<.12;if(k0){await wait(900);c=null}else{await rest(span(1500,6000));c={round,slot:x.offers.findIndex(o=>!o.taken)}}}else{idle+=900;await wait(900)}
     v=await sync(c)}}
@@ -65,6 +68,6 @@ async function student(room,g,i){
 for(let k=0;k<games;k++){const room=makeRoom(Array.from({length:N},(_,i)=>({uid:k*100+i+1,nick:'가상'+i})),'2099-01');await run(Promise.all(room.games.filter(g=>!g.ai).map((g,i)=>wait(rnd()*2500).then(()=>student(room,g,i)))))}
 const q=(a,f)=>a.length?([...a].sort((x,y)=>x-y)[Math.floor(f*(a.length-1))]/1000).toFixed(1):'-';
 console.log('준비가 끝난 뒤 기다린 시간(초) 중앙',q(out.wait,.5),'90%',q(out.wait,.9),'최대',q(out.wait,1),'|',Object.entries(kinds).map(([k,a])=>k+' '+q(a,.5)+'/'+q(a,.9)).join(' · '));
-console.log('준비 시간 최소',q(out.prep,0),'10%',q(out.prep,.1),'중앙',q(out.prep,.5),'90%',q(out.prep,.9),'| 한 라운드',q(out.round,.5),'| 표본',out.wait.length,'자동 확정',out.mine,'중간 종료',out.closed);
+console.log('준비 시간 최소',q(out.prep,0),'10%',q(out.prep,.1),'중앙',q(out.prep,.5),'90%',q(out.prep,.9),'| 한 라운드',q(out.round,.5),'| 표본',out.wait.length,'자동 확정',out.mine,'중간 종료',out.closed,'퀴즈',out.quiz);
 console.log('기다린 곳 (초: 중앙 / 90% / 최대)');
 for(const [k,a] of Object.entries(place))console.log(' ',k,q(a,.5),'/',q(a,.9),'/',q(a,1),'· 표본',a.length);
