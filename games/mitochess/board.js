@@ -867,11 +867,12 @@ function exhibitPopup(note=''){
  const cards=show.offers.map(({id,gear,taken},i)=>
   '<button data-pick="'+i+'" data-cost="'+cost(id)+'" '+(!turn||taken||quest.picking?'disabled':'')+'>'+
   '<small>'+cost(id)+'코 · '+roles[id]+'</small>'+art(id)+'<b>'+names[id]+'</b>'+
-  '<span>'+iconOf(gear)+Studio.all[gear].name+'</span><strong>'+(taken?'선택 완료':turn?'받기':'대기')+'</strong></button>'
+  '<span>'+iconOf(gear)+Studio.all[gear].name+'</span>'+(Studio.all[gear].gist?'<em>'+Studio.all[gear].gist+'</em>':'')+'<strong>'+(taken?'선택 완료':turn?'받기':'대기')+'</strong></button>'
  ).join('');
+ const gift=round<Studio.revivalRound?'장비 1개':'미의 부활템 1개';
  const answer=Dream.questions[show.question][1];
  const result=show.result==='correct'?'정답 · '+answer:(show.result==='wrong'?'오답':'시간 초과')+' · 정답은 '+answer;
- const caption=turn?(copy?'데칼코마니 · 같은 화가 2장과 장비 1개를 받아요.':'한 세트를 골라 화가 1장과 장비 1개를 받으세요.'):'앞 순서 참가자가 선택 중이에요.';
+ const caption=turn?(copy?'데칼코마니 · 같은 화가 2장과 '+gift+'를 받아요.':'한 세트를 골라 화가 1장과 '+gift+'를 받으세요.'):'앞 순서 참가자가 선택 중이에요.';
  page('<article class="exhibitPage"><small>스테이지 '+round/perStage+'　 /　 특별전 · '+result+'</small>'+
   '<div class="quizHead"><h2>'+show.rank+'순위 · '+(turn?'지금 고르세요':'내 차례를 기다려요')+'</h2>'+(channel.solo?'':'<b data-clock></b>')+'</div>'+
   '<p>'+caption+'</p><div class="exhibitGrid">'+cards+'</div><p class="footnote" role="status">'+
@@ -1421,18 +1422,25 @@ function sealRow(g){
  return '<button class="traitRow accordRow '+(s.ready?'lit':'')+'" data-accord aria-haspopup="dialog" aria-label="화해의 징표 '+s.marked.size+'/4"><span aria-hidden="true">'+glyph(5)+'</span><b>'+(s.harmony?'대화합':'화해 징표')+'</b><em>'+s.marked.size+'/4</em></button>'
 }
 // Studio.all order, four 96px cells per row.
-const iconOf=id=>`<i class="workIcon wi${id}" data-piece="${id}" aria-hidden="true" style="--piece:${id%4*100/3}% ${Math.floor(id/4)*10}%"></i>`;
+const isRelic=id=>Studio.revived.includes(id);
+const iconOf=id=>isRelic(id)?`<i class="workIcon relic wi${id}" data-piece="${id}" aria-hidden="true"></i>`:
+ `<i class="workIcon wi${id}" data-piece="${id}" aria-hidden="true" style="--piece:${id%4*100/3}% ${Math.floor(id/4)*10}%"></i>`;
+// The ten revived masterpieces show a letter on a gold tile until their pictures are drawn. A picture goes into --tile.
+document.head.insertAdjacentHTML('beforeend','<style>'+Studio.revived.map(id=>'.wi'+id+'{--tile:url("data:image/svg+xml,'+encodeURIComponent(
+ '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><defs><radialGradient id="g" cx=".5" cy=".32" r=".8"><stop stop-color="#5a4390"/><stop offset="1" stop-color="#171029"/></radialGradient></defs>'+
+ '<rect width="40" height="40" rx="6" fill="#f3cb6c"/><rect x="2.6" y="2.6" width="34.8" height="34.8" rx="4.4" fill="url(#g)"/>'+
+ '<text x="20" y="28.4" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="23" fill="#ffe9a6">'+Studio.all[id].letter+'</text></svg>')+'")}').join('')+'</style>');
 const amountHeld=()=>quest.gear.reduce((a,n)=>a+n,0);
 const readyWorks=()=>Studio.finished.filter(i=>Studio.can(quest.gear,i));
 // Identical ingredients need separate hit targets, even when the others stack.
 function studioRail(){
  const bag=quest.gear,cells=[];
- for(const id of [...Studio.finished,...Studio.base]){
+ for(const id of [...Studio.revived,...Studio.finished,...Studio.base]){
   if(!bag[id])continue;
   const item=Studio.all[id],pair=bag[id]>1&&Studio.recipe(id,id)!=null;
   const chip=(copy,n)=>{
    const label=item.name+' '+n+'개 · '+item.effect;
-   return '<button class="toolChip'+(item.parts?' finished':'')+(gear===id?' on':'')+'" data-item="'+id+'" data-cell="'+id+'-'+copy+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(gear===id)+'">'+iconOf(id)+(n>1?'<b>'+n+'</b>':'')+'</button>'
+   return '<button class="toolChip'+(isRelic(id)?' finished relic':item.parts?' finished':'')+(gear===id?' on':'')+'" data-item="'+id+'" data-cell="'+id+'-'+copy+'" title="'+label+'" aria-label="'+label+'" aria-pressed="'+(gear===id)+'">'+iconOf(id)+(n>1?'<b>'+n+'</b>':'')+'</button>'
   };
   cells.push(chip(0,bag[id]-(pair?1:0)));
   if(pair)cells.push(chip(1,1))
@@ -1473,6 +1481,7 @@ function useTongs(i){
 }
 function reforge(id){
  if(view||me.ended||!quest.reforge)return;
+ if(isRelic(id)){clear();return draw('미의 부활템은 재조합기로 바꿀 수 없어요')}
  const next=Studio.reforge(quest.gear,id);
  if(next<0)return;
  quest.reforge--;
@@ -1487,7 +1496,7 @@ function selectItem(id){
  clear();
  if(toggle)gear=id;
  const item=Studio.all[id];
- draw(toggle?item.name+' · '+(item.parts?'장착할 화가를 누르세요':'화가를 누르거나 다른 재료 위로 끌어 '+timing.combine+'초간 기다리세요'):'')
+ draw(toggle?item.name+' · '+(id>=8?'장착할 화가를 누르세요':'화가를 누르거나 다른 재료 위로 끌어 '+timing.combine+'초간 기다리세요'):'')
 }
 function stopDrag(){
  if(!drag)return;
@@ -1507,7 +1516,7 @@ function markChoices(d){
  for(const cell of toolPanel.querySelectorAll('[data-item]')){
   const source=cell.dataset.cell===d.source;
   cell.classList.toggle('lifted',source);
-  cell.classList.toggle('pairable',d.tool?d.tool==='reforge':!source&&Studio.recipe(d.id,+cell.dataset.item)!=null)
+  cell.classList.toggle('pairable',d.tool?d.tool==='reforge'&&!isRelic(+cell.dataset.item):!source&&Studio.recipe(d.id,+cell.dataset.item)!=null)
  }
  if(d.tool)toolPanel.querySelector('[data-tool="'+d.tool+'"]')?.classList.add('lifted')
 }
@@ -1556,19 +1565,18 @@ function updateDrag(now){
   d.aim=aim
  }
  d.slot=hero?+slot.dataset.slot:null;
- const item=Studio.all[d.id];
- const displayId=can?result:d.id;
+ const ready=d.id>=8,displayId=can?result:d.id;
  if(d.shown!==displayId){
   d.shown=displayId;
   d.icon.innerHTML=iconOf(displayId);
   d.label.textContent=Studio.all[displayId].name
  }
  const hint=can?'조합까지 '+(Math.ceil((combineTime-now+d.since)/100)/10).toFixed(1)+'초':
-  hero?(hero.items?.length>=3?'장착 칸이 가득 찼어요':item.parts&&hero.items?.includes(d.id)?'이미 착용한 장비예요':names[hero.id]+' · 놓으면 장착'):
+  hero?Studio.refuse(hero,d.id)||names[hero.id]+' · 놓으면 장착':
   d.crafted?(equipmentLocked()?'조합 완료 · 보관함에 저장했어요':'조합 완료 · 화가에게 끌어 놓으세요'):
-  other&&!item.parts?'조합할 수 없는 재료예요':
-  equipmentLocked()?(item.parts?'전투 후 장착할 수 있어요':'다른 재료 위에 '+timing.combine+'초 동안 겹치세요'):
-  item.parts?'화가에게 끌어 놓으세요':'재료 위에 '+timing.combine+'초 · 화가에게 놓아 장착';
+  other&&!ready?'조합할 수 없는 재료예요':
+  equipmentLocked()?(ready?'전투 후 장착할 수 있어요':'다른 재료 위에 '+timing.combine+'초 동안 겹치세요'):
+  ready?'화가에게 끌어 놓으세요':'재료 위에 '+timing.combine+'초 · 화가에게 놓아 장착';
  if(d.hint.textContent!==hint)d.hint.textContent=hint;
  d.hud.classList.toggle('combining',can);
  d.hud.classList.toggle('complete',!!d.crafted);
@@ -1577,12 +1585,12 @@ function updateDrag(now){
 }
 function aimKit(d,cell,slot){
  const kit=kits[d.tool],tongs=d.tool==='tongs',unit=slot&&me.units[+slot.dataset.slot],worn=unit?.items?.length;
- const ready=tongs&&!equipmentLocked(),aim=tongs?(ready&&worn?slot:null):cell;
+ const ready=tongs&&!equipmentLocked(),fixed=!tongs&&cell&&isRelic(+cell.dataset.item),aim=tongs?(ready&&worn?slot:null):fixed?null:cell;
  if(d.aim!==aim){d.aim?.classList.remove('dropHere');aim?.classList.add('dropHere');d.aim=aim}
  d.slot=tongs&&aim?+slot.dataset.slot:null;d.item=!tongs&&cell?+cell.dataset.item:null;
  if(d.shown!==d.tool){d.shown=d.tool;d.icon.innerHTML=kit.icon;d.label.textContent=kit.name}
  const hint=tongs?!ready?'전투가 끝나면 쓸 수 있어요':worn?names[unit.id]+' · 놓으면 장비 '+worn+'개를 모두 빼요':unit?names[unit.id]+' · 착용한 장비가 없어요':'장비를 뺄 화가에게 놓으세요':
-  d.item!=null?Studio.all[d.item].name+' · 놓으면 다른 '+(d.item<8?'재료':'완성 장비')+'로 바뀌어요':unit?'보관함에 있는 장비에만 쓸 수 있어요':'재료나 완성 장비 위에 놓으세요';
+  fixed?'미의 부활템은 바꿀 수 없어요':d.item!=null?Studio.all[d.item].name+' · 놓으면 다른 '+(d.item<8?'재료':'완성 장비')+'로 바뀌어요':unit?'보관함에 있는 장비에만 쓸 수 있어요':'재료나 완성 장비 위에 놓으세요';
  if(d.hint.textContent!==hint)d.hint.textContent=hint;
  placeCarry(d,tongs&&unit?slot:null)
 }
@@ -1647,7 +1655,7 @@ function wornLine(u){
 }
 // Health, mana and items above a piece on the board, never on the bench. One health cell is 100 points, one mana cell is 10.
 function vitals(u,s,gain=''){
- const cap=u.monster?0:Atelier.manaCost(u.id);
+ const cap=u.monster||u.soldier?0:Atelier.manaCost(u.id);
  return '<span class="vitals'+(u.monster?' beast':figures.has(u.id)?'':' low')+(s.max>1000?' many':'')+'" style="--cells:'+s.max/100+';--sips:'+cap/10+'">'+gain+'<span class="hp"><span></span><i></i></span>'+
   (cap?'<span class="mana"><span style="width:'+Math.min(100,100*(s.startMana||0)/cap)+'%"></span></span>':'')+wornLine(u)+'</span>'
 }
@@ -1665,30 +1673,34 @@ function gained(u,s){
 }
 function workshop(id=-1,notice=''){
  const bag=quest.gear,ready=readyWorks();
- if(id<0)id=ready[0]??Studio.finished.find(i=>bag[i])??Studio.base.find(i=>bag[i])??me.units[selected]?.items?.[0]??8;
- const item=Studio.all[id],parts=item.parts,can=ready.includes(id),have=bag[id]>0;
+ if(id<0)id=ready[0]??Studio.revived.find(i=>bag[i])??Studio.finished.find(i=>bag[i])??Studio.base.find(i=>bag[i])??me.units[selected]?.items?.[0]??8;
+ const item=Studio.all[id],parts=item.parts,relic=isRelic(id),can=ready.includes(id),have=bag[id]>0;
  const artist=selected>=0?me.units[selected]:null;
  const worn=artist?.items||[];
  const readOnly=view||me.ended,blocked=readOnly||equipmentLocked();
  const linked=i=>parts?parts.includes(i):Studio.all[i].parts?.includes(id);
  const tile=i=>{
   const a=Studio.all[i],n=bag[i],craftable=ready.includes(i);
-  const tip=a.name+' · '+a.effect+(a.parts?' / '+a.parts.map(v=>Studio.all[v].name).join(' + '):'');
+  const tip=a.name+' · '+(a.gist?a.gist+' · ':'')+a.effect+(a.parts?' / '+a.parts.map(v=>Studio.all[v].name).join(' + '):'');
   return '<button data-studio="'+i+'" title="'+tip+'" aria-label="'+a.name+' '+n+'개" aria-pressed="'+(i===id)+'" class="workTile '+(n?'owned ':'')+(linked(i)?'linked ':'')+(craftable?'possible':'')+'">'+iconOf(i)+(n?'<b>'+n+'</b>':craftable?'<b>✓</b>':'')+(i<8?'<span>'+a.name+'</span>':'')+'</button>'
  };
+// What a revived masterpiece does, sentence by sentence; then what it is, who it suits and where it comes from.
+ const about=relic&&'<div class="relicView"><strong>'+item.gist+'</strong><ul>'+item.effect.split(/(?<=\.) /).map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
+  '<p class="relicStory">🎨 '+item.story+'</p><dl><dt>잘 맞는 역할</dt><dd>'+item.suits+'</dd><dt>얻는 곳</dt><dd>4-6 · 5-6 특별전</dd></dl></div>';
  const recipe=parts?parts.map((v,j)=>'<button data-studio="'+v+'" class="need '+(bag[v]>(j&&v===parts[0]?1:0)?'enough':'')+'">'+iconOf(v)+Studio.all[v].name+'</button>').join('<span>＋</span>'):
   Studio.finished.filter(linked).map(i=>'<button data-studio="'+i+'" class="need '+(ready.includes(i)?'enough':'')+'" title="'+Studio.all[i].name+'">＋'+iconOf(Studio.all[i].parts.find(v=>v!==id)??id)+' → '+iconOf(i)+'</button>').join('');
  const action=artist?names[artist.id]+' 장착':'장착할 화가 선택';
- const card='<div class="pieceView"><header>'+iconOf(id)+'<div><h3>'+item.name+'</h3><span>'+(parts?item.artist+' 〈'+item.title+'〉':'기본 재료 · 보유 '+bag[id]+'개')+'</span></div></header>'+
-  '<p>'+item.effect+'</p><div class="workRecipe">'+recipe+'</div>'+
+ const card='<div class="pieceView"><header>'+iconOf(id)+'<div><h3>'+item.name+'</h3><span>'+(parts?item.artist+' 〈'+item.title+'〉':(relic?'미의 부활템':'기본 재료')+' · 보유 '+bag[id]+'개')+'</span></div></header>'+
+  (about||'<p>'+item.effect+'</p><div class="workRecipe">'+recipe+'</div>')+
   '<div class="actions">'+(parts?'<button data-craft="'+id+'" '+(readOnly||!can?'disabled':'')+'>'+(can?'조합하기':'재료 부족')+'</button>':'')+
   '<button data-equip="'+id+'" '+(blocked||!have?'disabled':'')+'>'+action+'</button></div></div>';
  const slots=artist?'<div class="workSlots"><strong>'+names[artist.id]+' · '+worn.length+'/3</strong>'+list(3,k=>worn[k]==null?'<i>＋</i>':'<button data-studio="'+worn[k]+'" title="'+Studio.all[worn[k]].name+'">'+iconOf(worn[k])+'</button>').join('')+
   '<button class="pullAll" data-remove="all" '+(blocked||!worn.length||!quest.tongs?'disabled':'')+'>'+kits.tongs.icon+'모두 빼기<small>집게 '+quest.tongs+'개</small></button></div>':'';
- const hint=notice||(equipmentLocked()?'지금 조합할 수 있어요. 장착과 해제는 전투 후에 가능해요.':'')||(artist?quest.tongs?'집게 하나로 이 화가의 장비를 모두 뺄 수 있어요. 빼고 나면 되돌릴 수 없으니 확인하고 누르세요.':'집게를 다 썼어요. 5라운드 뒤 난입하는 괴물을 물리치면 얻을 수 있어요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
+ const hint=notice||(equipmentLocked()?'지금 조합할 수 있어요. 장착과 해제는 전투 후에 가능해요.':'')||(artist?quest.tongs?'집게 하나로 이 화가의 장비를 모두 뺄 수 있어요. 빼고 나면 되돌릴 수 없으니 확인하고 누르세요.':'집게를 다 썼어요. 5라운드 뒤 난입하는 괴물을 물리치면 얻을 수 있어요.':can?'두 재료를 조합하면 한 칸에 착용할 수 있어요.':relic?'화가 한 명에게 한 개만 끼울 수 있어요. 조합하거나 다른 것으로 바꿀 수는 없어요.':parts?'장착을 누른 뒤 전장이나 대기석의 화가를 고르세요.':'두 번째 재료를 누르면 완성 장비를 볼 수 있어요. 같은 재료도 가능해요.');
  page('<article class="workshop" data-showing="'+id+'"><header><h2>미술 도구함</h2><span>보관 중 '+amountHeld()+'개　·　조합 가능 '+ready.length+'종</span></header>'+
   '<div class="workBody"><div class="workShelf"><h4>기본 재료 <small>'+Studio.base.length+'종</small></h4><div class="supplyGrid">'+Studio.base.map(tile).join('')+'</div>'+
-  '<h4>완성 장비 <small>'+Studio.finished.length+'종</small><em>✓ 조합 가능</em></h4><div class="pieceGrid">'+Studio.finished.map(tile).join('')+'</div></div>'+
+  '<h4>완성 장비 <small>'+Studio.finished.length+'종</small><em>✓ 조합 가능</em></h4><div class="pieceGrid">'+Studio.finished.map(tile).join('')+'</div>'+
+  '<h4>미의 부활템 <small>'+Studio.revived.length+'종</small></h4><div class="pieceGrid relicGrid">'+Studio.revived.map(tile).join('')+'</div></div>'+
   '<div class="workDetail">'+card+slots+'<div class="workHint" role="status">'+hint+'</div></div></div></article>')
 }
 function workAction(d){
@@ -1796,6 +1808,7 @@ function finish(result){
  $('#raidBanner')?.remove();
  $('#stage').classList.remove('playing');
  $('#stage').querySelectorAll('[inert]').forEach(el=>el.inert=false);
+ if(result&&state.coins){paint+=state.coins;logEvent(Studio.all[53].name+' · 물감 +'+state.coins)}
  if(result&&raid)result=nextRound(raid.text+' · '+raidReport(raid),raid.from);
  else if(result){
   if(result.includes('승리'))wins++;
@@ -1969,13 +1982,17 @@ function clash(rival,verdict,raid){
    return {el,side,pos,home:pos,id:u.id,role:u.monster?'괴물':roles[u.id],...s}
   }).filter(Boolean)
  });
- const state=battle={falls:0,steps:0,rush:false,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
+ const state=battle={falls:0,coins:0,steps:0,rush:false,verdict,fighters:teams.flat(),hits:0,realism:0,heal:0,bursts:0,fauveCount:count(groupNow(),'야수주의'),seat:rival.seat,rivalIndex:players().findIndex(p=>p.seat&&p.seat===rival.seat),rival,raid,paint,damage:raid?raid.from.damage:{note:0,grid:0},formation:snapshotState(groupNow())};
  tools(state.formation,me.units);
  // Whom the personal skill being cast has reached so far, for its light and sound (skillfx.js).
  let reached={hits:new Map(),healed:new Set()};
- const showSkill=(from,to)=>{
+ const showSkill=(from,to,late)=>{
   const seen=reached;reached={hits:new Map(),healed:new Set()};
   if(state.rush||!window.SkillFx)return;
+  if(late)setTimeout(()=>{if(state===battle&&from.hp>0){if(figures.has(from.id))figureStrike(from,to);light(from,to,seen)}},late);
+  else light(from,to,seen)
+ };
+ const light=(from,to,seen)=>{
   const living=state.fighters.filter(u=>u.hp>0&&u!==from),gap=(a,b)=>Combat.distance(a.pos,b.pos),row=to.pos-to.pos%7,ends=[layout[row],layout[row+6]].map(c=>parseFloat(c.left)).sort((a,b)=>a-b);
   SkillFx.cast(from,to,Object.assign(seen,{
    covered:[from,...living].filter(u=>u.side===from.side&&100*u.shield/u.max>(u.bar?.at[1]||0)+1),
@@ -1983,6 +2000,18 @@ function clash(rival,verdict,raid){
    near:living.filter(u=>u.side!==from.side&&gap(u,from)<2),friends:living.filter(u=>u.side===from.side),
    close:u=>gap(u,from)<2,far:u=>gap(u,to)>1,row:[ends[0],ends[1]+parseFloat(layout[row].width)]
   }),field,!simpleEffects.checked&&!reducedMotion.matches,from.side===mine)
+ };
+ // Revived masterpieces: a word over the head, a little light, a mark at the feet for a while.
+ const plain=()=>state.rush||simpleEffects.checked||reducedMotion.matches;
+ const word=(u,text)=>{
+  const bar=u.el.querySelector('.vitals');
+  if(state.rush||!bar)return;
+  bar.querySelector('.gain')?.remove();bar.insertAdjacentHTML('afterbegin','<b class="gain">'+text+'</b>')
+ };
+ const glint=(kind,u,others=[])=>{if(!plain())window.SkillFx?.mark(kind,[u,...others],field,u.side===mine)};
+ const tag=(u,name,ms)=>{
+  const mark=document.createElement('i');mark.className=name;mark.setAttribute('aria-hidden','true');
+  u.el.append(mark);setTimeout(()=>mark.remove(),ms)
  };
  const tick=Combat.create(teams,{
  phantom(u,source){
@@ -1992,6 +2021,24 @@ function clash(rival,verdict,raid){
   el.innerHTML='<span class="unit">'+art(source.id)+'<em>환영</em></span>'+vitals({id:source.id},u)+'<span class="pigment"></span>';
   place(el,u.pos);field.append(el);state.fighters.push(u)
  },
+ // A clay soldier has the figure of the artist it guards.
+ soldier(man,u){
+  const el=man.el=document.createElement('button');
+  man.figure=u.id;
+  el.className='fighter claySoldier'+(man.side!==mine?' enemy':'');
+  el.tabIndex=-1;el.setAttribute('aria-label',names[u.id]+'의 흙 병사');
+  el.innerHTML='<span class="unit">'+art(u.id)+'</span>'+vitals({id:u.id,soldier:true},man)+'<span class="pigment"></span>';
+  place(el,man.pos);field.append(el);state.fighters.push(man);
+  if(!plain())el.animate([{opacity:0,translate:'0 34%'},{opacity:1,translate:'0 0'}],{duration:450,delay:750,fill:'backwards',easing:'ease-out'})
+ },
+ idol(u,ms){u.el.classList.add('idol');glint('idol',u)},
+ rise(u){u.el.classList.remove('idol');word(u,'부활!');glint('rise',u)},
+ reach(a){word(a,'사거리 +1')},
+ crown(a){if(a.side===mine&&state.coins<Combat.revival.crown.coins){state.coins++;word(a,'물감 +1')}},
+ echo(a,to){showSkill(a,to,340)},
+ coil(u,men,ms){glint('coil',u,men);for(const t of men)tag(t,'coiled',ms)},
+ gaze(u){glint('gaze',u)},
+ scent(u,men){glint('scent',u,men.filter(t=>t!==u))},
  print(from,to){
   const stamp=document.createElement('span');
   stamp.className='popHit';
@@ -2024,15 +2071,20 @@ function clash(rival,verdict,raid){
   field.append(layer);
   layer.animate([{opacity:0},{opacity:1,offset:.16},{opacity:.84,offset:.55},{opacity:0}],550).onfinish=()=>layer.remove()
  },
- move(u,dest){
+ // leap: over the heads of everyone, in this many milliseconds.
+ move(u,dest,leap){
   sfx('step',{rate:.9+.2*Math.random()});
-  u.el.style.transition='left '+u.step+'ms linear, top '+u.step+'ms linear';
-  place(u.el,dest)
+  u.el.style.transition=['left','top'].map(k=>k+' '+(leap||u.step)+'ms '+(leap?'ease-in-out':'linear')).join();
+  place(u.el,dest);
+  if(!leap||plain())return;
+  u.el.animate([{translate:'0 0',scale:'1'},{translate:'0 -75%',scale:'1.14'},{translate:'0 0',scale:'1'}],{duration:leap,easing:'ease-in-out'});
+  glint('leap',u)
  },
  heal(from,amount,to){if(from.casting&&to)reached.healed.add(to);if(from.side===mine&&from.heal)state.heal+=amount},
  effect(from,to){
  if(from.casting)showSkill(from,to);
  if(state.rush)return; // Blows nobody saw need no sparks.
+ if(from.soldier){figureStrike({el:from.el,id:from.figure},to);return void to.el.animate([{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{delay:140,duration:160})}
  if(figures.has(from.id))figureStrike(from,to);
  if(from.id===sculptor)return;
  const side=from.side^mine;
@@ -2269,7 +2321,7 @@ function clash(rival,verdict,raid){
  const side=from.side^mine;
  const hp=from.hp;
  strike(from,to,attackers,damage,random);
- if(!side){
+ if(!side&&!from.soldier){
  const tags=painters[from.id].tags;
  if(tags.includes('르네상스'))state.heal+=from.hp-hp+from.shared;
  if(from.impression&&from.double)state.hits++;
@@ -2469,7 +2521,7 @@ function cheer(winners){
 }
 function walkHome(state,layout,mine,end){
  for(const u of state.fighters){
-  if(u.side!==mine||u.illusion){
+  if(u.side!==mine||u.illusion||u.soldier){
    // The visitors leave the way they came.
    if(u.hp>0)u.el.animate([{translate:'0 0',opacity:1},{translate:'0 -70%',scale:'.7',opacity:0}],{duration:returnTime*.6,fill:'forwards',easing:'ease-in'});
    continue
@@ -2630,7 +2682,8 @@ function peekStats(b,id,g,owner,reserve){
  const slot=+(b.dataset.slot??b.dataset.at),worn=owner.units[slot],fighter=battle?.fighters.find(u=>u.el===b);
  const now=fighter||(worn?.id===id?stats(worn,reserve?[]:g,owner,slot,owner===me?paint:owner.paint):Skills.base(id,+b.dataset.star)),bare=Skills.base(id,+b.dataset.star);
  const [range,,speed]=Combat.roles[roles[id]],add=(a,b)=>{const n=Math.round(a)-Math.round(b);return Math.round(a)+(n?'<em>('+(n>0?'+':'')+n+')</em>':'')};
- return '<p class="peekStats"><span title="체력">❤ <b>'+(fighter?'<i class="nowLife"></i>':add(now.max,bare.max))+'</b></span>'+'<span title="공격력">⚔ <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 <b>'+range+'</b></span><span>초당 <b>'+perSecond(speed*now.speedRate*(1+(now.equip?.speed||0)))+'</b>회</span></p>'
+ return '<p class="peekStats"><span title="체력">❤ <b>'+(fighter?'<i class="nowLife"></i>':add(now.max,bare.max))+'</b></span>'+'<span title="공격력">⚔ <b>'+add(now.atk,bare.atk)+'</b></span><span>사거리 <b>'+(fighter?.range??range+(now.equip?.wing?Combat.revival.wing.range:0))+'</b></span>'+
+  (now.equip?.milo?'<span>초당 마나 <b>'+Combat.revival.milo.mana+'</b></span>':'<span>초당 <b>'+perSecond(speed*now.speedRate*(1+(now.equip?.speed||0)))+'</b>회</span>')+'</p>'
 }
 // One tap on any piece, mine or theirs, shows it beside the board: skill, items, synergies and recommended items.
 // It closes after five seconds, on a second tap, or when that piece moves. It covers none of my tiles.

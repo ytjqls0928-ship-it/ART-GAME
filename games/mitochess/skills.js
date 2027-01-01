@@ -113,7 +113,8 @@ const Skills=(()=>{
  // The way of fighting, the item stats that count more on this artist, and whether one item has any of them.
  const labels={atk:'공격력',crit:'치명타',speed:'공격 속도',spell:'기술 위력',mana:'마나',hp:'체력',armor:'피해 감소'};
  const way=id=>{const {fits,tip}=Atelier.wayOf(id);return {name:Atelier.wayNames[id],tip,fits:fits.map(k=>labels[k]).filter(Boolean).join('·')}};
- const suits=(id,item)=>Atelier.wayOf(id).fits.some(k=>Studio.all[item].mods[k]);
+ // Its stats count more on this artist, or a revived masterpiece names the artist's role.
+ const suits=(id,item)=>Atelier.wayOf(id).fits.some(k=>Studio.all[item].mods[k])||!!Studio.all[item].suits?.includes(Atelier.roles[id]);
  const card=(id,star)=>{
   if(!cards[id])return '';
   const [name,always,active,why]=cards[id];

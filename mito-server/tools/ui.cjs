@@ -100,6 +100,22 @@ const extra=async(p,w,errs)=>{
    for(const i of [16,18])if(getComputedStyle(at(i).querySelector('.aura')).pointerEvents!=='none')out.push('도는 빛이 누르기를 막음');
    return out});
   errs.push(...r);await p.screenshot({path:out+'/grand_'+w+'.png'})}
+ // Revived masterpieces: first in the item window, all ten in the book, one per artist, no reforging, and in place of a material at 4-6.
+ {const r=await p.evaluate(()=>{const out=[],m=__t.me(),q=__t.q(),A=Atelier,S=Studio,d=()=>document.querySelector('#book'),tip=()=>document.querySelector('#tip').textContent,at=i=>document.querySelector('#board [data-slot="'+i+'"]'),press=i=>document.querySelector('.itemGrid [data-item="'+i+'"]').click();
+   m.level=9;m.units.fill(null);m.units[8]=A.unit(29);m.units[9]=A.unit(22);__t.unlock();q.gear.fill(0);for(const i of [...S.revived,8,2])q.gear[i]=1;const tongs=q.tongs;q.tongs=q.reforge=1;__t.draw();
+   const chips=[...document.querySelectorAll('.itemGrid [data-item]')];if(chips.slice(0,10).map(c=>+c.dataset.item).join()!==S.revived.join())out.push('부활템 차례');
+   for(const c of chips.slice(0,10)){const b=c.getBoundingClientRect(),i=c.querySelector('.workIcon');if(Math.abs(b.width-b.height)>1.5||!getComputedStyle(i,'::before').backgroundImage.includes('svg'))out.push('부활템 칸 '+c.dataset.item)}
+   document.querySelector('#tools [data-studio]').click();if(d().querySelectorAll('.relicGrid [data-studio]').length!==10)out.push('도감의 부활템');
+   for(const i of S.revived){d().querySelector('.relicGrid [data-studio="'+i+'"]').click();const v=d().querySelector('.pieceView'),t=v.innerText;
+    if(!t.includes(S.all[i].name)||!t.includes(S.all[i].gist)||!t.includes(S.all[i].story)||!t.includes('4-6 · 5-6')||v.querySelector('[data-craft]')||/undefined|null|NaN/.test(t)||[...v.querySelectorAll('li,p,dd,h3,strong')].some(e=>e.scrollWidth>e.clientWidth+1)||d().scrollWidth>d().clientWidth+1)out.push('부활템 도감 '+S.all[i].name)}
+   d().close();press(44);at(8).click();if(m.units[8].items.join()!=='44')out.push('부활템 장착 '+m.units[8].items+' '+tip());
+   press(45);at(8).click();if(m.units[8].items.length!==1||!q.gear[45]||!/한 개만/.test(tip()))out.push('부활템 두 개 '+tip());
+   __t.draw();document.querySelector('[data-tool=reforge]').click();press(46);if(!q.gear[46]||q.reforge!==1||!/바꿀 수 없어요/.test(tip()))out.push('부활템 재조합 '+tip());
+   q.gear.fill(0);q.tongs=tongs;q.reforge=0;const kept=__t.round();__t.round(24);q.exhibition={round:24,phase:'turn',rank:1,question:0,result:'correct',until:performance.now()+9000,offers:[1,2,4,5].map((id,i)=>({id,gear:[47,51,44,52][i],taken:i===3}))};__t.draw();document.querySelector('#fight').click();
+   const grid=d().querySelector('.exhibitGrid');if(!grid||![47,51,44,52].every(i=>grid.innerText.includes(S.all[i].name)&&grid.innerText.includes(S.all[i].gist))||!d().innerText.includes('미의 부활템 1개')||d().scrollWidth>d().clientWidth+1||[...grid.querySelectorAll('span,em,strong')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'))out.push('4-6 특별전');
+   window.__kept=kept;return out});
+  errs.push(...r);await p.screenshot({path:out+'/relics_'+w+'.png'});
+  await p.evaluate(()=>{const q=__t.q();q.exhibition=null;document.querySelectorAll('dialog[open]').forEach(d=>d.close());__t.round(__kept);__t.me().units.fill(null);__t.draw()})}
  // The lobby's stars rest behind the board and come back with the lobby.
  {const back=await p.evaluate(async()=>{const b=document.querySelector('#board'),sky=document.querySelector('#scene'),turn=()=>new Promise(r=>setTimeout(r));if(!sky.hidden||!document.body.hasAttribute('data-gaming'))return false;b.hidden=true;await turn();const a=!sky.hidden&&!document.body.hasAttribute('data-gaming');b.hidden=false;await turn();return a&&sky.hidden});if(!back)errs.push('게임과 로비의 별')}
  // One practice battle: her skill appears and nothing breaks. The board tells skillfx.js about each cast.
@@ -217,17 +233,32 @@ const atlas=async(p,w,errs)=>{
  await p.locator('#atlasNav button:text-is("팝아트")').click();await p.waitForTimeout(100);await p.screenshot({path:out+'/atlas2_'+w+'.png'});
  await p.locator('#closeAtlas').click();console.log(w,'사조별 도감',r.room,errs)
 };
+// All ten revived masterpieces in one fight, on a page of its own at the tablet's size: each of them shows itself and the crown pays.
+const relicFight=async(b,base,errs)=>{const p=await b.newPage({viewport:{width:1333,height:750}});p.setDefaultTimeout(20000);p.on('pageerror',e=>errs.push('부활템 전투 '+e.message));await login(p,base);
+ await p.evaluate(()=>document.querySelector('#practice').click());await p.waitForFunction(()=>!board.hidden);await p.waitForTimeout(1200);
+ await p.evaluate(()=>{const put=rows=>{const F=Array(37).fill(null);for(const [at,id,star,items] of rows)F[at]={id,star,gear:-1,items:items||[]};return F},m=__t.me(),seen=window.__seen={};m.level=10;
+  m.units=put([[2,58,2,[50]],[3,2,1,[47]],[4,31,3,[45]],[0,8,3,[52]],[5,17,2,[46]],[22,10,3,[48]],[24,22,3,[49]],[18,61,3,[53,20,21]],[26,52,3,[44,20,21]],[16,13,3,[51]]]);
+  window.__foe=put([[2,9,3],[3,39,3],[4,45,3],[9,27,3],[10,17,2],[16,7,2],[22,14,2],[24,18,2]]);const mark=SkillFx.mark;SkillFx.mark=(kind,...a)=>{seen[kind]=1;return mark(kind,...a)};
+  new MutationObserver(l=>{for(const r of l)for(const e of r.addedNodes)if(e.classList)for(const [k,is] of [['병사',e.matches('.claySoldier')],['묶임',e.matches('.coiled')],['부활!',e.matches('.gain')&&/부활!/.test(e.textContent)],['물감 +1',e.matches('.gain')&&/물감 \+1/.test(e.textContent)]])if(is)seen[k]=1}).observe(document.querySelector('#field'),{childList:true,subtree:true});
+  __t.round(9);__t.draw();__t.end(100)});
+ await p.waitForFunction(()=>__t.busy());let coins=0;for(const t=Date.now();Date.now()-t<40000&&await p.evaluate(()=>__t.busy());await p.waitForTimeout(80))coins=await p.evaluate(()=>__t.fight()?.coins)??coins;
+ const r=await p.evaluate(()=>({seen:__seen,log:__t.q().log.join(),left:document.querySelectorAll('.claySoldier,.idol,.coiled').length,round:__t.round()}));
+ for(const k of ['병사','묶임','부활!','물감 +1','leap','idol','rise','coil','gaze','scent'])if(!r.seen[k])errs.push('부활템 전투에 안 보임 '+k);
+ if(!(coins>0&&coins<4)||!r.log.includes('천마총 금관 · 물감 +'+coins)||r.left||r.round!==10)errs.push('부활템 전투 '+JSON.stringify([coins,r]));
+ console.log('부활템 전투 물감 +'+coins,errs);await p.close()};
+const login=async(p,base)=>{await p.goto(base+'/games/mitochess/?embedded=1');
+ await p.evaluate(()=>show(true));const n=await p.locator('form input').count();for(let i=0;i<n;i++)await p.locator('form input').nth(i).fill('1');
+ await p.evaluate(()=>form.requestSubmit());await p.waitForFunction(()=>!picker.hidden);await p.evaluate(()=>{confirmBtn.click()});await p.waitForFunction(()=>!hall.hidden)};
 const http=require('http'),fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const root=path.join(__dirname,'../..'),mt={'.js':'text/javascript','.css':'text/css','.html':'text/html','.png':'image/png','.webp':'image/webp'};
 const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
  if(u.startsWith('/api/')){const a=u.split('/').pop();r.setHeader('content-type','application/json');
   return r.end(JSON.stringify(a==='login'?{nick:'테스트'}:a==='ranks'?{month:'2026-12',rows:[],accountLevel:1,xp:0}:a==='start'?{key:'testkey1234567',first:0,season:'2026-12'}:{peers:[]}))}
- const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint,end:ms=>{if(!countdown)startPreparation();countdown.end=Date.now()+ms},busy:()=>!!battle,fight:()=>battle};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
+ const f=path.join(root,u.endsWith('/')?u+'index.html':u);fs.readFile(f,(e,b)=>{if(e){r.statusCode=404;return r.end()}r.setHeader('content-type',mt[path.extname(f)]||'application/octet-stream');if(u.endsWith('board.js'))b=Buffer.from(b.toString().replace('if(!rival.monster){\n   // The opponent','if(window.__foe)rival={...rival,monster:false,level:9,units:window.__foe};if(!rival.monster){\n   // The opponent').replace('function unlock(){','window.__t={q:()=>quest,me:()=>me,goals:()=>goals(),draw:()=>draw(),unlock:()=>unlock(),round:n=>n?round=n:round,paint:()=>paint,end:ms=>{if(!countdown)startPreparation();countdown.end=Date.now()+ms},busy:()=>!!battle,fight:()=>battle};\nfunction unlock(){'));if(u.endsWith('artists.js'))b=Buffer.from(b.toString().replace('{hp:u.hp||48,max:u.hp||48,atk:u.atk||11','{hp:u.hp||1500,max:u.hp||1500,atk:u.atk||3'));r.end(b)})}).listen(0,async()=>{
  const base='http://127.0.0.1:'+srv.address().port,b=await chromium.launch();let bad=0;
  await Promise.all([[1280,800],[1024,768],[844,390],[390,844]].map(async([w,h])=>{const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(15000);const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{errs.push('dialog '+d.message());d.dismiss()});
-  try{await p.goto(base+'/games/mitochess/?embedded=1');
-  await p.evaluate(()=>show(true));const n=await p.locator('form input').count();for(let i=0;i<n;i++)await p.locator('form input').nth(i).fill('1');
-  await p.evaluate(()=>form.requestSubmit());await p.waitForFunction(()=>!picker.hidden);await p.evaluate(()=>{confirmBtn.click()});await p.waitForFunction(()=>!hall.hidden);
+  const beside=w===1280?relicFight(b,base,errs).catch(e=>errs.push('부활템 전투 '+e.message.slice(0,200))):0;
+  try{await login(p,base);
   const menu=await p.evaluate(()=>{document.querySelector('#visit').click();const v=[...document.querySelector('#movement').options].map(o=>o.value);document.querySelector('#collection').close();return v.includes('판화가')});
   await atlas(p,w,errs);
   await p.evaluate(()=>document.querySelector('#practice').click());await p.waitForFunction(()=>!board.hidden);await p.waitForTimeout(1500);
@@ -237,6 +268,6 @@ const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname;
    const tag=id=>{dlg().querySelector('[data-info="'+id+'"]').click();const t=[...dlg().querySelectorAll('[data-tag]')].map(x=>x.dataset.tag).join('/');$('#prev,[data-list]').click();if(!dlg().querySelector('[data-info="6"]'))$('#library').click();return t};
    const out={다빈치:tag(6),라파엘로:tag(7),브루넬레스키:tag(13),마네:tag(29)};dlg().close();return {offers,lib,count,out}});
   const before=await p.evaluate(()=>document.querySelectorAll('.fighter,.unit,[data-unit]').length);await p.screenshot({path:`${out}/ui_${w}.png`});
-  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await dragging(p,w,errs);if(w===1280)await raid(p,errs);await extra(p,w,errs);if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
+  console.log(w+'x'+h,JSON.stringify(r),'도감에 판화가 사조',menu,'오류',errs);await dragging(p,w,errs);if(w===1280)await raid(p,errs);await extra(p,w,errs);await beside;if(errs.length)bad++}catch(e){bad++;console.log(w,'FAIL',e.message.slice(0,300),errs)}}));
  await b.close();srv.close();process.exit(bad)});
 

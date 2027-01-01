@@ -208,12 +208,51 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
  for(const f of ['size.css','board.css','hall.css','picker.css']){const css=read(f).replace(/\/\*.*?\*\//gs,'');let i=-1;
   while((i=css.indexOf(':has(',i+1))>=0){let j=i+4,d=0;do{d+=(css[j]==='(')-(css[j]===')');j++}while(d);
    assert(!/:not\(|\*|(^|[\s>+~,(])\[/.test(css.slice(i+5,j-1))&&!/^[^{,]*\*/.test(css.slice(j)),f+' 느린 규칙 '+css.slice(Math.max(0,i-40),j+10))}}}
-// Light and sound of the skills: a recipe for every artist, made of shapes and sounds that exist. The full picture starts at three stars, at cost 4 and 5 already at two.
 // Duchamp's works: five are worth 3 paint and eight 8, and every text says so.
 {const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),deal=t=>[...t.matchAll(/(\d+)점(?:은| 교환=)\s?물감 (\d+)개/g)].map(m=>[+m[1],+m[2]]);
  const D=vm.runInNewContext(read('duchamp.js')+';Dada',{Atelier:A}),rows=[...D.trades].map(r=>[...r]);assert.deepEqual(rows,[[5,3],[8,8]]);
  for(const t of [A.effects.레디메이드.join(' '),read('skills.js'),read('index.html')])assert.deepEqual(deal(t),rows,'뒤샹 교환 설명');
  const s=D.start();s.collection.push(0,1,2,3);assert.equal(D.exchange(s,5),0);assert.equal(D.exchange(s,3),0);s.collection.push(4,5,6,7);assert.equal(D.exchange(s,8),8);assert.equal(s.collection.length,0)}
+// Ten revived masterpieces (items 44-53): the text says what the fight does, and nothing can make, change or double them.
+{const S=Studio,R=C.revival,pc=x=>Math.round(100*x)+'%',sec=x=>x/1000+'초',near=(a,b,t,by=1)=>assert(Math.abs(a-b)<=by,t+' '+a+' '+b);
+ assert.equal(S.all.length,54);assert.deepEqual([...S.revived],[44,45,46,47,48,49,50,51,52,53]);
+ const plain={atk:v=>'공격력 +'+v,hp:v=>'최대 체력 +'+v,speed:v=>'공격 속도 +'+pc(v),crit:v=>'치명타 확률 +'+pc(v)+'p',spell:v=>'기술 위력 +'+pc(v),mana:v=>'시작 마나 +'+v,armor:v=>'물리 피해 감소 '+pc(v),magic:v=>'마법 피해 감소 '+pc(v)};
+ const says={44:['사거리 +'+R.wing.range+'. ','사거리 +1, 공격 속도 +'+pc(R.wing.speed)+'p('+['','한','두','세'][R.wing.most]+' 번까지)'],45:[sec(R.coil.every)+'마다','적 '+R.coil.men+'명을 '+sec(R.coil.time),'사거리를 '+R.coil.range+'칸','피해를 '+pc(R.coil.slow)],46:[sec(R.leap.time)+' 동안 피해를 '+pc(R.leap.guard)],
+  47:['한 번, '+sec(R.rise.wait)+' 뒤에 체력 '+pc(R.rise.hp)],48:[pc(R.stone.power)+' 세기로 한 번 더'],49:['1초에 '+R.milo.mana+'씩'],50:['흙 병사 1명'],51:[sec(R.censer.every)+'마다 '+R.censer.near+'칸','체력 '+pc(R.censer.heal)+'와 마나 '+R.censer.mana],52:[sec(R.gaze.every)+'마다 '+R.gaze.near+'칸',sec(R.gaze.time)+' 동안','피해가 '+pc(R.gaze.weak)],53:['물감 1개','한 전투에 '+R.crown.coins+'개까지']};
+ for(const id of S.revived){const a=S.all[id];assert(a.letter.length===1&&a.name&&a.gist&&a.gist.length<=12&&a.story&&!a.parts&&a.suits.split(' · ').every(r=>C.roles[r]),'부활템 '+id);
+  for(const [k,v] of Object.entries(a.mods))if(plain[k])assert(a.effect.includes(plain[k](v)),a.name+' '+k);
+  for(const t of says[id])assert(a.effect.includes(t),a.name+' 설명: '+t)}
+ const bag=S.ids.map(()=>1),u={id:29,star:1,items:[]};
+ assert(S.revived.every(id=>!S.can(bag,id)&&S.reforge(bag,id)===-1));assert.equal(bag.reduce((p,q)=>p+q),54);
+ assert.equal(S.equip(bag,u,44),'');assert(S.equip(bag,u,50).includes('한 개만'));assert.equal(S.equip(bag,u,20),'');assert.deepEqual(u.items,[44,20]);
+ const moved=S.shift(bag,[u],M.rng(5));assert(S.revived.every(id=>moved[id]===bag[id])&&u.items[0]===44&&u.items[1]!==20,'데페이즈망은 부활템을 바꾸지 않는다');
+ for(const r of [6,12,18,24,30])for(let i=0;i<30;i++){const o=Dream.exhibition(r,P.map(()=>9),M.rng(100*r+i)).offers.map(o=>o.gear);assert(o.length===4&&(r<S.revivalRound?o.every(g=>g<8):o.every(g=>g>=44)&&new Set(o).size===4),r+'라운드 특별전 '+o)}
+ // One small fight for each rule.
+ const unit=(id,items,side,pos,more)=>{const w={id,star:1,gear:-1,items};return {...A.stats(w,[w],{units:[w],gifts:[],paint:0,level:8},0),id,side,pos,role:P[id].role,crit:0,extra:0,first:0,third:0,shield:0,...more}};
+ const dummy=(pos,more)=>({side:1,pos,id:-2,star:1,role:'괴물',hp:1e5,max:1e5,atk:0,crit:0,first:0,extra:0,res:0,heal:0,execute:0,equip:{},...more});
+ const run=(mine,foes,ms,hooks={},see)=>{const t=C.create([mine,foes],{move(){},effect(){},heal(){},damage(){},...hooks,attack(a,b,g,damage){hooks.attack?.(a,b);A.strike(a,b,g,damage,()=>.9)}},()=>.9);let end;for(let i=50;i<=ms&&!end;i+=50){end=t();see?.(i)}return end};
+ {const a=unit(52,[44],0,35),n=[];run([a],[1,2,3,4].map(i=>dummy(13+i,{hp:1,max:1})).concat(dummy(0)),9000,{reach(){n.push(a.reach)}});assert.deepEqual(n,[7,8,9],'니케 사거리 '+n);near(a.tempo,.6,'니케 속도',1e-9)}
+ {const a=unit(16,[45],0,31),b=unit(2,[],1,3),seen={};run([a],[b],6200,{},i=>{seen[i]=b.range});assert.deepEqual([950,1050,3950,4100,6050].map(i=>seen[i]),[4,1,1,4,1],'라오콘')}
+ {const a=unit(17,[46],0,45),b=dummy(17),c=dummy(3);run([a],[b,c],650);assert(C.distance(a.pos,3)===1,'라스코는 맨 뒷줄로 '+a.pos)}
+ {const a=unit(9,[47],0,31),b=dummy(24,{atk:60}),up=[];let end=run([a],[b],20000,{idol(){up.push('금')},rise(u){up.push(u.hp>=u.max*R.rise.hp)}});assert.deepEqual(up,['금',true],'투탕카멘 '+up);assert(a.hp<=0&&end)}
+ {const hit=items=>{let d=0;const a=unit(36,items,0,28,{startMana:99});run([a],[dummy(21)],50,{damage(a,b,n){d+=n}});return d};near(hit([48]),hit([])*(1+.15*1.3)*(1+R.stone.power),'로제타석',2)}
+ {const a=unit(22,[49],0,28,{startMana:0}),n=[0,0];run([a],[dummy(21)],1000,{attack(f){n[f.side]++}});near(a.mana,R.milo.mana+5*n[1],'비너스 마나');assert(n[1]&&!n[0],'비너스는 기본 공격을 하지 않는다')}
+ {const a=unit(16,[50],0,31),men=[];let end=run([a],[dummy(24,{atk:400})],9000,{soldier(m,u){men.push(m.max===Math.round(u.max*R.army.hp)&&m.atk===u.atk*R.army.atk,m)}});assert(men.length===2&&men[0]&&men[1].hp>0&&end==='패배','병마용 병사만 남으면 진 것이다 '+end)}
+ {const a=unit(25,[51],0,28),b=unit(9,[],0,30),c=unit(9,[],0,55);for(const v of [b,c])v.hp=50;run([a,b,c],[dummy(21),dummy(23),dummy(47)],2000);near(b.hp,50+b.max*R.censer.heal,'향로 체력',.01);assert(b.mana>=R.censer.mana&&c.hp===50,'향로는 3칸 안만')}
+ {const a=unit(9,[52],0,31,{hp:1e5,max:1e5}),b=unit(9,[],0,28,{hp:1e5,max:1e5}),who=[[],[]];let now=0;run([a,b],[dummy(21,{atk:9})],4950,{attack(f,t){if(f.side)who[+(now>=1000)].push(t===a)}},i=>{now=i});assert(who[0].includes(false)&&who[1].length>1&&who[1].every(Boolean),'네페르티티 '+who.join('/'))}
+ {const a=unit(52,[53],0,35);let n=0;run([a],[dummy(21,{hp:1,max:1}),dummy(22,{hp:1,max:1}),dummy(0)],9000,{crown(){n++}});assert.equal(n,2,'금관')}
+ // The server: one masterpiece for an artist, one for each late exhibition, and none before.
+ const real=Date.now;let now=1e12;Date.now=()=>now;
+ try{const x=makeRoom([1,2,3,4].map(uid=>({uid,nick:'s'})),'2099-01'),g=x.games[0],say=(round,put,claim)=>{const st=structuredClone(g.state);put?.(st);return play(x,g,'sync',{key:g.key,state:{...st,paint:4,round},claim},()=>{})};
+  const wear=(...items)=>s=>{s.units[10].items=items};
+  assert.throws(()=>say(1,wear(44)));
+  for(const q of x.games){q.seen=now;q.round=24;q.last=23;q.state.round=24;q.state.collected=18}
+  for(const r of [18,24,30]){for(const q of x.games){q.round=r;q.state.round=r;q.state.collected=r-6}
+   const o=say(r,null,{round:r,enter:true}).exhibition.offers.map(o=>o.gear);assert(r<24?o.every(g=>g<8):o.every(g=>S.revived.includes(g))&&new Set(o).size===4,'서버 특별전 '+r+' '+o)}
+  g.round=24;g.state.round=24;g.collected=[6,12,18];assert.throws(()=>say(24,wear(44)));g.collected.push(24);assert(say(24,wear(44)).ok);
+  assert.throws(()=>say(24,wear(44,45)));g.collected.push(30);assert.throws(()=>say(24,wear(44,45)));
+ }finally{Date.now=real}}
+// Light and sound of the skills: a recipe for every artist, made of shapes and sounds that exist. The full picture starts at three stars, at cost 4 and 5 already at two.
 {const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8'),w={},code=read('skillfx.js');vm.runInNewContext(code,{window:w,Atelier:A,addEventListener(){}});
  const F=w.SkillFx,clips=vm.runInNewContext('('+read('sound.js').match(/const skillClips=(\{.*?\});/s)[1]+')'),hue=/^#[0-9a-f]{6}$/i;
  live.forEach(p=>{const id=P.indexOf(p),r=F.recipes[id];assert(r&&hue.test(r[0])&&hue.test(r[1])&&clips[r[2]]&&r[3]>.4&&r[3]<2&&typeof r[4]==='function',p.name+' 스킬 효과');

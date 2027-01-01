@@ -269,7 +269,28 @@ window.SkillFx=(()=>{
   k.d=k.b.x<k.a.x?-1:1;
   if(full(from)&&[true,from.star===3,top][slow()]){if(top){const held=k.healed[0]||(to===from?k.a:k.b);veil(.58,{life:1150});gather(held);if(k.hits.length&&to!==from)crown(k.b,2.2);else orbit(held,1.9)}recipe[4]()}
   else for(const p of (k.healed.length?k.healed:to===from?[k.a]:[k.b]).slice(0,3)){glow(p,1.15,{a:.45,life:420});ring(p,1.05,{a:.6,life:420})}
-  if(!running){running=true;last=0;canvas.style.visibility='visible';requestAnimationFrame(run)}
+  go()
  }
- return {load,cast,full,finest,cells,recipes,state:()=>({ready:!!sheet,alive:list.length,pace:Math.round(pace),slow:slow(),running})}
+ const go=()=>{if(!running){running=true;last=0;canvas.style.visibility='visible';requestAnimationFrame(run)}};
+ // The revived masterpieces (items 44-53): two colors, a sound, and a drawing for the wearer p and whoever else it touches.
+ const relics={
+  idol:['#ffcf4d','#fff3c4','',p=>{glow(p,1.7,{a:.8,life:1500,o:.6});rise('spark',5,p,{lag:900})}],
+  rise:['#ffcf4d','#fff3c4','choir',p=>{put('beam',{at:p,dy:-.1,s:1.7,w:1.2,life:950,i:.15,a:.85,c:'#ffe9a8'});ring(p,2.2);flash(p,1.3);rise('spark',9,p)}],
+  leap:['#d98a52','#ffdcae','wind',p=>{ring(p,1.9,{wait:470});spray('dot',8,p,{wait:470,floor:1,squash:.35,r:[.5,1]})}],
+  coil:['#8fe3bf','#eafff2','',(p,men)=>{halo(p,1.6);men.forEach(q=>{put('orbit',{at:q,floor:1,dy:-.18,flat:.46,s:[2.3,1.15],spin:-4,life:620,i:.15,o:.7,hot:.7});ring(q,1.2,{wait:260})})}],
+  gaze:['#ffd061','#63d6d8','',p=>{halo(p,6.4,{life:760,a:.75});sign('eye',p,1.05,{dy:-1.12,life:900})}],
+  scent:['#a8e8cf','#ffe6a6','',(p,men)=>{halo(p,6.2,{life:900,a:.3});put('smoke',{at:p,dy:-.5,s:[.5,1.1],go:[.1,-.45],life:1000,a:.5,add:.3});men.slice(0,7).forEach(q=>rise('spark',2,q,{s:[.1,.18]}))}]
+ };
+ function mark(kind,units,home,mine){
+  const [c1,c2,clip,drawing]=relics[kind];
+  if(clip)window.Sound?.play(clip,{level:mine?.5:.3,skill:1});
+  if(!sheet)return void load();
+  // What comes back every few seconds goes first on a slow device.
+  if(slow()&&['coil','gaze','scent'].includes(kind)||!start())return;
+  field=home;place();
+  const [p,...others]=units.map(spot);
+  k={a:p,b:p,c1,c2,now:performance.now(),wait:0,big:1,more:1,long:1,d:1,hits:[],healed:[],covered:[],near:[],friends:[]};
+  drawing(p,others);go()
+ }
+ return {load,cast,mark,full,finest,cells,recipes,state:()=>({ready:!!sheet,alive:list.length,pace:Math.round(pace),slow:slow(),running})}
 })();

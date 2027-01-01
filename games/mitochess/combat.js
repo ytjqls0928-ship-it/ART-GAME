@@ -23,6 +23,19 @@ const Combat=(()=>{
   raphael:2.5,guggenheim:{mana:10},kauffman:{heal:.8,children:3},friedrich:{calm:.15},millet:{now:1,later:1.6},
   signac:{speed:.05,most:.25},vermeer:{beside:.6},miro:{star:.6},indiana:{heal:1.6,all:.35},dufy:2
  };
+ // Special rules of the ten revived masterpieces (items 44-53). Their plain stats and texts are in artists.js; check.mjs compares the texts with these.
+ const revival={
+  wing:{range:2,most:3,speed:.2},                     // 니케: longer reach, and more of it with every enemy she brings down
+  coil:{range:1,men:2,every:5000,first:1000,time:3000,slow:.1}, // 라오콘: far-reaching enemies must come close
+  leap:{fly:500,time:1500,guard:.2},                  // 라스코: jumps into the last row
+  rise:{wait:1500,hp:.7},                             // 투탕카멘: stands up again, once
+  stone:{power:.7},                                   // 로제타석: every skill a second time
+  milo:{mana:26},                                     // 밀로의 비너스: mana a second in place of basic attacks
+  army:{hp:1,atk:1},                                  // 병마용: a clay soldier with this share of the wearer
+  censer:{every:2000,heal:.05,mana:6,near:3},         // 백제금동대향로
+  gaze:{every:5000,first:1000,near:3,time:4000,weak:.15}, // 네페르티티: enemies close by see only her
+  crown:{coins:3}                                     // 천마총 금관: paint for each enemy brought down (board.js pays)
+ };
  const drain=(u,n)=>{u.mana=Math.max(0,u.mana-n)};
  const weakest=g=>g.reduce((p,q)=>p.hp/p.max<=q.hp/q.max?p:q);
  function favorite(allies){
@@ -79,14 +92,27 @@ const Combat=(()=>{
   // Only fielded originals qualify. When both sides qualify, use normal combat.
   const crowns=rosters.map(group=>group.some(u=>u.pinnacle));
   const guaranteed=crowns[0]===crowns[1]?-1:crowns.indexOf(true);
+  // A clay soldier stands on the nearest free tile of the own half. Like the phantom it belongs to this battle only:
+  // it does not count for the result or the length of the fight, and allies do not heal it.
+  for(const [side,group] of rosters.entries())for(const u of group)if(u.equip?.army){
+   const free=cells.slice(0,28).map(i=>side?27-i:28+i).filter(pos=>!teams[side].some(v=>v.pos===pos));
+   const pos=free.sort((p,q)=>distance(p,u.pos)-distance(q,u.pos)||(side?row(q)-row(p):row(p)-row(q)))[0];
+   if(pos===undefined)continue;
+   const hp=Math.round(u.max*revival.army.hp);
+   const man={side,pos,id:-2,star:1,role:'괴물',hp,max:hp,atk:u.atk*revival.army.atk,crit:0,first:0,extra:0,res:.1,heal:0,execute:0,equip:{},soldier:true};
+   teams[side]=[...teams[side],man];
+   hooks.soldier?.(man,u)
+  }
   const units=teams.flat();
   const size=Math.max(...rosters.map(g=>g.length));
   let time=0,reverse=false;
   for(const u of units){
    const [range,step,speed,full]=roles[u.role],cap=full&&u.castAt||full;
-   Object.assign(u,{range,step,period:1000/(speed*(u.speedRate||1)),cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
-    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,weakRate:0,briskUntil:0,exposedUntil:0,calmUntil:0,stunUntil:0,facetUntil:0,paceUntil:0,paceRate:0,tempo:0,casts:0,drips:[],evaded:false,double:false})
    u.equip??={};
+   const reach=range+(u.equip.wing?revival.wing.range:0);
+   Object.assign(u,{range:reach,reach,step,period:1000/(speed*(u.speedRate||1)),cap,mana:Math.min(cap,u.startMana||0),shield:u.tank?.texture?Math.round(u.max*u.tank.texture):u.tank?.startShield||0,ready:0,pigment:0,
+    lane:u.pos%7,draws:0,guardUntil:0,fracturedUntil:0,weakness:0,slowUntil:0,hasteUntil:0,weakUntil:0,weakRate:0,briskUntil:0,exposedUntil:0,calmUntil:0,stunUntil:0,facetUntil:0,paceUntil:0,paceRate:0,tempo:0,casts:0,drips:[],evaded:false,double:false,
+    flyUntil:0,shyUntil:0,boundUntil:0,gazeUntil:0,gazeBy:null,idolUntil:0,riseAt:0,risen:false,wins:0,echo:0});
    if(u.equip.cathedral)u.shield+=Math.round(u.max*u.equip.cathedral);
    u.recovery=1;u.saved=false;u.casting=false;
    if(u.tank?.rage){
@@ -109,10 +135,18 @@ const Combat=(()=>{
    const block=(magic?b.equip.magic:b.equip.armor)||0;
    const boost=(a.equip.giant&&b.role==='탱커'?1.2:1)*(a.casting?a.skillCrit:1)*(time<b.exposedUntil?1+craft.manRay.expose:1)*(time<b.calmUntil?1-craft.friedrich.calm:1);
    let hit=Math.max(0,Math.round(((amount-piercing)*(1-res)*(1-block)+piercing)*(guard ? .6 : 1)*boost));
+   if(time<b.idolUntil)hit=0;
+   if(time<b.shyUntil)hit=Math.round(hit*(1-revival.leap.guard));
    if(time<b.facetUntil)hit=Math.min(hit,Math.round(b.max*craft.braque.limit));
    const before=b.hp;
    b.hp=Math.max(b.pinnacle&&b.side===guaranteed?1:0,b.hp-Math.max(0,hit-b.shield));
    b.shield=Math.max(0,b.shield-hit);
+   // Under the gold mask the fallen stand still, out of reach, and rise once.
+   if(b.equip.rise&&!b.risen&&b.hp<=0){
+    b.risen=true;b.hp=1;b.riseAt=b.idolUntil=time+revival.rise.wait;stun(b,revival.rise.wait);
+    hooks.idol?.(b,revival.rise.wait)
+   }
+   if(before>0&&b.hp<=0&&!b.illusion)triumph(a);
    if(!b.illusion&&before>b.hp){
     hooks.damage?.(a,b,before-b.hp);
     if(a.equip.scream&&alive(a))a.hp=Math.min(a.max,a.hp+(before-b.hp)*.12*a.recovery);
@@ -127,6 +161,12 @@ const Combat=(()=>{
     b.atk=b.baseAtk*(1+b.rageStacks*b.tank.rage)
    }
    b.mana=Math.min(b.cap,b.mana+5)
+  }
+  // a has brought an enemy down.
+  function triumph(a){
+   const w=revival.wing;
+   if(a.equip.wing&&a.wins<w.most){a.wins++;a.reach++;a.range++;a.tempo+=w.speed;hooks.reach?.(a)}
+   if(a.equip.crown)hooks.crown?.(a)
   }
   function portal(a,b){
    if(!a.dream||a.draws%3!==1)return;
@@ -147,7 +187,7 @@ const Combat=(()=>{
   const haste=a=>a.tempo+.04*(a.strokes||0)+(a.equip.speed||0)+(a.equip.dance ? .04*Math.min(10,Math.floor(time/1000)):0);
   // Skill power: items, then the artist's way of fighting (`ways` in artists.js). For quick hands the attack speed counts too.
   function skillBoost(a){
-   return (1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1*a.equip.mona:0))*(a.skillRate||1)*(a.quick?1+a.quick*haste(a):1)
+   return (a.echo||1)*(1+(a.equip.spell||0)+(a.equip.mona?Math.min(5,Math.floor(time/5000))*.1*a.equip.mona:0))*(a.skillRate||1)*(a.quick?1+a.quick*haste(a):1)
   }
   // What a skill multiplies: the attack, or the artist's own strength when attack items do not count.
   const might=a=>a.power??a.atk;
@@ -189,7 +229,7 @@ const Combat=(()=>{
    return Math.max(0,full-t.max)
   }
   const quicken=(t,rate,ms)=>{t.paceRate=time<t.paceUntil?Math.max(t.paceRate,rate):rate;t.paceUntil=time+ms};
-  const weaken=(t,rate,ms)=>{t.weakRate=time<t.weakUntil?Math.max(t.weakRate,rate):rate;t.weakUntil=time+ms};
+  const weaken=(t,rate,ms)=>{t.weakRate=time<t.weakUntil?Math.max(t.weakRate,rate):rate;t.weakUntil=Math.max(t.weakUntil,time+ms)};
   const stun=(t,ms)=>{t.stunUntil=Math.max(t.stunUntil,time+ms)};
   const byHurt=g=>g.filter(u=>!u.illusion).sort((p,q)=>p.hp/p.max-q.hp/q.max);
   const nearest=(a,g)=>g.filter(u=>u!==a&&!u.illusion).sort((p,q)=>distance(a.pos,p.pos)-distance(a.pos,q.pos));
@@ -360,6 +400,48 @@ const Combat=(()=>{
     if(a.id===hals.id)a.briskUntil=time+hals.time
    }
   }
+  // The Rosetta Stone says it once more: the same skill, weaker, with nothing counted twice. On b, or the nearest enemy left.
+  function again(a,b,friends,foes){
+   const t=alive(b)?b:foes.filter(alive).sort((p,q)=>distance(a.pos,p.pos)-distance(a.pos,q.pos))[0];
+   if(!t)return;
+   const {mana,casts}=a;
+   a.echo=revival.stone.power;a.casts=casts-1;
+   const recipient=cast(a,t,friends.filter(alive),foes.filter(alive))||t;
+   a.echo=0;a.casts=casts;a.mana=mana;
+   hooks.echo?.(a,recipient)
+  }
+  // What revived masterpieces do by the clock.
+  function watch(u){
+   const {coil,gaze,censer,milo,rise}=revival,due=r=>time%r.every===(r.first||0);
+   u.range=time<u.boundUntil?Math.min(u.reach,coil.range):u.reach;
+   if(u.riseAt&&time>=u.riseAt){u.riseAt=0;u.hp=Math.max(u.hp,u.max*rise.hp);hooks.rise?.(u)}
+   if(u.equip.coil&&due(coil)){
+    const men=teams[1-u.side].filter(t=>alive(t)&&!t.illusion&&t.reach>1&&time>=t.boundUntil)
+     .sort((p,q)=>q.reach-p.reach||q.atk-p.atk).slice(0,coil.men);
+    for(const t of men){t.boundUntil=time+coil.time;weaken(t,coil.slow,coil.time)}
+    if(men.length)hooks.coil?.(u,men,coil.time)
+   }
+   if(u.equip.gaze&&due(gaze)){
+    const men=teams[1-u.side].filter(t=>alive(t)&&distance(t.pos,u.pos)<=gaze.near);
+    for(const t of men){t.gazeBy=u;t.gazeUntil=time+gaze.time;weaken(t,gaze.weak,gaze.time)}
+    if(men.length)hooks.gaze?.(u,men,gaze.time)
+   }
+   if(u.equip.censer&&due(censer)){
+    const men=rosters[u.side].filter(t=>alive(t)&&distance(t.pos,u.pos)<=censer.near);
+    for(const t of men){t.hp=Math.min(t.max,t.hp+t.max*censer.heal*t.recovery);t.mana=Math.min(t.cap,t.mana+censer.mana)}
+    hooks.scent?.(u,men)
+   }
+   if(u.equip.milo&&time%500===0)u.mana=Math.min(u.cap,u.mana+milo.mana/2)
+  }
+  // The hunt of Lascaux: over all heads to the enemy farthest back, before anyone else has moved.
+  function leap(u,occupied){
+   const {fly,time:shy}=revival.leap;
+   const t=teams[1-u.side].filter(t=>alive(t)&&!t.illusion).sort((p,q)=>(u.side?row(q.pos)-row(p.pos):row(p.pos)-row(q.pos))||p.max-q.max)[0];
+   const dest=t&&near[t.pos].filter(n=>!occupied.has(n)).sort((p,q)=>distance(p,u.pos)-distance(q,u.pos))[0];
+   if(dest===undefined)return;
+   occupied.add(dest);u.target=t;u.move={dest,end:time+fly};u.flyUntil=time+fly;u.shyUntil=time+fly+shy;
+   hooks.move(u,dest,fly)
+  }
   function sidestep(a,b,occupied){
    if(b.id!==27||b.move||b.evaded||a.range!==1)return false;
    const dest=near[b.pos].find(n=>!occupied.has(n)&&distance(n,a.pos)>1);
@@ -395,15 +477,17 @@ const Combat=(()=>{
    }
    for(const u of live){
     u.stunned=time<u.stunUntil;
+    watch(u);
     u.recovery=pearls.some(p=>p.side!==u.side&&alive(p)&&distance(u.pos,p.pos)<=2) ? .7 : 1;
     if(u.equip.lily&&time%2000===0)u.hp=Math.min(u.max,u.hp+u.max*.03*u.recovery)
    }
+   if(time===50)for(const u of live)if(u.equip.leap)leap(u,occupied);
    // Alternate priority for contested tiles. Keep both cells reserved in transit.
    reverse=!reverse;
    const attacks=[];
    for(const u of reverse?live:live.reverse()){
-    if(u.illusion||u.stunned||!alive(u))continue;
-    const foes=teams[1-u.side].filter(alive);
+    if(u.illusion||u.stunned||!alive(u)||time<u.flyUntil)continue;
+    const foes=time<u.gazeUntil&&alive(u.gazeBy)?[u.gazeBy]:teams[1-u.side].filter(alive);
     const dist=t=>distance(u.pos,t.pos);
     // A step reserves both endpoints. Strike as soon as either enters range,
     // without resetting the attack timer or waiting for the movement to finish.
@@ -438,12 +522,13 @@ const Combat=(()=>{
      const recipient=cast(a,b,friends,foes);
      hooks.effect(a,recipient||b);
      imprint(a,recipient||b,friends,foes);
+     if(a.equip.stone)again(a,b,friends,foes);
      // Each cast pays once, regardless of the number of targets or prints.
      if(a.equip.sunrise)a.hp=Math.min(a.max,a.hp+a.max*a.equip.sunrise*a.recovery);
      if(a.equip.refund)a.mana=Math.min(a.cap,a.mana+a.equip.refund);
      a.casting=false;
      a.ready=Math.max(a.ready,time+300)
-    }else{
+    }else if(!a.equip.milo){
      const missed=sidestep(a,b,occupied);
      a.draws++;
      if(!missed){
@@ -467,5 +552,5 @@ const Combat=(()=>{
   }
   return tick
  }
- return {create,roles,distance,pace,paceAt,craft,gogh,cassatt,houdon,constable,falconet,hals,hausmann,heartfield,patron,patronTarget}
+ return {create,roles,distance,pace,paceAt,craft,revival,gogh,cassatt,houdon,constable,falconet,hals,hausmann,heartfield,patron,patronTarget}
 })();

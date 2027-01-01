@@ -628,8 +628,23 @@ const Studio=(()=>{
   ['🎪','서커스의 곡예 모자',[6,7],'쇠라','서커스','공격 속도 +18% · 치명타 확률 +20%p.',{speed:.18,crit:.20}],
   ['👑','나폴레옹의 왕관',[7,7],'다비드','나폴레옹의 대관식','치명타 확률 +35%p.',{crit:.35}]
  ];
- const all=materials.map(([icon,name,effect,mods])=>({icon,name,effect,mods})).concat(works.map(([icon,name,parts,artist,title,effect,mods])=>({icon,name,parts,artist,title,effect,mods})));
- const ids=all.map((_,i)=>i),base=ids.slice(0,8),finished=ids.slice(8);
+ // Ten revived masterpieces (미의 부활템, items 44-53): letter on the tile, name, the gist, what it does, a line for students, who it suits, plain stats.
+ // The numbers of the special rules are in combat.js (`revival`). They cannot be crafted or rerolled, and an artist wears one at most.
+ const revivals=[
+  ['니','사모트라케의 니케','사거리 +2','공격력 +12 · 공격 속도 +15% · 사거리 +2. 적을 쓰러뜨릴 때마다 사거리 +1, 공격 속도 +20%p(세 번까지).','승리의 여신이 뱃머리에 내려앉는 순간이에요. 바람에 날리는 옷으로 움직임을 나타냈어요.','전사 · 명사수',{atk:12,speed:.15,wing:1}],
+  ['라','라오콘 군상','멀리서 쏘는 적 묶기','최대 체력 +50 · 물리 피해 감소 8%. 5초마다 멀리서 공격하는 적 2명을 3초 동안 묶어 사거리를 1칸으로 줄이고 피해를 10% 낮춰요.','뱀에 감긴 고통을 온몸으로 드러낸 조각이에요. 미켈란젤로가 큰 영향을 받았어요.','탱커 · 전사',{hp:50,armor:.08,coil:1}],
+  ['굴','라스코 동굴벽화','적의 뒷줄로 뛰어들기','공격력 +8 · 치명타 확률 +10%p. 전투가 시작되면 적의 맨 뒷줄로 뛰어들고, 1.5초 동안 피해를 20% 덜 받아요.','글자가 없던 시대의 그림이에요. 사냥과 풍요를 빌었다고 짐작해요.','전사',{atk:8,crit:.1,leap:1}],
+  ['투','투탕카멘의 황금 가면','한 번 되살아나기','최대 체력 +40. 쓰러져도 한 번, 1.5초 뒤에 체력 70%로 되살아나요.','왕이 죽은 뒤 저세상의 신 오시리스처럼 되기를 바라며 씌운 가면이에요.','탱커 · 전사',{hp:40,rise:1}],
+  ['석','로제타석','스킬을 두 번씩','기술 위력 +15% · 시작 마나 +15. 스킬을 쓸 때마다 70% 세기로 한 번 더 써요.','같은 글이 세 가지 글자로 새겨져 있어, 이집트 상형 문자를 읽는 열쇠가 되었어요.','명사수 · 마법사 · 수호요정',{spell:.15,mana:15,stone:1}],
+  ['비','밀로의 비너스','공격 대신 빠른 마나','기술 위력 +20%. 기본 공격을 하지 않는 대신 마나가 1초에 26씩 저절로 차요.','그리스 사람들이 생각한 이상적인 아름다움을 보여 주는 조각이에요.','수호요정 · 마법사',{spell:.2,milo:1}],
+  ['병','병마용','흙 병사와 함께','최대 체력 +70 · 물리 피해 감소 12%. 체력과 공격력이 이 화가와 같은 흙 병사 1명이 함께 싸워요.','죽은 뒤에도 황제를 지키라고 흙으로 빚은 군대예요. 얼굴이 저마다 달라요.','탱커 · 전사',{hp:70,armor:.12,army:1}],
+  ['향','백제금동대향로','주변 아군 체력과 마나','최대 체력 +50 · 시작 마나 +10. 2초마다 3칸 안에 있는 아군의 체력 5%와 마나 6을 채워요.','신선이 사는 산과 연꽃, 용과 봉황으로 백제 사람이 꿈꾼 이상 세계를 나타냈어요.','탱커 · 수호요정',{hp:50,mana:10,censer:1}],
+  ['네','네페르티티 흉상','적의 공격 끌어오기','최대 체력 +60 · 물리 피해 감소 12% · 마법 피해 감소 8%. 5초마다 3칸 안의 적이 4초 동안 이 화가만 공격하고, 그동안 피해가 15% 줄어요.','앞에서 보면 얼굴의 좌우가 똑같아요. 이집트의 새로운 아름다움을 보여 줘요.','탱커',{hp:60,armor:.12,magic:.08,gaze:1}],
+  ['관','천마총 금관','쓰러뜨리면 물감','공격력 +10 · 기술 위력 +35% · 치명타 확률 +10%p. 적을 쓰러뜨릴 때마다 물감 1개를 얻어요(한 전투에 3개까지).','나뭇가지 모양은 하늘과 땅을 잇는 나무를 나타낸다고 보아요.','명사수 · 마법사',{atk:10,spell:.35,crit:.1,crown:1}]
+ ];
+ const all=materials.map(([icon,name,effect,mods])=>({icon,name,effect,mods})).concat(works.map(([icon,name,parts,artist,title,effect,mods])=>({icon,name,parts,artist,title,effect,mods})),
+  revivals.map(([letter,name,gist,effect,story,suits,mods])=>({letter,name,gist,effect,story,suits,mods})));
+ const ids=all.map((_,i)=>i),base=ids.slice(0,8),finished=ids.slice(8,44),revived=ids.slice(44);
  const pick=(pool=base,rng=Math.random)=>pool[Math.floor(rng()*pool.length)];
  function open(rng=Math.random){
   const bag=ids.map(()=>0);
@@ -646,16 +661,25 @@ const Studio=(()=>{
   for(const part of all[id].parts)bag[part]--;
   bag[id]++;return true
  }
- function equip(bag,u,id){
-  if(!u||!all[id]||!(bag[id]>0))return '보유한 장비를 골라 주세요';
-  const worn=u.items??=[];
+ // Why an artist cannot put this piece on; empty when nothing stands in the way.
+ function refuse(u,id){
+  const worn=u.items||[],special=i=>revived.includes(i);
   if(worn.length>=3)return '장착 칸이 가득 찼어요';
   if(id>=8&&worn.includes(id))return '같은 완성 장비는 한 개만 착용해요';
-  worn.push(id);bag[id]--;return ''
+  return special(id)&&worn.some(special)?'미의 부활템은 화가 한 명에게 한 개만 끼워요':''
  }
- // A reforger turns one stored piece into another of the same class.
+ function equip(bag,u,id){
+  if(!u||!all[id]||!(bag[id]>0))return '보유한 장비를 골라 주세요';
+  const no=refuse(u,id);
+  if(no)return no;
+  (u.items??=[]).push(id);bag[id]--;return ''
+ }
+ // What an exhibition lays beside each artist: a material, or in the two late ones (4-6 and 5-6) a revived masterpiece, all of them different.
+ const revivalRound=24;
+ const prize=(round,table,rng=Math.random)=>pick(round<revivalRound?base:revived.filter(i=>!table.includes(i)),rng);
+ // A reforger turns one stored piece into another of the same class. Revived masterpieces stay what they are.
  function reforge(bag,id,rng=Math.random){
-  if(!(bag[id]>0))return -1;
+  if(!(bag[id]>0)||revived.includes(id))return -1;
   const next=pick((id<8?base:finished).filter(i=>i!==id),rng);
   bag[id]--;bag[next]++;return next
  }
@@ -667,7 +691,7 @@ const Studio=(()=>{
   from.items=[]
  }
  function shift(bag,units,rng){
-  const swap=(old,blocked=[])=>pick((old<8?base:finished).filter(i=>i!==old&&!blocked.includes(i)),rng);
+  const swap=(old,blocked=[])=>revived.includes(old)?old:pick((old<8?base:finished).filter(i=>i!==old&&!blocked.includes(i)),rng);
   const next=bag.map(()=>0);
   bag.forEach((n,i)=>{for(let j=0;j<n;j++)next[swap(i)]++});
   for(const u of units.slice(0,28))if(u?.items){
@@ -681,7 +705,7 @@ const Studio=(()=>{
   for(const id of u.items||[])for(const [key,val] of Object.entries(all[id].mods))e[key]=(e[key]||0)+val;
   return e
  }
- return {all,ids,base,finished,pick,open,recipe,can,craft,equip,reforge,transfer,shift,bonuses}
+ return {all,ids,base,finished,revived,revivalRound,pick,open,recipe,can,craft,refuse,equip,prize,reforge,transfer,shift,bonuses}
 })();
 
 // Art inspirations. A card's numeric id is its motif plus 24 times its tier.

@@ -91,13 +91,14 @@ function validate(input, g, reward) {
       field.filter(u => u.id === reward.id).length >= excess);
   }
   const marked = new Set();
+  const special = (x) => Studio.revived.includes(x);
   const pieces = units.map((u, i) => {
     if (u === null) return null;
     requireOk(u && card(u.id) && int(u.star, 3, 1) && u.gear === -1);
     const items = u.items ?? [];
     requireOk(Array.isArray(items) && items.length <= 3 && items.every((x) => int(x, Studio.all.length - 1)));
     const complete = items.filter((x) => x >= 8);
-    requireOk(new Set(complete).size === complete.length);
+    requireOk(new Set(complete).size === complete.length && items.filter(special).length < 2);
     if (u.seal) {
       requireOk(i < 28 && Atelier.canSeal(u.id) && !marked.has(u.id));
       marked.add(u.id);
@@ -105,6 +106,8 @@ function validate(input, g, reward) {
     return { id: u.id, star: u.star, gear: -1, items, seal: !!u.seal };
   });
   requireOk(marked.size <= seals);
+  // Revived masterpieces come from the two late exhibitions only, one from each.
+  requireOk(pieces.reduce((n, u) => n + (u ? u.items.filter(special).length : 0), 0) <= g.collected.filter((n) => n >= Studio.revivalRound).length);
   return {
     seat: g.key.slice(0, 10),
     name: g.nick,
@@ -233,7 +236,9 @@ function exhibition(room, g, s, left, claim) {
         left[id] > 0 && p.c <= Math.min(5, 1 + r / 6) && !Dream.exclusions.includes(id) && !beside.includes(id) ? [id] : [],
       ),
     );
-    show = room.shows[at] = { cards: ids.slice(0, 4).map((id) => ({ id, gear: seed() % 8 })), groups: [] };
+    const gears = [];
+    for (let i = 0; i < 4; i++) gears.push(Studio.prize(r, gears, () => seed() / 2 ** 32));
+    show = room.shows[at] = { cards: ids.slice(0, 4).map((id, i) => ({ id, gear: gears[i] })), groups: [] };
   }
   const { groups, cards } = show;
   const active = new Set(room.games.filter((p) => !p.ai && live(p) && table(room, p) === table(room, g) && now - p.seen < 15000).map((p) => p.state.seat));

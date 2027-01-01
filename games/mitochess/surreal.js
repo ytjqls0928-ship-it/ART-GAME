@@ -42,7 +42,7 @@ const Dream=(()=>{
   const offers=[];
   while(offers.length<4&&pool.length){
    const [id]=pool.splice(Math.floor(random()*pool.length),1);
-   offers.push({id,gear:Studio.pick(Studio.base,random),taken:false})
+   offers.push({id,gear:Studio.prize(round,offers.map(o=>o.gear),random),taken:false})
   }
   return {round,offers}
  }
