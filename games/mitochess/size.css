@@ -1156,6 +1156,14 @@ body[data-gaming] #expand#expand{position:absolute;right:23%;top:.6%;height:30px
 #screenHelp :is(ol,p){text-align:left;font:15px/1.5 system-ui;margin:14px 0}
 #screenHelp ol{padding-left:1.5em}
 #screenHelp li+li{margin-top:6px}
+/* "로비로" asks once more in the middle of the screen. No blur: a fight may still be running behind it. */
+#leaveAsk{background:linear-gradient(145deg,#38203a,#191224);color:#fff1d9;border:1px solid #dfb663;border-radius:18px;padding:22px 20px 20px;width:min(92vw,400px);text-align:center;word-break:keep-all;text-wrap:balance;user-select:none;-webkit-user-select:none}
+#leaveAsk::backdrop{background:#100917b3;backdrop-filter:none}
+#leaveAsk h2{font:700 20px/1.35 system-ui;letter-spacing:-.01em;margin:0;color:#ffdf90}
+#leaveAsk p{font:15px/1.5 system-ui;margin:10px 0 18px;color:#e8dcee}
+#leaveAsk footer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#leaveAsk button{margin:0;width:auto;min-height:48px;padding:0 8px;font:700 16px system-ui;letter-spacing:0;border-radius:12px;touch-action:manipulation}
+#goLobby{background:#241331;color:#ffc7b9;border:1px solid #a7705f;box-shadow:none}
 #screenHelp button{width:auto;font:600 15px system-ui;letter-spacing:0;padding:0 16px;height:42px}
 #dismissScreen{background:#241331;box-shadow:none;border:1px solid #dfb663}
 #book footer.quits{flex-wrap:wrap;justify-content:center}

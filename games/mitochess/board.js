@@ -1179,7 +1179,7 @@ function giftPage(q){
  $('#who').textContent=q.name+' · '+selected.length+'/3'
 }
 function endRun(result,played){
- stopCountdown();me.ended=true;view=0;sync();
+ stopCountdown();me.ended=true;view=0;sync();leaveAsk.close();
  if(book.open)book.close();
  page('<small>'+label(round)+(channel.ranked?' · 랭크게임':' · 연습')+' 종료</small><h2>'+(!me.life?'체력 소진':!players().slice(1).some(living)?'최후의 1인':'30라운드 완주')+'</h2><p>'+result+'</p><p>'+played+'전 '+wins+'승 '+(played-wins)+'패 · Lv. '+me.level+' · 체력 '+me.life+'/'+maxLife+'</p><p>선택한 영감 · '+(gifts.map(i=>giftsList[i][0]).join(' / ')||'없음')+'</p><footer class="quits"><button data-restart>새 게임</button><button data-leave>로비로</button><button data-quit>나가기</button></footer>')
 }
@@ -1304,7 +1304,7 @@ $('#switchAI').onclick=()=>stopQueue('practice');
 $('#cancelQueue').onclick=()=>stopQueue('cancel');
 queue.oncancel=e=>{e.preventDefault();stopQueue('cancel')};
 function disconnect(message='접속이 종료됐어요. 선생님께 입장코드를 확인하세요.'){
- stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;lockFormation(false);key=null;expired(message)
+ leaveAsk.close();stopCountdown();clearInterval(timer);stopDrag();finish();board.hidden=true;lockFormation(false);key=null;expired(message)
 }
 async function begin(ranked){
  if(starting)return;
@@ -1346,9 +1346,23 @@ async function begin(ranked){
 }
 $('#practice').onclick=()=>begin(false);
 $('#ranked').onclick=()=>begin(true);
-$('#home').onclick=()=>{
- if(channel.ranked&&!me.ended&&!confirm('이번 도전을 끝내고 로비로 갈까요? 시작한 전투의 기록은 남아요.'))return;
+// Leaving a game takes a second tap in the middle of the screen. The clock and the fights go on behind the question.
+const leaveAsk=$('#leaveAsk');
+let askedAt=-1e9;
+function leaveGame(){
+ leaveAsk.close();
  stopCountdown();stopDrag();finish();clearInterval(timer);board.hidden=true;hall.hidden=false;sync(true);loadRanks()
+}
+$('#home').onclick=()=>{
+ if(me.ended)return leaveGame();
+ stopDrag();
+ $('#leaveNote').textContent=channel.ranked?'나가면 이번 도전이 끝나요. 이미 시작한 전투의 기록은 남아요.':'나가면 이 연습게임은 끝나고 이어서 할 수 없어요.';
+ leaveAsk.showModal();askedAt=performance.now()
+};
+leaveAsk.onclick=e=>{
+ if(performance.now()-askedAt<350)return; // The second tap of a double tap on the button.
+ if(e.target.id==='goLobby')leaveGame();
+ else if(e.target.id==='stayHere'||e.target===leaveAsk)leaveAsk.close()
 };
 window.addEventListener('pagehide',()=>{if(!board.hidden)sync(true)});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

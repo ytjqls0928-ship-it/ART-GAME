@@ -41,6 +41,12 @@ const extra=async(p,w,errs)=>{
    if(Date.now()-t0>3500)errs.push('정답 표시가 길다 '+(Date.now()-t0))
   }
   await p.evaluate(k=>{const m=__t.me();m.units.splice(0,m.units.length,...k.units);m.level=k.level;__t.round(k.round);__t.draw()},kept)}
+ // "로비로" asks first. A double tap neither leaves nor closes the question, and the clock goes on behind it.
+ {const b=await p.locator('#home').boundingBox(),seen=()=>p.evaluate(()=>({ask:document.querySelector('#leaveAsk').open,gone:board.hidden}));
+  await p.mouse.dblclick(b.x+b.width/2,b.y+b.height/2);let s=await seen();if(!s.ask||s.gone)errs.push('로비로 확인 '+JSON.stringify(s));
+  await p.waitForTimeout(400);await p.screenshot({path:out+'/leave_'+w+'.png'});
+  const fit=await p.evaluate(()=>{const r=document.querySelector('#leaveAsk').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.querySelector('#leaveAsk').innerText.includes('게임에서 정말 나가시겠습니까?')});if(!fit)errs.push('로비로 창');
+  await p.click('#stayHere');s=await seen();if(s.ask||s.gone)errs.push('계속하기 '+JSON.stringify(s));}
  // The redesign: the Dada deck, the unlock rule for Van Gogh, two founders for one seal, and the new sub synergy.
  {const r=await p.evaluate(()=>{const d=()=>[...document.querySelectorAll('dialog[open]')].pop(),out=[],see=(what,...words)=>{const t=d().innerText;for(const x of words)if(!t.includes(x))out.push(what+' '+x);if(/undefined|NaN|null/.test(t))out.push(what+' 빈 값');if(d().scrollWidth>d().clientWidth+1)out.push(what+' 넘침')};
    const A=Atelier;for(const [name,ids] of A.builds){document.querySelector('#library').click();const at=[...d().querySelectorAll('button')].find(b=>b.innerText.includes(name)&&(b.dataset.build!=null||b.dataset.style));if(!at){out.push('덱 없음 '+name);d().close();continue}at.click();[...d().querySelectorAll('[data-size]')].pop()?.click();see('덱 '+name,...ids.map(i=>A.names[i]));d().close()}
