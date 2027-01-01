@@ -2338,3 +2338,13 @@ html.simpleEffects #stage .aura :is(b,i),html.simpleEffects #stage .aura::before
  box-shadow:-21cqw -13cqw 0 -13cqw #8bb941,21cqw 9cqw 0 -12cqw #507b28,13cqw -19cqw 0 -15cqw #95be49
 }
 #field .ernstShield::after{content:'';position:absolute;inset:72% 37% 9%;border-radius:50% 40% 55% 32%}
+.sculptor.dufy{--portrait:url(sprites/dufy-small-v1.webp);--poses:url(sprites/dufy-v1.webp);--face-size:205%;--face-center:64% 45%}
+.sculptor.rouault{--portrait:url(sprites/rouault-small-v1.webp);--poses:url(sprites/rouault-v1.webp);--face-size:205%;--face-center:55% 33%}
+.sculptor.vlaminck{--portrait:url(sprites/vlaminck-small-v1.webp);--poses:url(sprites/vlaminck-v1.webp);--face-size:210%;--face-center:43% 46%}
+.sculptor.derain{--portrait:url(sprites/derain-small-v1.webp);--poses:url(sprites/derain-v1.webp);--face-size:205%;--face-center:55% 35%}
+.sculptor.matisse{--portrait:url(sprites/matisse-small-v1.webp);--poses:url(sprites/matisse-v1.webp);--face-size:210%;--face-center:48% 31%}
+.paintCast.dufy{color:#62f1ee;--edge:#0282db}
+.paintCast.matisse{color:#ffdd25;--edge:#fa4818}
+#field .fauveHit{position:absolute;pointer-events:none;opacity:0;z-index:4;inset:-8% 15% 38%;background:radial-gradient(white,#ffdb32 20%,#ff6724 50%,#dc1736);clip-path:polygon(0 22%,38% 34%,49% 0,61% 34%,98% 10%,71% 53%,100% 70%,62% 65%,50% 100%,35% 68%,0 85%,23% 52%)}
+#field .fauveHit.rouault{background:conic-gradient(#ffc619,#42e8d5,#ffe24d,#3688fc,#ffc619)}
+#field .fauveHit.vlaminck{background:linear-gradient(125deg,#ffc800,#ff4021,#b41124);border-radius:80% 15%;clip-path:none;scale:1 .46}
