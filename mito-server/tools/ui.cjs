@@ -101,10 +101,12 @@ const extra=async(p,w,errs)=>{
    return out});
   errs.push(...r);await p.screenshot({path:out+'/grand_'+w+'.png'})}
  // Revived masterpieces: first in the item window, all ten in the book, one per artist, no reforging, and in place of a material at 4-6.
+ {const shapes=await p.evaluate(()=>Promise.all(Studio.revived.map(async id=>{const i=document.createElement('i');i.className='workIcon relic wi'+id;document.body.append(i);const u=getComputedStyle(i,'::before').backgroundImage.match(/"(.*relic-.*)"/)?.[1];i.remove();if(!u)return '';
+   const m=new Image();m.src=u;try{await m.decode()}catch{return '부활템 그림이 열리지 않음 '+id}return m.naturalWidth===m.naturalHeight&&m.naturalWidth>=120?'':'부활템 그림은 정사각형 160픽셀 '+id+' '+m.naturalWidth+'×'+m.naturalHeight})));errs.push(...shapes.filter(Boolean))}
  {const r=await p.evaluate(()=>{const out=[],m=__t.me(),q=__t.q(),A=Atelier,S=Studio,d=()=>document.querySelector('#book'),tip=()=>document.querySelector('#tip').textContent,at=i=>document.querySelector('#board [data-slot="'+i+'"]'),press=i=>document.querySelector('.itemGrid [data-item="'+i+'"]').click();
    m.level=9;m.units.fill(null);m.units[8]=A.unit(29);m.units[9]=A.unit(22);__t.unlock();q.gear.fill(0);for(const i of [...S.revived,8,2])q.gear[i]=1;const tongs=q.tongs;q.tongs=q.reforge=1;__t.draw();
    const chips=[...document.querySelectorAll('.itemGrid [data-item]')];if(chips.slice(0,10).map(c=>+c.dataset.item).join()!==S.revived.join())out.push('부활템 차례');
-   for(const c of chips.slice(0,10)){const b=c.getBoundingClientRect(),i=c.querySelector('.workIcon');if(Math.abs(b.width-b.height)>1.5||!getComputedStyle(i,'::before').backgroundImage.includes('svg'))out.push('부활템 칸 '+c.dataset.item)}
+   for(const c of chips.slice(0,10)){const b=c.getBoundingClientRect(),i=c.querySelector('.workIcon');if(Math.abs(b.width-b.height)>1.5||!/svg|relic-/.test(getComputedStyle(i,'::before').backgroundImage))out.push('부활템 칸 '+c.dataset.item)}
    document.querySelector('#tools [data-studio]').click();if(d().querySelectorAll('.relicGrid [data-studio]').length!==10)out.push('도감의 부활템');
    for(const i of S.revived){d().querySelector('.relicGrid [data-studio="'+i+'"]').click();const v=d().querySelector('.pieceView'),t=v.innerText;
     if(!t.includes(S.all[i].name)||!t.includes(S.all[i].gist)||!t.includes(S.all[i].story)||!t.includes('4-6 · 5-6')||v.querySelector('[data-craft]')||/undefined|null|NaN/.test(t)||[...v.querySelectorAll('li,p,dd,h3,strong')].some(e=>e.scrollWidth>e.clientWidth+1)||d().scrollWidth>d().clientWidth+1)out.push('부활템 도감 '+S.all[i].name)}
