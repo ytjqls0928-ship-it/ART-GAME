@@ -204,12 +204,12 @@ assert.deepEqual([A.gradeRate('야수주의','은',3),A.gradeRate('야수주의'
  for(const [id,words] of Object.entries(says))for(const w of words)assert(K.cards[id].slice(1,3).join().includes(w),P[id].name+' '+w);
  // One fight for each artist, so every personal skill runs.
  live.forEach(p=>{const id=P.indexOf(p),d=M.duel({units:G([id,22,34,48],3),gifts:[],paint:0,level:4},{units:G([4,3,11,id]),gifts:[],paint:0,level:4},M.rng(id));assert(d&&!/NaN/.test(JSON.stringify(d)),p.name+' 전투')})}
-// Every picture and sound the game names is there, spelled the same. A revived masterpiece's picture is hooked up in the one way that wins over its letter.
+// Every picture and sound the game names is there, spelled the same. A revived masterpiece's picture goes over its letter, which stays below until the picture is there.
 {const root=new URL('../../games/mitochess/',import.meta.url);
  for(const f of fs.readdirSync(root).filter(f=>/\.(css|js|html)$/.test(f))){const s=fs.readFileSync(new URL(f,root),'utf8');
   for(const [n] of s.matchAll(/(?:sprites|sound)\/[\w-]+\.\w{3,4}\b/g))assert(fs.existsSync(new URL(n,root)),f+': 없는 파일 '+n);
-  const hooked=[...s.matchAll(/^\.workIcon\.wi(\d+)\{--tile:url\(sprites\/relic-[\w-]+\.webp\)\}$/gm)].map(m=>+m[1]);
-  assert(hooked.length===s.split('sprites/relic-').length-1&&hooked.every(i=>Studio.revived.includes(i))&&new Set(hooked).size===hooked.length,f+': 부활템 그림은 .workIcon.wi44{--tile:url(sprites/relic-…)} 모양으로 한 줄에 하나씩')}}
+  const hooked=[...s.matchAll(/^\.workIcon\.wi(\d+)::before\{background-image:url\(sprites\/relic-[\w-]+\.webp\),var\(--tile\)\}$/gm)].map(m=>+m[1]);
+  assert(hooked.length===s.split('sprites/relic-').length-1&&hooked.every(i=>Studio.revived?.includes(i))&&new Set(hooked).size===hooked.length,f+': 부활템 그림은 .workIcon.wi44::before{background-image:url(sprites/relic-….webp),var(--tile)} 모양으로 한 줄에 하나씩')}}
 // In :has() write ids, classes and tags only. With :not(), * or a bare attribute a tablet restyles the whole page at every hit.
 {const read=f=>fs.readFileSync(new URL('../../games/mitochess/'+f,import.meta.url),'utf8');
  for(const f of ['size.css','board.css','hall.css','picker.css']){const css=read(f).replace(/\/\*.*?\*\//gs,'');let i=-1;

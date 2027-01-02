@@ -55,20 +55,20 @@ GPT가 그림을 그릴 때 보는 글이다. 특별한 아이템 "미의 부활
 
 ```css
 /* Pictures of the ten revived masterpieces (items 44-53). */
-.workIcon.wi44{--tile:url(sprites/relic-nike-v1.webp)}
-.workIcon.wi45{--tile:url(sprites/relic-laocoon-v1.webp)}
-.workIcon.wi46{--tile:url(sprites/relic-lascaux-v1.webp)}
-.workIcon.wi47{--tile:url(sprites/relic-tutankhamun-v1.webp)}
-.workIcon.wi48{--tile:url(sprites/relic-rosetta-v1.webp)}
-.workIcon.wi49{--tile:url(sprites/relic-venus-v1.webp)}
-.workIcon.wi50{--tile:url(sprites/relic-terracotta-v1.webp)}
-.workIcon.wi51{--tile:url(sprites/relic-censer-v1.webp)}
-.workIcon.wi52{--tile:url(sprites/relic-nefertiti-v1.webp)}
-.workIcon.wi53{--tile:url(sprites/relic-silla-crown-v1.webp)}
+.workIcon.wi44::before{background-image:url(sprites/relic-nike-v1.webp),var(--tile)}
+.workIcon.wi45::before{background-image:url(sprites/relic-laocoon-v1.webp),var(--tile)}
+.workIcon.wi46::before{background-image:url(sprites/relic-lascaux-v1.webp),var(--tile)}
+.workIcon.wi47::before{background-image:url(sprites/relic-tutankhamun-v1.webp),var(--tile)}
+.workIcon.wi48::before{background-image:url(sprites/relic-rosetta-v1.webp),var(--tile)}
+.workIcon.wi49::before{background-image:url(sprites/relic-venus-v1.webp),var(--tile)}
+.workIcon.wi50::before{background-image:url(sprites/relic-terracotta-v1.webp),var(--tile)}
+.workIcon.wi51::before{background-image:url(sprites/relic-censer-v1.webp),var(--tile)}
+.workIcon.wi52::before{background-image:url(sprites/relic-nefertiti-v1.webp),var(--tile)}
+.workIcon.wi53::before{background-image:url(sprites/relic-silla-crown-v1.webp),var(--tile)}
 .workIcon.relic::before{box-shadow:inset 0 0 0 max(1px,.07em) #f3cb6c}
 ```
 
-   앞의 `.workIcon`을 빼면 글자가 그대로 나온다. 마지막 줄이 금색 테두리다.
+   뒤의 `,var(--tile)`는 지우지 않는다. 그림이 늦게 뜨거나 열리지 않을 때 글자가 대신 보인다. 마지막 줄은 금색 테두리다.
 
 3. `index.html`에서 `size.css?v=` 숫자를 지금보다 1 올린다.
 4. 검사한다. 파일 이름이 틀리거나 줄의 모양이 다르면 `check.mjs`가 알려 준다.
